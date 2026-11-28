@@ -6,7 +6,8 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 
 - The fix brief asks, where the repository has tests, for a test of each fix that fails without it, and the report names the tests added and says no run showed them fail. The brief said to add nothing the findings do not ask for, so a fix round never added a test.
 - A new test file a fix round adds is one of its group's files and does not make the round wide. Counted as a file outside the diff, it would send each such run to another `xhigh` pass and rule out the stop on a small round of fixes.
-- The skill drops two sentences that restated a rule of the fix step and of the request list, which keeps it within its word budget.
+- The skill drops three sentences that restated a rule held elsewhere, one keeping its words in the request list, which keeps it within its word budget.
+- A new test file is named for one of its group's files, so two groups of one batch do not write one path.
 - The README's two longest blocks are split at sentence ends, and lint now holds it to the 120-word cap like the others.
 
 ## loop 0.1.36 - 2026-11-28

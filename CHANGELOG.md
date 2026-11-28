@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## audit 0.1.35 - 2026-11-28
+
+- A model the host says it switched an agent to is a swap with the reason `host fallback`, named in the report, and no relaunch follows it. The skill said the effective model is never learned, while the host's line in an agent's report names it when the host fell back to another model. Read in the host's documentation and not run.
+
 ## review 0.1.6 - 2026-11-28
 
 - The skill has a compaction recovery section: stop, read `SKILL.md` again, then the round's `reading.md` and `posted.md`, and the file of the run's mode. The host keeps only the first part of a skill's text across a compaction and attaches no mode file again, so a posting step could go on without the end of the skill and without `post.md`.

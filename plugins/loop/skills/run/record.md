@@ -47,7 +47,7 @@ No run rewrites a file a prior run wrote, except `steps.json`, `plan.md` (append
 - The checks discovered, each with its source and its baseline result.
 - Every edit made after Step 5.1's last full check run.
 - The Step 5 pass and each CI repair pass: the reviewer (`code-review` with its level and range, or the `opus` stand-in with its patch file and `effort`), every finding with its bucket (`fix`, `defer` or `reject`) and its reason, the fix batch with the result of the read, and each fix restored and deferred.
-- Every reviewer swap with its reason, and the implementer per slice.
+- Every reviewer swap with its reason, every call the host finished on another model, and the implementer per slice.
 - The risk floor at each judgment, with the trigger that applied, and the Step 5 level.
 - Every decision: the choice, the reason, the options weighed with why each was rejected, who decided (`user`, `plan confirmation`, `review` or `run`), and where it was published.
 - Each commit the run made (slice commits, the snapshot commit, CI repairs), as a line `- commit <full sha> <subject>`. A later run tells the loop's own commits from foreign ones by these lines alone.

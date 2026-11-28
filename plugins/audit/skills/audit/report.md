@@ -262,8 +262,9 @@ A run record.
   check runs: ``Stage 8: its read-only check runs after this report is hashed; its result is in `baseline/8-check.md`.``
 - Plugin version: when a `--live` resume went on with a recorded `plugin_version` other
   than the current one, the recorded and the current plugin version.
-- Swaps: every swap, with stage, role, scope, the requested model it left, the requested
-  model it went to, and the reason.
+- Swaps: every swap, with stage, role, scope, the requested model it left, the model it
+  went to, which the ladder requested or, for a host fallback, the host named, and the
+  reason.
 - Failed scopes, scopes not run because the budget expired, and the files, rules or
   questions they left unreviewed, with the last byte offset of a digest that ended
   `status: failed at byte <offset>`.
@@ -324,5 +325,5 @@ with its requested model (the report says "requested", never "used"), wall-clock
 and tokens as the task notification reported them, labeled "task notification,
 subagent_tokens; scope not documented", or "not reported" when the notification gave
 none. The stage 6 agents are listed like any other. Each stage names its swaps: role,
-scope, the requested model before and after, and the reason. Any sum is labeled "sum of
+scope, the requested model before, the model after, and the reason. Any sum is labeled "sum of
 reported numbers, not exact".

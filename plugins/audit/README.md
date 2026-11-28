@@ -141,7 +141,7 @@ A phrase such as `effort high` overrides the default. The tier sets the scopes o
 | second opinion | 6 | opus, a fresh adversary; then sonnet, or opus when it already ran on sonnet |
 | merger | 7 | sonnet |
 
-The session model runs the stages. The `models` key, or a prose override, sets any role to opus, sonnet, haiku or fable. Every agent runs in the background with its own scratch folder. A failed agent is relaunched by a fixed ladder, and any model swap is named in the report.
+The session model runs the stages. The `models` key, or a prose override, sets any role to opus, sonnet, haiku or fable. Every agent runs in the background with its own scratch folder. A failed agent is relaunched by a fixed ladder, and any model swap is named in the report, as is a model the host says it switched an agent to.
 
 ## Where the run lives
 

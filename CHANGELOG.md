@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.56 - 2026-11-28
+
+- The README says the feedback folder under `~/.claude` is a path the host protects: an allow rule in a settings file does not pre-approve the write, the prompt can offer to allow edits in that folder for the session, and the `dontAsk` mode denies the write. It said the permission rule that allows the write is yours to add, which it now says only for a config folder of another name.
+
 ## gate 0.1.26 - 2026-11-28
 
 - The fix brief asks, where the repository has tests, for a test of each fix that fails without it, and the report names the tests added and says no run showed them fail. The brief said to add nothing the findings do not ask for, so a fix round never added a test.

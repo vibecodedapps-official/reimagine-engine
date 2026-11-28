@@ -228,6 +228,8 @@ Invoking by name approves branch, commit, push, one pull request per repository,
 | final reviewer | built-in `code-review` skill, explicit level at most `xhigh`, `<merge-base>...HEAD` as a full sha, one pass | Agent `opus` over a patch file, once, when the skill is not listed, the primary is not the session's checkout, or the diff is in an additional repository |
 | reader | Agent `haiku` when a read is worth splitting out | the orchestrator reads |
 
+A reply that holds the host's line that an agent switched to a model because its earlier model could not be used is logged in `run.md` with the role, the model asked for and the model named, and is named in the report; it is no error and changes no later call (decision 414).
+
 `.reimagine.json` at the primary repository's root:
 
 ```json
@@ -340,7 +342,7 @@ Nine stages, in this order with these dependencies: orient; digest and domain ma
 
 Stage 6 is a fresh `adversary` agent at `opus`, falling back once per batch to `sonnet`, or to `opus` when it already ran on `sonnet`. It receives the request file built from the template: the brief, `common.md`, `audit-evidence.md`, claims, every diff and stat, `ledger/5.md`, every pass-two file, live files, and the audited sources by absolute path and sha; every copied input carries a sentinel line `audit-sentinel: <path> <16 hex>` that the answer must acknowledge, which is how the orchestrator knows the agent read it. The mandatory set is split into batches of at most 60 ids with one launch each; the first batch alone may add `X<n>` findings with `origin: second-opinion`. The answer file is saved under `second-opinion/` verbatim. The 60-id batch size is revisited when a run shows a reason (decision 21).
 
-Roles: digester `haiku`; mapper and merger `sonnet`; auditor and adversary `opus`; second opinion `opus`. A failed digester, mapper, auditor or adversary relaunches on its model, then on `opus`, or on `sonnet` for a role already there, as a swap; a failed second-opinion batch relaunches once on `sonnet`, or on `opus` when it already ran on `sonnet`; a failed merger is replaced by the orchestrator; no default or fallback selects `fable`, which stays an accepted override. The manifest `models` key overrides per role. Launches use `subagent_type: audit:<role>` in the background.
+Roles: digester `haiku`; mapper and merger `sonnet`; auditor and adversary `opus`; second opinion `opus`. A failed digester, mapper, auditor or adversary relaunches on its model, then on `opus`, or on `sonnet` for a role already there, as a swap; a failed second-opinion batch relaunches once on `sonnet`, or on `opus` when it already ran on `sonnet`; a failed merger is replaced by the orchestrator; no default or fallback selects `fable`, which stays an accepted override. A model the host says it switched an agent to is a swap with the reason `host fallback`, and no relaunch follows it (decision 414). The manifest `models` key overrides per role. Launches use `subagent_type: audit:<role>` in the background.
 
 Stages 4 to 6 run on the prompt path. Decision 94 defines a second engine, a dynamic workflow under `plugins/audit/workflows/`, behind the same inputs, outputs and `stages.json`, with `engine: workflow` or `engine: prompt` and the reason recorded; it is built only under requirement 270's gate, and this document's plugin table names it when it ships. The default source list gains `REVIEW.md`, read at the bundle's base commit, whose calibration and skip rules shape the report with every removal counted in one line (requirement 271).
 

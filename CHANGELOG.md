@@ -2,6 +2,13 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## gate 0.1.26 - 2026-11-28
+
+- The fix brief asks, where the repository has tests, for a test of each fix that fails without it, and the report names the tests added and says no run showed them fail. The brief said to add nothing the findings do not ask for, so a fix round never added a test.
+- A new test file a fix round adds is one of its group's files and does not make the round wide. Counted as a file outside the diff, it would send each such run to another `xhigh` pass and rule out the stop on a small round of fixes.
+- The skill drops two sentences that restated a rule of the fix step and of the request list, which keeps it within its word budget.
+- The README's two longest blocks are split at sentence ends, and lint now holds it to the 120-word cap like the others.
+
 ## loop 0.1.36 - 2026-11-28
 
 - The run logs an Agent call the host finished on another model, with its role, the model asked for and the model named, and the report names it. With a fallback model chain configured, a subagent whose model cannot be used finishes on another with no error, and the record and the report gave the model the run asked for. Nothing is retried, and later calls ask for the role's own model.

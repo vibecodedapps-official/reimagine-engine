@@ -460,8 +460,10 @@ n=$(bash -c 'tick=0.1; tick10=1; w=$2; . "$1"
 	kill -KILL "$p" 2> /dev/null; wait' x "$tmp/wd.sh" "$tmp/wd5e" 2> "$tmp/err")
 [ "$n" -ge 2 ] 2> /dev/null ||
 	mismatch "$case_id: the watchdog fired after [$n] seconds of the shell's clock, not 2 or more"
-# bash on macOS reports the sleep the watchdog killed, as `<pid> Terminated: 15  sleep 30`.
-sed '/Terminated.*sleep 30/d' "$tmp/err" > "$tmp/err5e"
+# bash reports the sleep by the signal that ended it: on macOS the watchdog's TERM, as
+# `<pid> Terminated: 15  sleep 30`, and anywhere the KILL above when it lands first, as
+# `<pid> Killed  sleep 30`.
+sed -e '/Terminated.*sleep 30/d' -e '/Killed.*sleep 30/d' "$tmp/err" > "$tmp/err5e"
 [ ! -s "$tmp/err5e" ] || mismatch "$case_id: stderr [$(tr '\n' '|' < "$tmp/err5e")]"
 
 # 5c. 5a's repo again in a new session with no controlling terminal, as under CI, started

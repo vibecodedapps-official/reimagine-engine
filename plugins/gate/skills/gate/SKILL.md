@@ -44,7 +44,7 @@ The request is the words that came with the invocation: "reimagine gate PR 73", 
 - "the manifest <path>": one record per bundle of that manifest.
 - "this branch": the current branch against its base. With no target at all, this is what runs.
 - "repo <path>": the branch checked out at that path, in place of the session's.
-- "no fixes": pass 1 only, and nothing is edited.
+- "no fixes": pass 1 only, and nothing is edited, committed or pushed.
 - "budget <n> minutes": the run budget.
 - "base <branch>": the base of a branch target.
 - "checks <command>[; <command>]": the checks of the fix round. The phrase runs to the next comma that another phrase of this list follows, else to the end of the request, since a command may hold a comma; split it at `;`.

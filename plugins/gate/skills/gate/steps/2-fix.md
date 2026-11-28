@@ -8,8 +8,7 @@ Every `blocked` ending below records the pass `failed` with its `ended`, the `ch
 
 1. Sort the fix bucket into groups so that no file is in two groups: findings on one file share a group, and a finding whose failure scenario spans several files merges the groups it touches.
 2. Each group gets one implementer: an Agent at `models.implementer`, with `model` passed explicitly, never a fork. Groups whose files are independent run as parallel calls in one message. When one group's files import from another's, they run one at a time. An implementer runs no checks.
-3. A call run in the background has returned when its report arrives, not at its launch line. A call that ends in a tool error, or returns past the subagent budget, is a failed call. Judge the time by the `duration_ms` of its completion notice, and by `date` when the notice carries none or has not come by the return, taken at a background call's launch line, else before the call, and at the return. There is no fallback implementer.
-
+3. A call run in the background has returned when its report arrives, not at its launch line. A call that ends in a tool error, or returns past the subagent budget, is a failed call. Judge the time by the `duration_ms` of its completion notice, and by `date` when the notice carries none or has not come by the return, taken at a background call's launch line, else before the call, and at the return.
 ## The brief
 
 The brief is the implementer's whole prompt, one per group:
@@ -18,7 +17,7 @@ The brief is the implementer's whole prompt, one per group:
 - The instruction files to read first and the conventions of SKILL.md, Approval scope, rule 1. A rule the host loaded for those files binds too.
 - The checkout path. Every path in the brief is absolute.
 - The line endings to keep, from `git ls-files --eol` on the group's files: an `eol=` attribute is matched; `text` or `text=auto` with no `eol=` allows any ending; otherwise the majority ending of the file's directory, else of the repository. An implementer never changes the endings of a file it edits.
-- The scope: change nothing outside the group's files but a new test file, add nothing the findings do not ask for but, where the repository has tests, a test of each fix that fails without it, and report anything else instead of editing it. No git command that writes, no install, no `gh`, and no background command, since one that ends after the call returns wakes the call again.
+- The scope: change nothing outside the group's files but a new test file named for one of them, add nothing the findings do not ask for but, where the repository has tests, a test of each fix that fails without it, and report anything else instead of editing it. No git command that writes, no install, no `gh`, and no background command, since one that ends after the call returns wakes the call again.
 - The subagent budget in minutes, and the reply wanted: the files changed, the tests added and anything it could not do.
 
 ## Snapshots

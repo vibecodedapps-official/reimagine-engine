@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## loop 0.1.36 - 2026-11-28
+
+- The run logs an Agent call the host finished on another model, with its role, the model asked for and the model named, and the report names it. With a fallback model chain configured, a subagent whose model cannot be used finishes on another with no error, and the record and the report gave the model the run asked for. Nothing is retried, and later calls ask for the role's own model. Read in the host's documentation and not run.
+
 ## audit 0.1.35 - 2026-11-28
 
 - A model the host says it switched an agent to is a swap with the reason `host fallback`, named in the report, and no relaunch follows it. The skill said the effective model is never learned, while the host's line in an agent's report names it when the host fell back to another model. Read in the host's documentation and not run.

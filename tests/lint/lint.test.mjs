@@ -430,10 +430,8 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     put(dir, 'plugins/loop/README.md', '- short\n- ' + 'w '.repeat(120) + '\n- short\n\n' + read(dir, 'plugins/loop/README.md'));
     bump(dir, 'loop');
   }, 2, ['README.md:1: a paragraph or list item of 121 words, over the 120-word cap', 'plugins/loop/README.md:2: a paragraph or list item of 121 words, over the 120-word cap']);
-  positive('R219: a README paragraph at 120 words passes, and so does a longer one in a README not yet capped', (dir) => {
+  positive('R219: a README paragraph at 120 words passes', (dir) => {
     put(dir, 'README.md', 'w '.repeat(120) + '\n\n' + read(dir, 'README.md'));
-    append(dir, 'plugins/gate/README.md', '\n' + 'w '.repeat(121) + '\n');
-    bump(dir, 'gate');
   });
 
   negative('R39: <file>: frontmatter lacks disable-model-invocation: true', (dir) => {

@@ -44,7 +44,7 @@ The request is the words that came with the invocation: "reimagine gate PR 73", 
 - "the manifest <path>": one record per bundle of that manifest.
 - "this branch": the current branch against its base. With no target at all, this is what runs.
 - "repo <path>": the branch checked out at that path, in place of the session's.
-- "no fixes": pass 1 only, and nothing is edited.
+- "no fixes": pass 1 only, and nothing is edited, committed or pushed.
 - "budget <n> minutes": the run budget.
 - "base <branch>": the base of a branch target.
 - "checks <command>[; <command>]": the checks of the fix round. The phrase runs to the next comma that another phrase of this list follows, else to the end of the request, since a command may hold a comma; split it at `;`.
@@ -81,8 +81,7 @@ Invoking this skill by name approves, for this run only, fix commits on each tar
 
 1. Instruction files win. Before changing anything, read the user's instruction files, the repository's, those of each folder above its root, and `.reimagine.json`. Record every ask-first rule, and prompt for any approved action a rule covers. Every brief the run sends, a reader's, an implementer's or the stand-in's request, names by path each of these files and each file a context loader names as its source that bears on its question, and quotes a convention the session holds from no file, such as a table the user gave in the request, since an agent knows only its brief and what the host loads for it. A child session that reviews is started with the review command alone and loads the instruction files itself, so such a convention is applied to its findings at triage.
 2. Always ask before a force push, `--no-verify`, a merge, rebase, amend or reset, anything that deploys, a push that triggers a deploy, a target's first push to a host not known to be GitHub unless `ask-push` is `false`, a change to repository settings and a new issue.
-3. A denial is final. What the user or the permission mode denies is never retried and never done another way. A denied commit or push ends the run `blocked`, with the pass recorded `failed` and the tree left as it is. A denied check is recorded as denied, and the next one runs; a round with checks, each ended `denied` or `not run`, commits nothing.
-4. The gate never stashes, resets, cleans or forces, and never stages anything under `.reimagine/`.
+3. A denial is final. What the user or the permission mode denies is never retried and never done another way. A denied commit or push ends the run `blocked`, with the pass recorded `failed` and the tree left as it is.4. The gate never stashes, resets, cleans or forces, and never stages anything under `.reimagine/`.
 
 ## What leaves the run
 
@@ -107,8 +106,6 @@ The first pass of a sequence runs at `xhigh`. After each pass you do not choose 
 
 - The run budget is "budget <n> minutes" in the request, else `gate.budget`, else a session instruction, else the default. Waits for an answer are outside it.
 - A cap on passes, the run budget or a review past its budget ends the run `unconverged` with every open finding listed. An implementer call or a check past its budget is a failed call and ends it `blocked`. What the pass saved is kept, and a pushed commit stays.
-
-With "no fixes" the run makes pass 1 only: the review and the triage run, nothing is edited, committed or pushed.
 
 ## Configuration
 

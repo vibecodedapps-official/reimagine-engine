@@ -83,8 +83,6 @@ const OWN_ALLOW_RULE = [GUARD_SKILL, LOOP_SKILL, GATE_SKILL];
 const HEADING = new RegExp(`^## (${[...NAMES, ...RETIRED].join('|')}) (${SEMVER_CORE}) - (\\d{4}-\\d{2}-\\d{2})$`);
 const FENCE = /^\s*```/;
 const README_BLOCK_WORDS = 120;
-// READMEs still to be brought under the cap, each with the next change to it.
-const README_UNCAPPED = ['gate'];
 
 const ROOT_HOOKS = {
   hooks: {
@@ -380,7 +378,7 @@ function readmeFailures(ctx) {
     }
   }
   // A block is a paragraph, a list item or a table row.
-  for (const path of ['README.md', ...NAMES.filter((n) => !README_UNCAPPED.includes(n)).map((n) => `plugins/${n}/README.md`)]) {
+  for (const path of ['README.md', ...NAMES.map((n) => `plugins/${n}/README.md`)]) {
     let start = 0;
     let last = 0;
     let words = 0;

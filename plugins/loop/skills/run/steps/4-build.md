@@ -61,7 +61,7 @@ Then write Step 3's entry `complete` unless it was reused (see the opening), and
 2. **4.2 Implementers.**
    - Use one Agent call per slice at the implementer model (`models.implementer`, default `sonnet`), passing `model` explicitly and the effort the request sets. Never use a fork.
    - Slices with disjoint files that the order of work marks independent run as parallel Agent calls in one message, and run no checks. Ordered slices run one at a time.
-   - Take `date` before and after the batch, or the call when it runs alone. Log the model per slice and each call's `duration_ms` from its completion notification in `run.md`.
+   - Take `date` before and after the batch, or the call when it runs alone. Log the model per slice, the one the host named where it finished the call on another (SKILL.md, Roles and models), and each call's `duration_ms` from its completion notification in `run.md`.
    - The subagent budget is 20 minutes per call, or `timeouts.subagent`, judged by the notification's `duration_ms`, else by `date` before and after the call (SKILL.md, Budgets and rounds). A call past it ends the run `blocked` naming the budget, after the snapshot comparison; it is not a round and not a swap.
    - A failed call, one past the budget included, goes through the snapshot comparison above.
 3. **4.3 Slice checks and slice review.**

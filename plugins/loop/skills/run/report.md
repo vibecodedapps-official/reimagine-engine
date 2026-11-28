@@ -77,6 +77,7 @@ State the mode: attended when any action prompted, else unattended. List the pro
 - The effort hint, the effort in force for reviewers, and the Step 5 level typed to `code-review` or passed to the stand-in as `effort`.
 - The stand-in, when Step 5 or a CI repair pass used one, with the reason (the skill not listed, a primary that is not the session's checkout, an additional repository). A stand-in pass is not a swap.
 - Every reviewer swap, with its reason.
+- Every Agent call the host finished on another model, with its role, the model asked for and the model it ran on.
 - The `.reimagine.json` model overrides in force, and the values the run reported and ignored.
 
 ### What changed
@@ -136,7 +137,7 @@ The implementer per slice and its model; the rounds used in Steps 3 and 4, and t
 ## Rules
 
 - The report has exactly one terminal state, one of the five.
-- Name every reviewer swap. Give each rejected finding with its reason. Give each baseline match with its evidence.
+- Name every reviewer swap and every call the host finished on another model. Give each rejected finding with its reason. Give each baseline match with its evidence.
 - For `plan-only`, the What changed, Checks and Blocked sections say `not run`, and the plan path is given.
 - For `blocked` and `stopped`, nothing is published after the state.
 - The report may name models, agents and tools, because it stays in the record. Nothing is posted from it.

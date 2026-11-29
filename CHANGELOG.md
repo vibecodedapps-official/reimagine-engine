@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## audit 0.1.36 - 2026-11-28
+
+- A resume that finds no `stages.json` moves `questions.md` to `superseded/` with the other outputs. The list left it out, so the earlier file was written over.
+
 ## rules 0.1.57 - 2026-11-28
 
 - `/rules` and the README say that `/output-style` and the `/config` menu save the style for the current project only, and name the setting that makes it the default in every project. They gave the command with no word on where the choice lands, while the house rules block applies in every project.

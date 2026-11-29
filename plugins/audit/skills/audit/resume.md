@@ -150,7 +150,7 @@ when the invocation block says `command: resume`; the rules of
    - The pinned sha of every reference and source of truth, resolved again as stage 1
      did through the brief's ref mapping lines; a change invalidates stage 1.
    - Upstream stage outputs, by `git hash-object --no-filters <file>`.
-   - `plugin_version`, compared with the literal `"0.1.35"`; any other recorded value
+   - `plugin_version`, compared with the literal `"0.1.36"`; any other recorded value
      invalidates stage 1. With `--live`, a recorded `plugin_version` other than the
      current one does not invalidate stage 1 when every other input of stage 1 is
      unchanged. The final entry of the first rerun stage then records the recorded and
@@ -227,7 +227,7 @@ when the invocation block says `command: resume`; the rules of
      stage 1 outputs that exist the same way.
    - When `stages.json` is missing, no entry lists outputs, so walk the run directory and
      move each of these paths that exists to `superseded/<k>/<path>`: `audit-brief.md`,
-     `common.md`, `audit-evidence.md`, `claims.md`, `groups.md`, `diffs/`, `forge/`,
+     `questions.md`, `common.md`, `audit-evidence.md`, `claims.md`, `groups.md`, `diffs/`, `forge/`,
      `trees/`, `revert/`, `guidelines/`, `domain/`, `scope/`, `pass1/`, `pass2/`,
      `ledger/`, `second-opinion/`, `late/`, `converged/`, `converged.md`, `gate.md`,
      `report.md`, `report/`, `claims-verdicts.md`, `work-items.jsonl`, `usage.md`,

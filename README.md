@@ -100,7 +100,7 @@ Node 22 or later, no dependencies. `npm test` runs the suites under `tests/`; `n
 
 Design documents, in reading order: `docs/requirements.md`, `docs/architecture.md`, `docs/decisions.md`, `docs/acceptance.md`.
 
-Releases are per plugin, in this order: `node tools/release.mjs <plugin> <version>`, then a heading `## <plugin> <version> - <date>` in `CHANGELOG.md`, then `npm run eval` with its scores recorded in `docs/acceptance.md`, then `claude plugin tag --push plugins/<plugin>`, which creates `<plugin>--v<version>`. Lint requires the heading only once the tag exists.
+Releases are per plugin, in this order: `node tools/release.mjs <plugin> <version>`, then a heading `## <plugin> <version> - <date>` in `CHANGELOG.md`, then `claude plugin tag --push plugins/<plugin>`, which creates `<plugin>--v<version>`. Lint requires the heading only once the tag exists. `npm run eval` is no step of a release: item 38 of `docs/acceptance.md` says when it is due, and its scores are recorded there.
 
 ## License
 

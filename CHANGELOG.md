@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## primer 0.1.38 - 2026-11-28
+
+- `/primer:research` reviews a repository against documentation that the maintainers of its tools, or the standards bodies that define them, publish, for an area or topic named after the command, and reports in the reply; alone it lists the areas with the sources it would read and fetches nothing. Fold reads only the host's own documentation, so nothing reviewed a repository against the pages of its test runner, language or formats. It pre-approves no fetch and no search, so each follows your permission mode, and each page is read by a reader whose one tool is WebFetch and which starts without the instruction files and primer's layers.
+
 ## primer 0.1.37 - 2026-11-28
 
 - A skill that sets `disable-model-invocation: true` gets a line in its hub or layer that names its file and says when it applies. No session sees such a skill's description, so one asked in words to do the procedure improvised its steps.

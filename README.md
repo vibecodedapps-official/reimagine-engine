@@ -36,7 +36,7 @@ Without a GitHub SSH key on the machine, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`
 /plugin install review@reimagine-engine
 ```
 
-Each plugin works alone. After installing `rules`, run `/rules` (also reachable as `/rules:rules`) and answer the question it asks; then pick the output style with `/output-style rules:Concise Plain`. After installing `guard`, `/guard add <path>` adds a repository to its list and shows the change before writing it.
+Each plugin works alone. After installing `rules`, run `/rules` (also reachable as `/rules:rules`) and answer the question it asks; then pick the output style with `/output-style rules:Concise Plain`, which holds for the current project. After installing `guard`, `/guard add <path>` adds a repository to its list and shows the change before writing it.
 
 ## Use
 

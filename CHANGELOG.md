@@ -2,6 +2,11 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.59 - 2026-11-29
+
+- Concise Plain 4.21. What waits on no one is done first and is not listed in the closing lines, and the next-step line says what happens next and who it waits on, or that nothing is left. The next-step line asked who the step waits on "even when that is no one", so a reply could end by naming a step the session could have taken or a pick it could have made. The chat block has the same text; paste it again.
+- The Done item on scope and the Working item on the report read the request by what it is for, not just its wording. Read by its wording, a request could be delivered word for word and reported while what it plainly needed was left to be asked for. An installed block reads `stale` once; run `/rules` to take the new text.
+
 ## primer 0.1.38 - 2026-11-29
 
 - `/primer:research` reviews a repository against documentation that the maintainers of its tools, or the standards bodies that define them, publish, for an area or topic named after the command, and reports in the reply; alone it lists the areas with the publishers it would look to, as leads that are not checked and not yet sources, and fetches nothing. Fold reads only the host's own documentation, so nothing reviewed a repository against the pages of its test runner, language or formats. It pre-approves no fetch and no search, so each follows your permission mode, and each page is read by a reader whose one tool is WebFetch and which starts without the instruction files and primer's layers.

@@ -899,6 +899,8 @@ errmsg "inventory names a pre-top-up file" "ledger: ledger/inventory.txt:10: pas
 
 cp -R "$B" "$tmp/r4"
 sed 's/^- verdict: survives by audit:adversary (late, model m-c)$/- verdict: dropped by audit:adversary (late, model m-c)/' "$B/ledger/7.md" > "$tmp/r4/ledger/7.md"
+want="ledger: ledger/7.md:1: verdict of app-P1 is dropped, but late/adversary.md says survives${nl}ledger: ledger/7.md:6: verdict of app-T1 is dropped, but late/adversary.md says survives${nl}ledger: ledger/7.md:11: verdict of X1 is dropped, but late/adversary.md says survives"
+run "check 7, a late verdict the adversary file does not give" 1 "$want" check "$tmp/r4" --through 7 --tier medium --stage6 complete --late complete
 
 cp -R "$B" "$tmp/r5"
 sed 's/^medium, verified fact, downgraded$/medium verified fact downgraded/' "$B/ledger/5.md" > "$tmp/r5/ledger/5.md"

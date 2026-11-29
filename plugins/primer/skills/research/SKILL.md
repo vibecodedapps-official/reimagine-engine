@@ -29,7 +29,7 @@ With no area or topic typed, fetch nothing and search nothing. Tell the areas an
 
 ## Sources
 
-A source counts when the maintainer of something the area uses, or the standards body that defines it, publishes it as documentation, and it covers the version the repository pins. A source the user names in the argument counts on the user's word. A blog, a forum answer, a tutorial by someone else and your memory do not count. No list of domains decides what counts.
+A source counts when the maintainer of something the area uses, or the standards body that defines it, publishes it as documentation, and it covers the version the repository pins, or the current release where the files pin none. A source the user names in the argument counts on the user's word. A blog, a forum answer, a tutorial by someone else and your memory do not count. No list of domains decides what counts.
 
 A tool's version is read from the files: what they pin, and what CI or an `engines` field names. Run no command to find a running version; where the files give none, the version is "not pinned".
 

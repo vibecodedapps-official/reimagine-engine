@@ -6,6 +6,7 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 
 - `/primer:research` reviews a repository against documentation that the maintainers of its tools, or the standards bodies that define them, publish, for an area or topic named after the command, and reports in the reply; alone it lists the areas with the publishers it would look to, as leads that are not checked and not yet sources, and fetches nothing. Fold reads only the host's own documentation, so nothing reviewed a repository against the pages of its test runner, language or formats. It pre-approves no fetch and no search, so each follows your permission mode, and each page is read by a reader whose one tool is WebFetch and which starts without the instruction files and primer's layers.
 - `/primer:fold` names `general-purpose` as the type of the subagent that reads each page. It named none, so with the research reader in the plugin a fold run gave nearly every page to that reader, which is written for research and reads at most five parts of a page.
+- The drift hook and the notice hook stop after 30 seconds. They set no limit, so a git call that did not end could hold a shell call, or a session's start, for the host's default of ten minutes.
 
 ## primer 0.1.37 - 2026-11-28
 

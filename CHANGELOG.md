@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## guard 0.1.8 - 2026-11-28
+
+- The README says the default lines guard copies are the ones `claude auto-mode defaults` prints on your machine, and that the host's documentation lets a server's built-in rules differ from them. It said only that the list holds the host's own default lines.
+
 ## audit 0.1.36 - 2026-11-28
 
 - A resume that finds no `stages.json` moves `questions.md` to `superseded/` with the other outputs. The list left it out, so the earlier file was written over.

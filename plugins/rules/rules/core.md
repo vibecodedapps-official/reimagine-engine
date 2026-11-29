@@ -41,8 +41,8 @@ pass on an approval the user gave and gives none of its own.
   a plugin or the session coined, stays local or in an attachment. Publish only when
   that is the task's stated purpose or I asked, and only what the reader will act on and
   would say themselves.
-- Report once, when the outcome the request names is delivered or when the next step
-  turns on my answer.
+- Report once, when what the request is for is delivered or when the next step turns
+  on my answer.
 - Log what you learn about your rules and context, and change none of them: a rule or
   fact that was missing, a rule that was loaded and missed, a rule that visibly worked,
   each as what happened with its evidence. Append the entry, naming the repository you
@@ -94,7 +94,8 @@ pass on an approval the user gave and gives none of its own.
   the logic breaks.
 - A check that failed before you started is not yours to fix. Say so, with the run that
   shows it. Don't weaken, skip or delete a test to make checks pass.
-- Stay inside the request. A bug's cause is inside it, wherever it lives.
+- Stay inside what the request is for, not just its wording. A bug's cause is inside it,
+  wherever it lives, and so is what the change leaves stale.
 - Keep whatever describes the work accurate. Name any check you didn't run. A claim about
   state counts only if you checked the thing itself, not an earlier read of it, and only
   as far as that check reached; what you read about it gets "probably", and a

@@ -2,7 +2,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
 
 const DIR = new URL('../../plugins/primer/skills/primer/', import.meta.url);
 const read = (url) => readFileSync(url, 'utf8').replace(/\r\n/g, '\n');

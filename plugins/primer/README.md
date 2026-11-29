@@ -39,7 +39,22 @@ Only the command starts the skill; Claude Code does not start it from what you s
 
 Run `/primer:fold` for a read-only report of where the current Claude Code documentation describes a practice or mechanism the repository could fold in, each item with the page, the file and the destination; it writes nothing.
 
+Run `/primer:research` with an area or topic, such as `/primer:research postgres`, for a read-only review of the repository against documentation that the maintainers of its tools or the standards bodies behind them publish. Each item gives the page, the file and what changes; it writes nothing. Alone it lists the areas and topics it finds in the files with the sources it would read for each, and fetches nothing. It leaves the host's own documentation and components to `/primer:fold`.
+
 A repository kept by repo-docs converts in one `/primer` run in adopt mode: the hub gets the marker, each spoke pointer becomes a rule, a skill, a nested `CLAUDE.md` or a sentence in the hub, and the index goes.
+
+## Research and permissions
+
+`/primer:research` grants no fetch and no search, so each follows your permission mode. It prints the domains it will read before the first fetch.
+
+- Under the default mode each fetch of a domain outside the host's built-in set asks, naming the reader and the domain. A plain yes covers that fetch, and a second page of the same domain asks again.
+- "Yes, and don't ask again" covers the domain: the host writes `WebFetch(domain:<domain>)` to `.claude/settings.local.json` in the repository, a file primer does not write. The first time, where git does not already ignore that file, the host also adds `**/.claude/settings.local.json` to your global git excludes file (documented).
+- Under auto mode the classifier decides. In a run a reader's fetch and a search ran unasked.
+- A headless run under the default mode refuses a fetch of a domain outside the host's built-in set, and every search. It needs an allow rule `WebFetch(domain:<domain>)` for each domain, and `WebSearch` for a search.
+- In a headless run under the default mode with no rule, fetches of `code.claude.com` and `nodejs.org` ran, so the host's built-in set held both. The host's documentation does not list the set.
+- A search asks under the default mode too (documented, not run interactively).
+
+Each page is read by a `primer:reader` agent whose only tool is WebFetch. Its brief holds the URL and the topic, and nothing of the repository. It starts without the repository's instruction files and rules (documented for rules; the host honors this setting of an agent definition from Claude Code 2.1.271, documented, so on an older host a reader loads the instruction files) and without primer's layers. The host still gives it the working directory and a git status snapshot, as it gives every subagent.
 
 ## The hub
 

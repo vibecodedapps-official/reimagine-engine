@@ -265,9 +265,9 @@ export function notice(c, input, data, repo) {
 // Removes the files of a directory last written more than 30 days before.
 const prune = (dir) => { for (const f of readdirSync(dir).map((x) => join(dir, x))) if (Date.now() - (statSync(f, { throwIfNoEntry: false })?.mtimeMs ?? Date.now()) > 30 * 864e5) rmSync(f, { force: true }); };
 function sessionStart(c, layer, input, data) {
-  // At a subagent's start no check or notice runs, and the agent types that start without instruction files get no layer either.
+  // At a subagent's start no check or notice runs, and the agent types that start without instruction files, and primer's page reader, get no layer either.
   const sub = input.hook_event_name === 'SubagentStart', quiet = sub || c.env.CLAUDE_CODE_SESSION_ATTENDED === '0', lead = layer === 'all' || layer === 'group';
-  if (![...LAYERS, 'all'].includes(layer) || (sub && ['Explore', 'Plan'].includes(input.agent_type))) return [];
+  if (![...LAYERS, 'all'].includes(layer) || (sub && ['Explore', 'Plan', 'primer:reader'].includes(input.agent_type))) return [];
   const own = join(configOf(c, input), 'reimagine-primer'), msgs = [], none = (why) => (lead ? `primer: no context layer is loaded at this start: ${why}` : undefined);
   if (!existsSync(own)) return [];
   // Once primer's own directory is found, a load that stops gives its reason as one line of context, to a subagent and to a session

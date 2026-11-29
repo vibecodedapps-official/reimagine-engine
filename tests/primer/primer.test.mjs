@@ -256,7 +256,7 @@ describe('session-start', () => {
     assert.equal(r.stdout, context(lead + part('group', file, 'a'.repeat(9990), 'fb0545d8')));
   });
 
-  test('a subagent gets the string under its own event with no warning, and the Explore and Plan agents get nothing', () => {
+  test('a subagent gets the string under its own event with no warning, and the Explore, Plan and primer:reader agents get nothing', () => {
     const cfg = config(local(), { group: `${'a'.repeat(9990)}\n` });
     const dir = repo('subagent', 'https://example.invalid/team/app.git');
     const as = (agent_type) => run(['session-start', 'all', join(base, 'data')], { input: JSON.stringify({ transcript_path: join(cfg.dir, 'projects', 'key', 'test.jsonl'), cwd: dir, hook_event_name: 'SubagentStart', agent_id: 'a1', agent_type }) }).stdout;
@@ -264,7 +264,7 @@ describe('session-start', () => {
     const lead = `primer: the text below is ${file.length + 10044} characters, over the host's cap of 10000, so a session holds a preview of it and holds each layer whole only once it has read the layer's file: ${file}\n\n`;
     const want = `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'SubagentStart', additionalContext: lead + part('group', file, 'a'.repeat(9990), 'fb0545d8') } })}\n`;
     for (const type of ['general-purpose', 'audit:auditor', undefined]) assert.equal(as(type), want, String(type));
-    for (const type of ['Explore', 'Plan']) assert.equal(as(type), '', type);
+    for (const type of ['Explore', 'Plan', 'primer:reader']) assert.equal(as(type), '', type);
   });
 
   test('a repository under a root with no entry gets the unmapped warning; one under no root gets nothing', () => {
@@ -288,11 +288,12 @@ describe('session-start', () => {
     const bad = config({ version: 3, repos: [], roots: [] });
     const noMap = `${none}${join(bad.store, 'map.json')} is not a primer map`;
     assert.deepEqual([start(bad, dir).status, start(bad, dir).stdout], [0, context(noMap, noMap)]);
-    // A session no one attends and a subagent get the line with no message, and the Explore and Plan agents nothing.
+    // A session no one attends and a subagent get the line with no message, and the Explore, Plan and primer:reader agents nothing.
     assert.equal(start(bad, dir, { CLAUDE_CODE_SESSION_ATTENDED: '0' }).stdout, context(noMap));
     const as = (agent_type) => run(['session-start', 'all', join(base, 'data')], { input: JSON.stringify({ cwd: dir, hook_event_name: 'SubagentStart', agent_type }), extraEnv: { CLAUDE_CONFIG_DIR: bad.dir } }).stdout;
     assert.equal(as('general-purpose'), `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'SubagentStart', additionalContext: noMap } })}\n`);
     assert.equal(as('Explore'), '');
+    assert.equal(as('primer:reader'), '');
     // An entry that emits one layer other than the group's leaves the line to the entry that does.
     assert.equal(start(bad, dir, {}, 'shared').stdout, '');
     const noConfig = config(local(), { group: GROUP });

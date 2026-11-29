@@ -204,9 +204,9 @@ function readFold() {
   return read(new URL('SKILL.md', FOLD_DIR));
 }
 
-test('R237: the plugin holds the fold, park and primer skills only', () => {
+test('R237: the plugin holds the fold, park, primer and research skills only', () => {
   const skills = new URL('../../plugins/primer/skills/', import.meta.url);
-  assert.deepEqual(readdirSync(skills).sort(), ['fold', 'park', 'primer']);
+  assert.deepEqual(readdirSync(skills).sort(), ['fold', 'park', 'primer', 'research']);
 });
 
 test('R326: the fold skill directory holds SKILL.md only', () => {
@@ -277,4 +277,65 @@ test('R411: the park frontmatter names the skill, sets the flag and pre-approves
     'Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/park.mjs" list *)',
     'Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/park.mjs" done *)',
   ]);
+});
+
+const RESEARCH_DIR = new URL('../../plugins/primer/skills/research/', import.meta.url);
+const AGENTS_DIR = new URL('../../plugins/primer/agents/', import.meta.url);
+
+function frontLines(text) {
+  const lines = text.split('\n');
+  assert.equal(lines[0], '---');
+  const end = lines.indexOf('---', 1);
+  assert.ok(end > 1, 'the frontmatter has a closing ---');
+  return lines.slice(1, end);
+}
+
+function blockList(front, key) {
+  const at = front.findIndex((l) => l.startsWith(`${key}:`));
+  assert.ok(at >= 0, `a ${key} line exists`);
+  const items = [];
+  for (const l of front.slice(at + 1)) {
+    if (!l.startsWith('  ')) break;
+    items.push(l.replace(/^ {2}- /, ''));
+  }
+  return items;
+}
+
+test('R237: the research skill directory holds SKILL.md only', () => {
+  assert.deepEqual(readdirSync(RESEARCH_DIR), ['SKILL.md']);
+});
+
+test('R414: the research frontmatter names the skill, sets the flag, takes an argument and lists read-only tools with no fetch or search', () => {
+  const front = frontLines(read(new URL('SKILL.md', RESEARCH_DIR)));
+  assert.ok(front.includes('name: research'));
+  const description = front.find((l) => l.startsWith('description:'));
+  assert.ok(description, 'a description line exists');
+  assert.ok(description.slice('description:'.length).trim() !== '', 'the description has a value');
+  assert.ok(front.includes('disable-model-invocation: true'));
+  assert.ok(front.some((l) => l.startsWith('argument-hint:')), 'an argument-hint line exists');
+  assert.deepEqual(blockList(front, 'allowed-tools'), [
+    'Read',
+    'Grep',
+    'Glob',
+    'Bash(git status *)',
+    'Bash(git rev-parse *)',
+    'Bash(git ls-files *)',
+    'Bash(git check-ignore *)',
+  ]);
+});
+
+test('R414 and R240: the research SKILL.md is within its cap of 150 lines', () => {
+  const n = lineCount(read(new URL('SKILL.md', RESEARCH_DIR)));
+  assert.ok(n <= 150, `research SKILL.md has ${n} lines`);
+});
+
+test('R237: the plugin holds the reader agent definition only', () => {
+  assert.deepEqual(readdirSync(AGENTS_DIR), ['reader.md']);
+});
+
+test('R417: the reader is named reader, leaves out the instruction files and holds the WebFetch tool alone', () => {
+  const front = frontLines(read(new URL('reader.md', AGENTS_DIR)));
+  assert.ok(front.includes('name: reader'));
+  assert.ok(front.includes('omitClaudeMd: true'));
+  assert.deepEqual(blockList(front, 'tools'), ['WebFetch']);
 });

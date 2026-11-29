@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.57 - 2026-11-28
+
+- `/rules` and the README say that `/output-style` and the `/config` menu save the style for the current project only, and name the setting that makes it the default in every project. They gave the command with no word on where the choice lands, while the house rules block applies in every project.
+
 ## rules 0.1.56 - 2026-11-28
 
 - The README says the feedback folder under `~/.claude` is a path the host protects: an allow rule in a settings file does not pre-approve the write, the prompt can offer to allow edits in that folder for the session, and the `dontAsk` mode denies the write. It said the permission rule that allows the write is yours to add, which it now says only for a config folder of another name.

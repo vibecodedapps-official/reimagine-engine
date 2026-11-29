@@ -73,4 +73,6 @@ Print how to select the output style:
 
 Or run `/config` and choose Output style.
 
+Say that either saves the choice for the current project only, and that `"outputStyle": "rules:Concise Plain"` in `settings.json` under `$CLAUDE_CONFIG_DIR`, else `~/.claude`, makes the style the default in every project.
+
 Say that the chat block for chat products is in `${CLAUDE_PLUGIN_ROOT}/chat/instructions.md`.

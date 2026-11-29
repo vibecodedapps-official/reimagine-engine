@@ -159,6 +159,8 @@ Run `/rules` to update, or `/rules --decline` to silence it for that text.
 
 Or run `/config` and choose Output style.
 
+Either saves the choice in `.claude/settings.local.json` of the current project, so the style holds for that project only. To make it the default in every project, set `"outputStyle": "rules:Concise Plain"` in `settings.json` under `$CLAUDE_CONFIG_DIR`, else `~/.claude`. A project's own settings files take precedence over that value.
+
 ## Uninstall
 
 1. Run `/rules --remove` to take the block out. It gives back the original bytes of the file. A file the plugin created is deleted, unless you added text to it.

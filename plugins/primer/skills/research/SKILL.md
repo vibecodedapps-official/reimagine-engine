@@ -25,7 +25,7 @@ Write nothing: not the repository, not the plugin data directory. The report is 
 
 The host's own documentation and components belong to `/primer:fold`. Where the area holds components of the host (a skill, a hook, an agent definition, a plugin manifest, instruction files), name `/primer:fold` for them and read no page of `code.claude.com`. A source the user names on that domain is left to `/primer:fold` too and reported as not read.
 
-With no area or topic typed, fetch nothing and search nothing. Tell the areas and topics from the files: what the repository uses, and the version it pins or runs of each. List each with the sources it would read, and end.
+With no area or topic typed, fetch nothing and search nothing. Tell the areas and topics from the files: what the repository uses, and the version it pins or runs of each. List each with the publishers whose documentation it would look for: leads from what you already know, not checked and not yet sources, which a run with a topic checks. End.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 ---
 name: reader
-description: "Reads one page of published documentation and returns its practices; launched only by the research skill."
+description: "Reads one page of published documentation for primer's research skill; it is no general page fetcher."
 model: sonnet
 omitClaudeMd: true
 tools:

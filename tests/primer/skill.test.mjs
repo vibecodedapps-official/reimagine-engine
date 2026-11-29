@@ -1,11 +1,8 @@
 // The primer skill files: the directory contents, the frontmatter the host reads, the caps, and what the hooks, the scripts and an eval grader read from the prose. No case asserts how a sentence is worded, but for the bans whose loss lets a run do harm (requirement 402).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const DIR = new URL('../../plugins/primer/skills/primer/', import.meta.url);
 const read = (url) => readFileSync(url, 'utf8').replace(/\r\n/g, '\n');
@@ -342,23 +339,4 @@ test('R417: the reader is named reader, leaves out the instruction files and hol
   assert.ok(front.includes('name: reader'));
   assert.ok(front.includes('omitClaudeMd: true'));
   assert.deepEqual(blockList(front, 'tools'), ['WebFetch']);
-});
-
-test('R417: the agent type the loader skips is the plugin name and the reader name, and any other type still gets context', () => {
-  const type = `${JSON.parse(read(new URL('../../plugins/primer/.claude-plugin/plugin.json', import.meta.url))).name}:${frontLines(read(new URL('reader.md', AGENTS_DIR))).find((l) => l.startsWith('name: ')).slice('name: '.length)}`;
-  const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'primer-skip-')));
-  try {
-    const config = join(base, 'config');
-    mkdirSync(join(config, 'reimagine-primer', 'store'), { recursive: true });
-    writeFileSync(join(config, 'reimagine-primer', 'store', 'map.json'), JSON.stringify({ version: 3, repos: [], roots: [] }));
-    const as = (agent_type) => spawnSync(process.execPath, [fileURLToPath(new URL('primer.mjs', SCRIPTS)), 'session-start', 'all', join(base, 'data')], { cwd: base, env: { ...process.env, CLAUDE_CONFIG_DIR: config }, input: JSON.stringify({ cwd: base, hook_event_name: 'SubagentStart', agent_type }), encoding: 'utf8' });
-    const other = as('general-purpose');
-    assert.equal(other.status, 0, other.stderr);
-    assert.equal(JSON.parse(other.stdout).hookSpecificOutput.hookEventName, 'SubagentStart');
-    const reader = as(type);
-    assert.equal(reader.status, 0, reader.stderr);
-    assert.equal(reader.stdout, '', type);
-  } finally {
-    rmSync(base, { recursive: true, force: true });
-  }
 });

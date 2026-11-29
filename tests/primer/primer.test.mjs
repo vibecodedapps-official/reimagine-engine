@@ -264,7 +264,9 @@ describe('session-start', () => {
     const lead = `primer: the text below is ${file.length + 10044} characters, over the host's cap of 10000, so a session holds a preview of it and holds each layer whole only once it has read the layer's file: ${file}\n\n`;
     const want = `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'SubagentStart', additionalContext: lead + part('group', file, 'a'.repeat(9990), 'fb0545d8') } })}\n`;
     for (const type of ['general-purpose', 'audit:auditor', undefined]) assert.equal(as(type), want, String(type));
-    for (const type of ['Explore', 'Plan', 'primer:reader']) assert.equal(as(type), '', type);
+    const reader = `${JSON.parse(readFileSync(join(ROOT, 'plugins/primer/.claude-plugin/plugin.json'), 'utf8')).name}:${/^name: (.+)$/m.exec(readFileSync(join(ROOT, 'plugins/primer/agents/reader.md'), 'utf8').replace(/\r\n/g, '\n'))[1]}`;
+    assert.equal(reader, 'primer:reader');
+    for (const type of ['Explore', 'Plan', reader]) assert.equal(as(type), '', type);
   });
 
   test('a repository under a root with no entry gets the unmapped warning; one under no root gets nothing', () => {

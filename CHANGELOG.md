@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## primer 0.1.37 - 2026-11-28
+
+- A skill that sets `disable-model-invocation: true` gets a line in its hub or layer that names its file and says when it applies. No session sees such a skill's description, so one asked in words to do the procedure improvised its steps.
+
 ## rules 0.1.58 - 2026-11-28
 
 - The Done item on checks has a session send what one request holds through CI together, as far as review, a revert and anyone's need for a part sooner allow. A list of small changes accepted together went out one pull request at a time, and the waits on CI set the pace. An installed block reads `stale` once; run `/rules` to take the new text.

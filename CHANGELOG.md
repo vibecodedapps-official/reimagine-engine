@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.58 - 2026-11-28
+
+- The Done item on checks has a session send what one request holds through CI together, as far as review, a revert and anyone's need for a part sooner allow. A list of small changes accepted together went out one pull request at a time, and the waits on CI set the pace. An installed block reads `stale` once; run `/rules` to take the new text.
+
 ## guard 0.1.8 - 2026-11-28
 
 - The README says the default lines guard copies are the ones `claude auto-mode defaults` prints on your machine, and that the host's documentation lets a server's built-in rules differ from them. It said only that the list holds the host's own default lines.

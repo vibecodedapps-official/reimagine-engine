@@ -39,7 +39,7 @@ This file pre-approves no fetch and no search; each follows the session's permis
 
 Launch one agent of type `primer:reader` per page with the Agent tool, model left to its definition, in parallel, at most 20 at a time since the host refuses more, each later one launched as an earlier one finishes. Its brief holds the page URL and the topic and nothing of the repository: no file content, path, name or finding. The host still gives a reader the working directory and a git status snapshot, so do not say a reader knows nothing of the repository.
 
-When a reader returns a redirect to another host, print that domain before launching a reader for it.
+When a reader returns a redirect to another host, print that domain, then launch a reader for the target only if it passes the source test and the Scope rule. A target that fails is reported as not read.
 
 A reader returns the page's practices, each with its section and the quoted or closely paraphrased text, and the page's version or date.
 

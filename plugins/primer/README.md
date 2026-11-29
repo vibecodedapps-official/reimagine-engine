@@ -49,7 +49,7 @@ A repository kept by repo-docs converts in one `/primer` run in adopt mode: the 
 
 - Under the default mode each fetch of a domain outside the host's built-in set asks, naming the reader and the domain. A plain yes covers that fetch, and a second page of the same domain asks again.
 - "Yes, and don't ask again" covers the domain: the host writes `WebFetch(domain:<domain>)` to `.claude/settings.local.json` in the repository, a file primer does not write. The first time, where git does not already ignore that file, the host also adds `**/.claude/settings.local.json` to your global git excludes file (documented).
-- Under auto mode the classifier decides. In a run a reader's fetch and a search ran unasked.
+- Under auto mode the classifier decides. In a headless run a reader's fetch and a search ran unasked; an interactive session under auto mode has not been run.
 - A headless run under the default mode refuses a fetch of a domain outside the host's built-in set, and every search. It needs an allow rule `WebFetch(domain:<domain>)` for each domain, and `WebSearch` for a search.
 - In a headless run under the default mode with no rule, fetches of `code.claude.com` and `nodejs.org` ran, so the host's built-in set held both. The host's documentation does not list the set.
 - A search asks under the default mode too (documented, not run interactively).

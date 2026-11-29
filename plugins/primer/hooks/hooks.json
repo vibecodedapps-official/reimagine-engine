@@ -8,6 +8,7 @@
             "type": "command",
             "command": "node",
             "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/drift.mjs"],
+            "timeout": 30,
             "onFailure": "continue"
           }
         ]
@@ -33,6 +34,7 @@
             "type": "command",
             "command": "node",
             "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/drift.mjs"],
+            "timeout": 30,
             "onFailure": "continue"
           }
         ]
@@ -45,7 +47,8 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/notice.mjs"]
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/notice.mjs"],
+            "timeout": 30
           }
         ]
       },

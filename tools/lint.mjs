@@ -684,8 +684,8 @@ function lacksHostname(span) {
 
 function agentFailures(ctx) {
   const out = [];
-  const allowed = ['Read', 'Grep', 'Glob', 'Bash', 'Write'];
   for (const file of ctx.shipped.filter((f) => /^plugins\/[^/]+\/agents\/[^/]+\.md$/.test(f))) {
+    const allowed = file.startsWith('plugins/primer/') ? ['WebFetch'] : ['Read', 'Grep', 'Glob', 'Bash', 'Write'];
     const tools = listEntries(frontmatter(ctx.text(file)).get('tools'));
     if (!tools.length) out.push(`${file}: frontmatter lacks tools`);
     for (const t of tools) if (!allowed.includes(t)) out.push(`${file}: tools entry ${t} is not one of ${allowed.join(', ')}`);

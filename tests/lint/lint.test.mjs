@@ -917,6 +917,11 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     bump(dir, 'loop');
   }, 1, ['plugins/loop/agents/x.md: tools entry NotebookEdit is not one of Read, Grep, Glob, Bash, Write']);
 
+  negative('R219: <file>: tools entry <entry> is not one of WebFetch (a primer agent)', (dir) => {
+    put(dir, 'plugins/primer/agents/x.md', '---\nname: x\ntools:\n  - Read\n---\nBody.\n');
+    bump(dir, 'primer');
+  }, 1, ['plugins/primer/agents/x.md: tools entry Read is not one of WebFetch']);
+
   const merger = 'plugins/audit/agents/merger.md';
   const converge = 'plugins/audit/skills/audit/stages/7-converge.md';
   negative('R219: <file>: no fenced ## C<n> item shape (merger)', (dir) => {

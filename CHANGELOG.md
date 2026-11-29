@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.60 - 2026-11-29
+
+- Concise Plain 4.22. The Closing sentence on what waits on no one now names a call that is the session's own to make, and says that such work is reported as done. Under 4.21 a reply could make a call, act on it, give its reason, and still number it as a decision for the user with a pick. The chat block has the same text; paste it again.
+
 ## rules 0.1.59 - 2026-11-29
 
 - Concise Plain 4.21. What waits on no one is done first and is not listed in the closing lines, and the next-step line says what happens next and who it waits on, or that nothing is left. The next-step line asked who the step waits on "even when that is no one", so a reply could end by naming a step the session could have taken or a pick it could have made. The chat block has the same text; paste it again.

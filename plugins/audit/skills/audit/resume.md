@@ -227,7 +227,7 @@ when the invocation block says `command: resume`; the rules of
      stage 1 outputs that exist the same way.
    - When `stages.json` is missing, no entry lists outputs, so walk the run directory and
      move each of these paths that exists to `superseded/<k>/<path>`: `audit-brief.md`,
-     `common.md`, `audit-evidence.md`, `claims.md`, `groups.md`, `diffs/`, `forge/`,
+     `questions.md`, `common.md`, `audit-evidence.md`, `claims.md`, `groups.md`, `diffs/`, `forge/`,
      `trees/`, `revert/`, `guidelines/`, `domain/`, `scope/`, `pass1/`, `pass2/`,
      `ledger/`, `second-opinion/`, `late/`, `converged/`, `converged.md`, `gate.md`,
      `report.md`, `report/`, `claims-verdicts.md`, `work-items.jsonl`, `usage.md`,

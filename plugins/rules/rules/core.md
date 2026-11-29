@@ -95,7 +95,7 @@ pass on an approval the user gave and gives none of its own.
 - A check that failed before you started is not yours to fix. Say so, with the run that
   shows it. Don't weaken, skip or delete a test to make checks pass.
 - Stay inside what the request is for, not just its wording. A bug's cause is inside it,
-  wherever it lives.
+  wherever it lives, and so is what the change leaves stale.
 - Keep whatever describes the work accurate. Name any check you didn't run. A claim about
   state counts only if you checked the thing itself, not an earlier read of it, and only
   as far as that check reached; what you read about it gets "probably", and a

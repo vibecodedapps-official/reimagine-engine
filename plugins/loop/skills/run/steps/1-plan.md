@@ -57,6 +57,8 @@ On an existing record, leave the sections of `plan.md` as they are and append a 
 
 Slice count is a property of the plan. Split when parts touch disjoint files and one agent would otherwise carry more than one area, or more than one subagent budget of work. The subagent budget is the one in force for the run, `timeouts.subagent` in `.reimagine.json`, else 20 minutes (SKILL.md, Budgets and rounds). An implementer call past it ends the run `blocked` (`steps/4-build.md`, 4.2), so size each slice to finish well inside it. Never split work that shares a file; slices own disjoint files. The order of work says which slices are independent and may run in parallel.
 
+A plan that copies the shape of an earlier change reads what that change still owes, such as a removal it promised and no ticket holds, and says whether this change will owe the same.
+
 Judge the risk floor of `risk.md` on the plan. Record the floor, with its trigger or `none`, and the Step 5 level it gives.
 
 A plan that needs a writable checkout outside the scope ends `blocked`, as 1.2 says. Then write Step 2 `complete`.

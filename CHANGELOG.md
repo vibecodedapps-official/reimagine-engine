@@ -2,6 +2,12 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## gate 0.1.27 - 2026-11-29
+
+- Hard rule 4 of the skill, that the gate never stashes, resets, cleans or forces and never stages anything under `.reimagine/`, starts on its own line. It began on the last line of rule 3, so the numbered list showed three rules and rule 4 read as part of the rule on denials. Rule 3 now says a denied action is "never retried or done another way", one word shorter, which keeps the skill within its word budget.
+- A review entry in the summary of `findings.mjs` no longer holds `is_error`. The field was `false` for every JSON output and `null` for a stand-in reply, since an output whose `is_error` is true fails the review, and nothing read it.
+- The header of `resume.mjs` calls a record whose pending pass names no reviewed head an older record, as `next.mjs` does. It named an earlier version of the plugin.
+
 ## rules 0.1.60 - 2026-11-29
 
 - Concise Plain 4.22. The Closing sentence on what waits on no one now names a call that is the session's own to make, and says that such work is reported as done. Under 4.21 a reply could make a call, act on it, give its reason, and still number it as a decision for the user with a pick. The chat block has the same text; paste it again.

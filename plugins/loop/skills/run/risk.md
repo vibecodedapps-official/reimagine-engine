@@ -17,7 +17,7 @@ Check the shared code and configuration the change touches, not only the files i
 
 For a schema, migration or data access change, check that every read-only companion of it, such as a listing kept as its rollback record, reads the same rows the write touches.
 
-At each judgment of the floor on the plan or on a diff, on a run that is not floored too, look for something the change creates in order to remove it later, such as a table kept as a rollback record, a flag, or an alias kept for a transition. Log each one found in `run.md` with what allows its removal and the release the removal must come after, as far as the plan or the diff says; Step 7.2 settles it as an open item. It adds no trigger.
+At each judgment of the floor on the plan or on a diff, on a run that is not floored too, look for something the change creates in order to remove it later, such as a table kept as a rollback record, a flag, or an alias kept for a transition. Log each one found in `run.md` with what allows its removal and the release the removal must come after, as far as the plan or the diff says. Each is an open item, settled when `tickets.md` is read. It adds no trigger.
 
 An incidental edit does not trigger the floor. Examples: a typo in a migrations README, a comment in an auth module, a rename with no signature change.
 

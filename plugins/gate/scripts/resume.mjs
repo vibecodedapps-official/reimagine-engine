@@ -14,8 +14,8 @@
 // Otherwise a `failed` pass that names a commit is left out of what follows: it is never resumed, and its commit is never
 // an expected head. Of the passes left, the pending pass is the last one, when it is not `complete`. The expected head is
 // the pending pass's `commit` when it has one, else its `reviewed`, the head its reviews were made on; with no pending
-// pass it is the `head` of the last `complete` pass. A pending pass that names neither, as a record of an earlier version
-// holds, has no expected head. The result is the first of these that holds:
+// pass it is the `head` of the last `complete` pass. A pending pass that names neither, as an older record can,
+// has no expected head. The result is the first of these that holds:
 //   blocked        the remote head is a commit other than <head> and <head> is not unpushed, so no run made the commit
 //                  the branch is ahead by; or <head> is unpushed, the remote head is not at it and the mode is
 //                  `no-fixes`, which pushes nothing

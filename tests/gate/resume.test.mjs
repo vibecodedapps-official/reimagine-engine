@@ -129,7 +129,7 @@ test('a pass is not resumed on a head it did not review, with or without a compl
   ok(record([pass(1, 1, 'running', { level: 'xhigh', reviewed: H1 })]), [H1, H1, MOVED, 'fix'], NEW);
 });
 
-test('a pass that names no head it reviewed, as an earlier version wrote it, is not resumed', () => {
+test('a pass that names no head it reviewed, as an older record can, is not resumed', () => {
   ok(record([done(1, 1, H1), pass(2, 1, 'running')]), [H1, H1, BASE, 'fix'], NEW);
   ok(record([pass(1, 1, 'failed', { level: 'xhigh' })]), [H1, H1, BASE, 'fix'], NEW);
 });

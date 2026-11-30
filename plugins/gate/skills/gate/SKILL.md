@@ -81,7 +81,8 @@ Invoking this skill by name approves, for this run only, fix commits on each tar
 
 1. Instruction files win. Before changing anything, read the user's instruction files, the repository's, those of each folder above its root, and `.reimagine.json`. Record every ask-first rule, and prompt for any approved action a rule covers. Every brief the run sends, a reader's, an implementer's or the stand-in's request, names by path each of these files and each file a context loader names as its source that bears on its question, and quotes a convention the session holds from no file, such as a table the user gave in the request, since an agent knows only its brief and what the host loads for it. A child session that reviews is started with the review command alone and loads the instruction files itself, so such a convention is applied to its findings at triage.
 2. Always ask before a force push, `--no-verify`, a merge, rebase, amend or reset, anything that deploys, a push that triggers a deploy, a target's first push to a host not known to be GitHub unless `ask-push` is `false`, a change to repository settings and a new issue.
-3. A denial is final. What the user or the permission mode denies is never retried and never done another way. A denied commit or push ends the run `blocked`, with the pass recorded `failed` and the tree left as it is.4. The gate never stashes, resets, cleans or forces, and never stages anything under `.reimagine/`.
+3. A denial is final. What the user or the permission mode denies is never retried or done another way. A denied commit or push ends the run `blocked`, with the pass recorded `failed` and the tree left as it is.
+4. The gate never stashes, resets, cleans or forces, and never stages anything under `.reimagine/`.
 
 ## What leaves the run
 

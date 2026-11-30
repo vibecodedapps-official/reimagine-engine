@@ -212,7 +212,7 @@ function readReview(path) {
   let text = raw;
   let isError = false;
   let limited = false;
-  let meta = { is_error: null, duration_ms: null, total_cost_usd: null, denials: null, denied: null, models: null };
+  let meta = { duration_ms: null, total_cost_usd: null, denials: null, denied: null, models: null };
   if (path.toLowerCase().endsWith('.json')) {
     let o;
     try {
@@ -226,7 +226,6 @@ function readReview(path) {
     text = typeof o.result === 'string' ? o.result : '';
     limited = text.trim().length <= 500 && LIMIT_TEXT.test(text);
     meta = {
-      is_error: false,
       duration_ms: count(o.duration_ms),
       total_cost_usd: count(o.total_cost_usd),
       denials: Array.isArray(o.permission_denials) ? o.permission_denials.length : null,

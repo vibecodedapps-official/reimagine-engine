@@ -43,7 +43,7 @@ Never adopt multi-repository scope from prose alone. The gate stays in force for
 1.3 Verify each claim in the code. For a bug, reproduce it, or run a check that confirms or rejects the explanation, and show the failure before you plan a fix. Write what you ran and saw in `inputs.md`.
 
 1.4 When the ticket text has drifted from the code, record in `inputs.md` what changed and why, and plan against the corrected text; `pr-body.md` says what of it the pull request body carries.
-1.5 Mark each input `buildable`, `partial` or `blocked` in `inputs.md`, with the reason. Partial and blocked inputs stay in the run and are reported per input.
+1.5 Mark each input `buildable`, `partial` or `blocked` in `inputs.md`, with the reason. Partial and blocked inputs stay in the run and are reported per input. A choice the input leaves to the user, where each option meets its acceptance criteria and the run can recommend one, makes the input neither `blocked` nor `partial` and is no question that ends the run `stopped`: record the choice in `inputs.md`, plan the recommended option, and carry the choice as an open item, settled when `tickets.md` is read as a decision for the user.
 
 1.6 Read `risk.md`. Judge the risk floor on the inputs. Record in `inputs.md` the trigger or `none`, and the effort in force. Then write Step 1 `complete`.
 

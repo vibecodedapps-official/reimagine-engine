@@ -17,14 +17,11 @@ allowed-tools:
   - Bash(git cat-file *)
   - Bash(git hash-object *)
   - Bash(git worktree list *)
-  - Bash(git config --get *)
   - Bash(gh repo view *)
   - Bash(gh issue view *)
   - Bash(gh issue list *)
   - Bash(gh pr view *)
   - Bash(gh pr list *)
-  - Bash(gh pr checks *)
-  - Bash(gh run list *)
   - Bash(gh run view *)
 ---
 
@@ -135,7 +132,7 @@ Agent calls never use a fork. Every Agent call passes `model` explicitly, and pa
 
 The host can finish an Agent call on another model without an error. Where a reply holds, ahead of the agent's own text, the host's line that the agent switched to a model because its earlier model could not be used, the call ran on the model that line names. Log the role, the model asked for and the model named, as the line gives it, in `run.md`, and name the call in the report. The reply is judged like any other, the call is not retried for it, and later calls ask for the role's own model.
 
-You orchestrate, judge, review each slice diff and decide. You never implement a slice. `.reimagine.json` `models` accepts `implementer`, `reviewer`, `fallback-reviewer` and `reader`, each one of `sonnet`, `opus`, `haiku`, `fable`. It never changes the risk floor or the Step 5 role.
+You orchestrate, judge, review each slice diff and decide. You never implement a slice. `.reimagine.json` `models` never changes the risk floor or the Step 5 role.
 
 The rules of each role, and the briefs and reply shapes each Agent call carries, are in the step files. Every brief or request the run sends to an agent names by path each instruction source the session loaded that bears on its question: the user's and the repository's instruction files, and each file a context loader names as its source. It quotes a convention the session holds from no file, such as a table the user gave in the request, since an agent knows only its brief and what the host loads for it. The `code-review` skill takes no request text, so such a convention is applied to its findings at triage.
 

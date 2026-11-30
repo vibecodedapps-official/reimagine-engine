@@ -2,6 +2,11 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## loop 0.1.37 - 2026-11-30
+
+- A later step the change owes is an open item: the removal of something it creates in order to remove it later, such as a rollback table, and any other step its plan promises, read from the plan, the floor's log and each repository's diff, a CI repair's included, a removal kept only where the diff still creates the thing; a comment that marks unfinished work is not one. The run files it to a ticket, or settles it only as resolved elsewhere, by a ticket that holds the condition and the release or a pull request that makes the step, never by the text that promises it; it is not a decision for the user, and a condition the user sets is named as theirs in the ticket. The ticket says what allows the step and which release it must come after, at the earliest the one that ships what the step removes, never a guessed version number; a removal an earlier change owes, which the plan listed, is filed too. A data repair kept a rollback table and its design promised a later drop; no ticket held it, and later changes copied the shape. The rule lives in `tickets.md`; the plan step and the risk floor name what to look for.
+- The skill no longer pre-approves `git config --get`, `gh pr checks` and `gh run list`, which no step runs, and Roles and models no longer repeats the keys and values of `models` that Configuration holds.
+
 ## gate 0.1.27 - 2026-11-29
 
 - Hard rule 4 of the skill, that the gate never stashes, resets, cleans or forces and never stages anything under `.reimagine/`, starts on its own line. It began on the last line of rule 3, so the numbered list showed three rules and rule 4 read as part of the rule on denials. Rule 3 now says a denied action is "never retried or done another way", one word shorter, which keeps the skill within its word budget.

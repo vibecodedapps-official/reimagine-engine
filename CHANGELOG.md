@@ -2,6 +2,18 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.61 - 2026-11-30
+
+- A file named with `=` is read. After `--file`, `--body-file`, `--notes-file` and `--input` a value that holds `=` is a file, and the warning is given where it cannot be read; after `-F` it may be a field of `gh api`, so it is read where a file of that name is there, with no warning. The value stays in the searched command after each option. A name with `=` was taken for a field and never read, so a message kept in such a file went out unread.
+- `-F` behind one to three lower-case letters of a short-option cluster names a file, spaced or joined, as `-qF msg.txt` and `-qFmsg.txt`, with no warning where it is missing. A short option split from text joined to it is also searched after its second, third and fourth letter where all the letters up to it are lower-case, as `-amtext`; only the first was tried. A file named behind a cluster, or a message joined to one, was not read.
+- With `check: diff`, a merge is read as git's combined diff: a line counts as added where every parent lacks it, and a file only the merge adds is named. `git log -p` prints no diff for a merge, so a line added in the resolution of a conflict passed unread. `-m` was not taken: it prints the merge against each parent, so merging a branch the remote already holds would deny every listed line of that branch again.
+- A push in a command that is one plain call reads the commit that the source of a refspec names by a ref, an id or a pattern such as `refs/tmp/*`, by giving each source to the one `git log` call as a tip; with `--mirror`, or past 64 words or 4,000 characters, every ref is read. A commit that only such a source reaches was sent unread. A source in a command that is no plain call, one the shell builds and one git takes from its configuration are still not read.
+- With `check: diff`, a diff git gives as binary gives the warning that the diff could not be read, unless the file is only removed. Such a file has no added line to search, so it passed with no word. Reading it as text was not taken, since compressed bytes can match a short listed string and deny a push the user cannot reword.
+- A named file saved as UTF-16 with a byte order mark is read as such, as the list file is, where a redirect in Windows PowerShell saves one so. It was read as UTF-8, and its text never matched.
+- A push is denied where the hook's process cannot start git, with a reason that says so. Such a push was passed over as a folder that is no repository, so on that machine no push was checked and nothing was said.
+- The readers gain three .NET calls, `[IO.File]::ReadAllText(`, `ReadAllLines(` and `ReadLines(`, with `System.` before `IO` or not, the file being the first argument. A message read through one was not searched.
+- The cluster, the `=` value, the .NET calls and the UTF-16 read reach inside a quoted message too, so a message that only names such a file, as `git commit -m "use [IO.File]::ReadAllText('secret.txt')"`, is denied for a listed string in the file, as one that names a file after `cat` already is.
+
 ## loop 0.1.38 - 2026-11-30
 
 - A choice an input leaves to the user no longer stops the run. Where each option meets the input's acceptance criteria and the run can recommend one, Step 1 keeps the input buildable, the plan takes the recommended option, and the choice goes to the report's Decisions for you. A ticket that left such a choice to the repository owner was marked blocked and ended the run `stopped` before planning, with nothing built or published.

@@ -59,7 +59,7 @@ A hook runs before each Bash, PowerShell and MCP tool call and denies a commit, 
 - One string per line, matched as a whole word with case ignored. Blank lines and lines that start with `#` are ignored.
 - `allow: <phrase>` takes the phrase out of the text before the search, so a team that tracks `CLAUDE.md` can list `claude` and allow `CLAUDE.md`.
 - `post: <phrase>` has any command that holds the phrase read as a forge post, so a script or a `curl` call that posts for you is checked: `post: tools/send.mjs`. Case and the direction of a slash do not count. The whole command is searched, so a script under a folder whose name holds a listed string needs an `allow:` line for that folder.
-- `check: diff` also reads the added lines of the commits a push sends, and the names of the files they add, a renamed file's new name among them. It is off by default.
+- `check: diff` also reads the added lines of the commits a push sends, and the names of the files they add, a renamed file's new name among them. A merge is read as git's combined diff, so a line counts as added where every parent lacks it, and a file only the merge adds is named. It is off by default.
 - The starter lines deny a commit or a pull request body that carries the host's default attribution, since its trailer names the model and its pull request line names the host. The `attribution` setting, with `commit` and `pr` empty, is documented to hide both.
 
 A denial names the string, where it was found and the list file, and for a command the words that made it a post; a text that trips it and posts nothing can be written with a file tool, which the hook does not read.
@@ -69,6 +69,11 @@ A denial names the string, where it was found and the list file, and for a comma
 - At a `git commit`, `git merge` or `git tag`, and at any `gh`, `az` or `glab` call or command that holds a `post:` phrase: the whole command, with each file it names as a message or a body, `$(cat <file>)` and a `<` redirect included.
 - At a command that holds the words `git` and `push`: the messages of the commits on any local branch that no remote-tracking branch holds yet, so a commit on a branch you are not pushing is denied too. `git` does not count as part of a path, as in `.git` or `~/git/app`, and `git stash push` is no push, nor is a plain `git stash` call. Under Bash a backslash and a line break join a line before the words are looked for.
 - At a plain `git push` also: its own words, the commits of a tag it names and the name of the branch you are on, so a listed string in a refspec or a branch name is denied as well.
+- At a plain `git push` also: the commit that the source of a refspec names by a ref, an id or a pattern such as `refs/tmp/*`, as one more tip. With `--mirror`, or in a push of more than 64 words or 4,000 characters, every ref is read.
+- A file named with `=`: after `--file`, `--body-file`, `--notes-file` and `--input` always, and after `-F` where a file of that name is there, since it may be a field. A value with `=` stays in the searched command. `-F` also counts behind one to three lower-case letters of a cluster, as `-qF msg.txt` or `-qFmsg.txt`.
+- A file named in the .NET calls `[IO.File]::ReadAllText(`, `ReadAllLines(` and `ReadLines(`, with `System.` before `IO` or not, as the first argument.
+- A named file saved as UTF-16 with a byte order mark, as a redirect in Windows PowerShell saves one, is read as such.
+- A file that a quoted message only names, after `cat`, `gc`, `type`, `Get-Content`, `@`, a cluster's `-F` or a .NET call, is read too, so the commit is denied for a listed string in that file.
 - At an MCP tool call: every string value the tool is given.
 
 A command is taken for a commit, a merge or a tag where one of its lines holds `git` and that word, or where it holds both anywhere and a `$` or the word `xargs`, and for a forge call where it holds `gh`, `az` or `glab` as a word, so a command that only writes a local file is read too when its text does.
@@ -78,6 +83,8 @@ A command is taken for a commit, a merge or a tag where one of its lines holds `
 - In a command that holds a `post:` phrase a file is also read after any other option whose name holds `file`, with one dash or two and a space, `=` or `:` before the value, as in `--file-path <file>` or `-DescriptionFile:<file>`.
 - Not read are `-File` with a `.ps1` value, which names a script to run, an option whose name starts with `out`, `output` or `log` directly followed by `file`, which writes a file, as `--output-file` or `-OutFile`, and one whose name ends in `name` or `names`, which takes text that is searched.
 - A message file named after `-F`, `--file`, `--body-file`, `--notes-file` or `--input` that cannot be read, or a diff that cannot be read, gives a warning and the call goes ahead.
+- A diff git gives as binary counts as a diff that cannot be read and gives the warning, unless the file is only removed.
+- A file after `-F` behind other letters of a cluster, as `-qF`, and one named with `=` after `-F` give no warning when they are missing.
 
 ### Folders and paths
 
@@ -108,13 +115,23 @@ With `check: diff`, a command that holds the words `git` and `push` is denied un
 
 - A list file that is there and cannot be read, as when another program holds it, denies a shell command that commits, pushes or posts until it can be read; an MCP call is not denied. A missing list still turns the check off.
 - A push from a repository whose commits git cannot read, for a reason other than time, is denied, and the reason says `git log` failed there; run it in that folder to see why. A folder that is no repository is passed over.
+- While the hook's process cannot start git, every command that holds the words `git` and `push` is denied, a push or not, and the reason says so; run it again once git can be started.
 
 ### Not covered
 
 - A commit, push or post made by a script the session runs, though a commit made that way is still read at a typed push, and a `post:` line has the script's command and the files it names read, not a text the script builds or reads by itself.
 - A push or a `git` whose word the shell builds, as `g"it" pu\sh` or a program held in a variable, and a push through an alias set in an earlier call, whose command holds no `push`.
 - Without `check: diff`, a commit and a push typed in one call, where only the command and the files it names are read.
-- A message read from a file by a command other than `cat`, `Get-Content` or a redirect.
+- A message read from a file by a command other than `cat`, `Get-Content`, `gc`, `type`, a redirect or one of the .NET calls `[IO.File]::ReadAllText(`, `ReadAllLines(` and `ReadLines(`, as `head`, `sed` or `Select-String`, and a .NET read whose first argument is an expression.
+- A push source in a command that is no plain call, or one git takes from its configuration, as `remote.<name>.push` or `remote.<name>.mirror`.
+- `-F` or a joined message behind four or more letters of a cluster.
+- A file saved as UTF-16 with no byte order mark, and a file that starts with a UTF-16 byte order mark and holds other text as UTF-8.
+- A file option the shell makes from a quoted or escaped word, as `"-Fmsg.txt"` or `\-Fmsg.txt`.
+- In Windows PowerShell 5.1, an option that follows a quote inside a quoted text the shell splits, as `-m 'x y" "-Fmsg.txt'`, which git gets as `-m "x y"` and `-Fmsg.txt`.
+- A joined `-F<file>` directly after a quoted text that ends in `-F`, as `-m "x -F" -Fmsg.txt`.
+- A long option cut short, as `--fil`.
+- A `git` that is a batch file: cmd.exe parses the arguments again, and what it makes of them is not read.
+- A PowerShell array given as a message, as `-m 'x', -F, msg.txt`, which reaches git as `-m x -F msg.txt`.
 - A push from a folder the hook cannot find whose name stands inside a quoted string or after a line break in the command.
 - A commit whose `git` and `commit` sit on two lines of one call with no `$` and no `xargs` in it, as with an alias defined there.
 - Calls the host makes itself.

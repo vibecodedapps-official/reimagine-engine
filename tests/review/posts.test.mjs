@@ -188,6 +188,64 @@ describe('compare', () => {
     ]), 0, ['posted 01-a.md 50', 'posted 02-b.md 51']);
   });
 
+  test('R379: the text after a pem_key marker in the comment a draft\'s posted id names is plain text that must end the draft', () => {
+    const saved = 'Explain <redacted: pem_key> in the old text';
+    expect(compareCase({
+      '01-a.md': comment('src/a.js', 1, 'Explain the key in the new text', '80'),
+      '02-b.md': comment('src/b.js', 1, 'Explain -----BEGIN PRIVATE KEY----- in the old text', '81'),
+      '03-c.md': comment('src/c.js', 1, 'Explain KEY in the old text, and more', '90'),
+      '04-d.md': comment('src/d.js', 1, 'Key:\n```\n-----BEGIN PRIVATE KEY-----\nMIIB\n-----END PRIVATE KEY-----\n```', '86'),
+      '05-e.md': comment('src/e.js', 1, 'Key ab', '87'),
+      '06-f.md': comment('src/f.js', 1, 'Key abb', '91'),
+    }, [
+      { id: 'T1', path: 'src/a.js', line: 1, status: 'open', comments: [{ id: '80', body: saved }] },
+      { id: 'T2', path: 'src/b.js', line: 1, status: 'open', comments: [{ id: '81', body: saved }] },
+      { id: 'T3', path: 'src/c.js', line: 1, status: 'open', comments: [{ id: '90', body: saved }] },
+      { id: 'T4', path: 'src/d.js', line: 1, status: 'open', comments: [{ id: '86', body: 'Key:\n```\n<redacted: pem_key>\n```' }] },
+      { id: 'T5', path: 'src/e.js', line: 1, status: 'open', comments: [{ id: '87', body: 'Key ab<redacted: pem_key>b' }] },
+      { id: 'T6', path: 'src/f.js', line: 1, status: 'open', comments: [{ id: '91', body: 'Key ab<redacted: pem_key>b' }] },
+    ]), 0, [
+      'differs 01-a.md 80',
+      'posted 02-b.md 81',
+      'differs 03-c.md 90',
+      'posted 04-d.md 86',
+      'differs 05-e.md 87',
+      'posted 06-f.md 91',
+    ]);
+  });
+
+  test('R379: the first pem_key marker, the key in any case, ends the walk: a marker before it stays on its line, and a marker after it is plain text', () => {
+    const saved = 'Set token: <redacted: token> and\n<redacted: pem_key>\nend';
+    expect(compareCase({
+      '01-a.md': comment('src/a.js', 1, 'Key:\n-----BEGIN PRIVATE KEY-----\nMIIB', '85'),
+      '02-b.md': comment('src/b.js', 1, 'Set token: abc and\n-----BEGIN PRIVATE KEY-----\nMIIB\nend', '89'),
+      '03-c.md': comment('src/c.js', 1, 'Set token: ab\nc and\n-----BEGIN PRIVATE KEY-----\nend', '92'),
+      '04-d.md': comment('src/d.js', 1, 'Key:\n-----BEGIN PRIVATE KEY-----\nand token: abc here', '88'),
+      '05-e.md': comment('src/e.js', 1, 'A\nK1\nB\nK2', '93'),
+      '06-f.md': comment('src/f.js', 1, 'a\nb', '94'),
+    }, [
+      { id: 'T1', path: 'src/a.js', line: 1, status: 'open', comments: [{ id: '85', body: 'Key:\n<redacted: PEM_KEY>' }] },
+      { id: 'T2', path: 'src/b.js', line: 1, status: 'open', comments: [{ id: '89', body: saved }] },
+      { id: 'T3', path: 'src/c.js', line: 1, status: 'open', comments: [{ id: '92', body: saved }] },
+      { id: 'T4', path: 'src/d.js', line: 1, status: 'open', comments: [{ id: '88', body: 'Key:\n<redacted: pem_key>\nand token: <redacted: token> here' }] },
+      { id: 'T5', path: 'src/e.js', line: 1, status: 'open', comments: [{ id: '93', body: 'A\n<redacted: pem_key>\nB\n<redacted: pem_key>' }] },
+      { id: 'T6', path: 'src/f.js', line: 1, status: 'open', comments: [{ id: '94', body: 'a<redacted: k>b' }] },
+    ]), 0, [
+      'posted 01-a.md 85',
+      'posted 02-b.md 89',
+      'differs 03-c.md 92',
+      'differs 04-d.md 88',
+      'differs 05-e.md 93',
+      'differs 06-f.md 94',
+    ]);
+  });
+
+  test('R379: a comment with no marker equals only a draft of the same text, not one that starts with its text', () => {
+    expect(compareCase({ '01-a.md': comment('src/a.js', 1, 'Fix it now', '95') }, [
+      { id: 'T1', path: 'src/a.js', line: 1, status: 'open', comments: [{ id: '95', body: 'Fix it' }] },
+    ]), 0, ['differs 01-a.md 95']);
+  });
+
   test('R379: a marker stands for text on one line only, and the first literal part of a saved comment starts the draft', () => {
     expect(compareCase({
       '01-a.md': comment('src/a.js', 1, 'ax\nyb', '70'),

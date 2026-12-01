@@ -33,7 +33,8 @@
 // the same line leaves it missing. A comment with no id prints as -.
 // A saved comment may hold <redacted: key>, the key in any case, where the record's credential scan replaced a value. The
 // marker counts only in the comment a draft's posted id names: there it equals a draft that holds any text in that place
-// on the same line, and <redacted: pem_key> any text from there to the draft's end. A draft with no posted id equals only
+// on the same line. The first <redacted: pem_key> there equals any text over any number of lines, and the comment's text
+// after it, a marker in it included, is plain text that must end the draft. A draft with no posted id equals only
 // a comment of the same text.
 //
 // leak takes the strings to look for as arguments, so nothing is written to disk and a path with spaces passes whole in
@@ -150,17 +151,15 @@ export function parseThreads(text) {
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // True when a saved comment equals a draft's text, a value the credential scan replaced standing for any text there.
-const MARK = /<redacted: ([A-Za-z_]+)>/;
+const MARK = /<redacted: [A-Za-z_]+>/;
+const PEM = /<redacted: [Pp][Ee][Mm]_[Kk][Ee][Yy]>/;
 export function same(saved, draft) {
   if (saved === draft) return true;
-  const parts = saved.split(MARK);
-  if (parts.length === 1) return false;
-  const lits = [parts[0]];
-  let open = false;
-  for (let i = 1; i < parts.length && !open; i += 2) {
-    if (parts[i].toLowerCase() === 'pem_key') open = true;
-    else lits.push(parts[i + 1]);
-  }
+  const cut = saved.search(PEM);
+  const open = cut >= 0;
+  const tail = open ? saved.slice(cut).replace(PEM, '') : '';
+  const lits = (open ? saved.slice(0, cut) : saved).split(MARK);
+  if (lits.length === 1 && !open) return false;
   if (!draft.startsWith(lits[0])) return false;
   let pos = lits[0].length;
   for (let i = 1; i < lits.length; i++) {
@@ -171,7 +170,7 @@ export function same(saved, draft) {
     if (at < pos || at > lineEnd || (closing && !draft.endsWith(lits[i]))) return false;
     pos = at + lits[i].length;
   }
-  return true;
+  return !open || (draft.length - tail.length >= pos && draft.endsWith(tail));
 }
 
 export function compare(drafts, threads) {

@@ -132,11 +132,14 @@ test('R370: every git command a mode file shows carries the hooks path and long 
   }
 });
 
-test('R370: a fetch into the run\'s refs moves no remote-tracking ref, and range-diff reads no attributes', () => {
+test('R370: a fetch into the run\'s refs moves no remote-tracking ref and makes no tag, and range-diff reads no attributes', () => {
   const spans = ['SKILL.md', 'first.md', 'follow-up.md', 'post.md'].flatMap((rel) => [...read(rel).matchAll(/`(git [^`]*)`/g)].map((m) => m[1]));
   const fetches = spans.filter((s) => s.includes(':refs/'));
-  assert.equal(fetches.length, 1);
-  assert.ok(fetches[0].startsWith('git <c> fetch --refmap= <remote> '), `${fetches[0]} can move a remote-tracking ref`);
+  assert.ok(fetches.length >= 1, 'no span fetches into a ref of the run');
+  for (const span of fetches) assert.ok(span.startsWith('git <c> fetch --no-tags --refmap= <remote> '), `${span} can make a tag or move a remote-tracking ref`);
+  const allFetches = spans.filter((s) => s.startsWith('git <c> fetch '));
+  assert.ok(allFetches.length >= 2, 'fewer than two fetch spans found');
+  for (const span of allFetches) assert.ok(span.startsWith('git <c> fetch --no-tags '), `${span} can make a tag in the clone`);
   const ranges = spans.filter((s) => s.includes(' range-diff '));
   assert.equal(ranges.length, 1);
   assert.ok(ranges[0].startsWith('git <c> --attr-source=4b825dc642cb6eb9a060e54bf8d69288fbee4904 range-diff '), `${ranges[0]} reads the attributes of a checkout`);

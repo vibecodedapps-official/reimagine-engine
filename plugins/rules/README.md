@@ -69,10 +69,10 @@ A denial names the string, where it was found and the list file, and for a comma
 - At a `git commit`, `git merge` or `git tag`, and at any `gh`, `az` or `glab` call or command that holds a `post:` phrase: the whole command, with each file it names as a message or a body, `$(cat <file>)` and a `<` redirect included.
 - At a command that holds the words `git` and `push`: the messages of the commits on any local branch that no remote-tracking branch holds yet, so a commit on a branch you are not pushing is denied too. `git` does not count as part of a path, as in `.git` or `~/git/app`, and `git stash push` is no push, nor is a plain `git stash` call. Under Bash a backslash and a line break join a line before the words are looked for.
 - At a plain `git push` also: its own words, the commits of a tag it names and the name of the branch you are on, so a listed string in a refspec or a branch name is denied as well.
-- At a plain `git push` also: the commit that the source of a refspec names by a ref, an id or a pattern such as `refs/tmp/*`, as one more tip. With `--mirror`, or in a push of more than 64 words or 4,000 characters, every ref is read.
-- A file named with `=`: after `--file`, `--body-file`, `--notes-file` and `--input` always, and after `-F` where a file of that name is there, since it may be a field. A value with `=` stays in the searched command. `-F` also counts behind one to three lower-case letters of a cluster, as `-qF msg.txt` or `-qFmsg.txt`.
-- A file named in the .NET calls `[IO.File]::ReadAllText(`, `ReadAllLines(` and `ReadLines(`, with `System.` before `IO` or not, as the first argument.
-- A named file saved as UTF-16 with a byte order mark, as a redirect in Windows PowerShell saves one, is read as such.
+- At a plain `git push` also: the commit that the source of a refspec names by a ref, an id or a pattern such as `refs/tmp/*`, as one more tip. With `--mirror`, or in a push of more than 64 words or 4,000 characters, every ref is read. The word after `-o` or `--push-option` is read as a source too, so a push can be denied for a listed string in a commit it does not send.
+- A file named with `=`: after `--file`, `--body-file`, `--notes-file` and `--input` always, and after `-F` where a file of that name is there, since it may be a field. A value with `=` stays in the searched command. `-F` also counts behind one to three lower-case letters of a cluster, as `-qF msg.txt` or `-qFmsg.txt`; the word after a cluster stays in the searched command too, since it may be text joined to `-m`, as in `-mF./notes.txt`, which bash hands on in one word.
+- A file named in the .NET calls `[IO.File]::ReadAllText(`, `ReadAllLines(` and `ReadLines(`, with `System.` before `IO` or not, as the first argument. The path stays in the searched command, since after `--%` PowerShell hands the rest of the line on as typed, so a call there, as in `git commit --% -m [IO.File]::ReadAllText('notes.txt')`, is the message.
+- A named file saved as UTF-16 with a byte order mark, as a redirect in Windows PowerShell saves one, is read as such and searched as UTF-8 too.
 - A file that a quoted message only names, after `cat`, `gc`, `type`, `Get-Content`, `@`, a cluster's `-F` or a .NET call, is read too, so the commit is denied for a listed string in that file.
 - At an MCP tool call: every string value the tool is given.
 
@@ -91,7 +91,7 @@ A command is taken for a commit, a merge or a tag where one of its lines holds `
 - A push is read in the call's folder and in each folder the command names after `cd`, `-C`, `Set-Location`, `pushd` or `Push-Location`.
 - A folder or a file may be written through a variable of the environment the session started with: `$NAME` or `${NAME}` in Bash, `$env:NAME` or `${env:NAME}` in PowerShell. The path may be typed as a quoted part with more after it, as in `"$NAME"/repo`.
 - A push in a command that names a folder the hook cannot find is denied, so name the folder by a path that exists when the command is typed: not through a variable the command sets or a command in `$( )`, and not a folder the same command makes.
-- A path the hook resolved to a file or a folder is not searched where it stands outside a quoted string and on the command's first line, with no `$`, backtick or typographic quote before it, since it stays on your machine.
+- A path the hook resolved to a file or a folder is not searched where it stands outside a quoted string and on the command's first line, with no `$`, backtick or typographic quote before it, since it stays on your machine. The path of an `@<file>`, a value with `=`, the word after a cluster's `-F` and the path in a .NET call stay in the searched command.
 - The same holds for the script that `node` runs and for a path given to a git `-c` key, where they exist, so a run of a plugin's own script from a folder whose name holds a listed string is not denied for its path.
 - Inside a string or on a later line a path is searched like any other text, and there an `allow:` line for the folder's name helps.
 
@@ -123,9 +123,11 @@ With `check: diff`, a command that holds the words `git` and `push` is denied un
 - A push or a `git` whose word the shell builds, as `g"it" pu\sh` or a program held in a variable, and a push through an alias set in an earlier call, whose command holds no `push`.
 - Without `check: diff`, a commit and a push typed in one call, where only the command and the files it names are read.
 - A message read from a file by a command other than `cat`, `Get-Content`, `gc`, `type`, a redirect or one of the .NET calls `[IO.File]::ReadAllText(`, `ReadAllLines(` and `ReadLines(`, as `head`, `sed` or `Select-String`, and a .NET read whose first argument is an expression.
-- A push source in a command that is no plain call, or one git takes from its configuration, as `remote.<name>.push` or `remote.<name>.mirror`.
+- A push source in a command that is no plain call, or one git takes from its configuration, as `remote.<name>.push` or `remote.<name>.mirror`, or one whose name holds a letter outside ASCII or is 256 characters or longer.
+- An option of a push written in quotes, as `'--mirror'`, which is not seen as that option.
 - `-F` or a joined message behind four or more letters of a cluster.
-- A file saved as UTF-16 with no byte order mark, and a file that starts with a UTF-16 byte order mark and holds other text as UTF-8.
+- A file saved as UTF-16 with no byte order mark.
+- A redirect whose `<` is escaped, as in `-m \<notes.txt`: the shell hands on `<notes.txt` as text, and the check reads it as a file where one is there and leaves its path out of the search.
 - A file option the shell makes from a quoted or escaped word, as `"-Fmsg.txt"` or `\-Fmsg.txt`.
 - In Windows PowerShell 5.1, an option that follows a quote inside a quoted text the shell splits, as `-m 'x y" "-Fmsg.txt'`, which git gets as `-m "x y"` and `-Fmsg.txt`.
 - A joined `-F<file>` directly after a quoted text that ends in `-F`, as `-m "x -F" -Fmsg.txt`.

@@ -2,6 +2,13 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## review 0.1.7 - 2026-12-01
+
+- A review's fetch no longer makes tags in your clone. The fetch into the run's own refs also made each tag that points into the fetched history, and the closing list named only the run's two refs, so those tags stayed behind. The fetch now carries `--no-tags`, and so does a follow-up's fetch of an earlier head, which made every tag of a remote set to fetch all tags.
+- The comparison of a post with its draft reads a redaction marker as any text only in the comment the draft's recorded id names. Before, a marker in any comment counted, so a comment anyone wrote that held only `<redacted: pem_key>` made every summary draft read as posted and the step skipped the summary, and several markers on one line could hold the step for minutes; the comparison now builds no regular expression from a comment's text. The cost: a draft that holds a value the scan replaces and is on the forge without its id in the draft's header, because the session ended between the post and the write, because you pasted it by hand from the export, or because the forge's tool numbers a comment otherwise than the step wrote, now reads as missing and is posted a second time, and nothing reports the duplicate.
+- An approval is cast again when your standing approval is of an earlier head. Before, the vote was skipped whenever your latest review was an approval, so where a rule requires approval of the latest push the merge stayed blocked and you were told nothing. The step now reads the head each review was made on and asks for the approval by name like any vote, which makes a new approving review, and notifies the author, on every pull request whose head moved since your approval; a second approval on the same head is not cast, and a request for changes is as before.
+- A review from an export file sets up from the export's two commits, each checked in your clone, with no fetch and no ref made; a commit the clone lacks stops that target and says what to fetch. The text named branches that an export does not hold and gave no rule for its two commits, so a session improvised.
+
 ## loop 0.1.38 - 2026-11-30
 
 - A choice an input leaves to the user no longer stops the run. Where each option meets the input's acceptance criteria and the run can recommend one, Step 1 keeps the input buildable, the plan takes the recommended option, and the choice goes to the report's Decisions for you. A ticket that left such a choice to the repository owner was marked blocked and ended the run `stopped` before planning, with nothing built or published.

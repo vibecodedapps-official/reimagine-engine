@@ -67,12 +67,12 @@ export function namedFiles(command, own = false) {
   const add = (m, loud, mention = false, g = 1) => { const v = unquote(m[g]); if (v && v !== '-') out.push({ file: v, loud, mention, span: m.indices[g] }); };
   // A value with = is a file after the four long options; after -F it may be a field, so it is read where a file of that name is there, with no warning, and stays in the searched command. -F counts after one to three lower-case letters too, as -qF.
   for (const m of all(command, String.raw`(?<=^|\s)(-F|--file|--body-file|--notes-file|--input)(?:=|\s+)${VALUE}`)) { const eq = unquote(m[2]).includes('='); add(m, m[1] !== '-F' || !eq, eq, 2); }
-  for (const source of [String.raw`(?<=^|\s)-F(?=[^\s=-])${VALUE}`, String.raw`(?<=^|\s)-[a-z]{1,3}F(?:\s+|(?=[^\s=-]))${VALUE}`]) for (const m of all(command, source)) add(m, false, unquote(m[1]).includes('=')); // two searches, so a cluster that ends a quoted text takes no -F<file> after it from the first
+  for (const [i, source] of [String.raw`(?<=^|\s)-F(?=[^\s=-])${VALUE}`, String.raw`(?<=^|\s)-[a-z]{1,3}F(?:\s+|(?=[^\s=-]))${VALUE}`].entries()) for (const m of all(command, source)) add(m, false, i > 0 || unquote(m[1]).includes('=')); // two searches, so a cluster that ends a quoted text takes no -F<file> after it from the first; the word after a cluster may be text joined to -m, so it stays in the searched command
   // A posting script's own option, as --file-path or -DescriptionFile:<file>, read only where the command holds a post: phrase.
   if (own) for (const m of all(command, String.raw`(?<=^|\s)--?([A-Za-z][\w-]*)(?:=|:\s*|\s+)(?!-)${VALUE}`)) if (!/^--(?:file|body-file|notes-file)(?:=|\s)/.test(m[0]) && fileOption(m[1], unquote(m[2]))) add(m, false, false, 2);
   // An @<file> may be the text itself, a mention or a raw field, so its path is never left out of the search. Options before a path are passed over, one with its value included: cat -- x, Get-Content -Encoding utf8 x.
   for (const m of all(command, String.raw`(?<=^|[\s=])@([^\s"'@{(;|&)]+)`)) add(m, false, true);
-  for (const source of [String.raw`(?<![${EDGE}])(?:cat|Get-Content|gc|type)\s+(?:(?:--|-\w+(?:\s+(?!-)[^\s"';|&)]+)?)\s+)*(?!-)${VALUE}`, String.raw`\[(?:System\.)?IO\.File\]::Read(?:AllText|AllLines|Lines)\(\s*("[^"]*"|'[^']*'|[^\s"',;|&)]+)`]) for (const m of all(command, source, 'dgi')) add(m, false);
+  for (const [i, source] of [String.raw`(?<![${EDGE}])(?:cat|Get-Content|gc|type)\s+(?:(?:--|-\w+(?:\s+(?!-)[^\s"';|&)]+)?)\s+)*(?!-)${VALUE}`, String.raw`\[(?:System\.)?IO\.File\]::Read(?:AllText|AllLines|Lines)\(\s*("[^"]*"|'[^']*'|[^\s"',;|&)]+)`].entries()) for (const m of all(command, source, 'dgi')) add(m, false, i > 0); // a .NET call may stand as text, so its path stays in the searched command
   for (const m of all(command, String.raw`(?<![<\w])<(?!<)\s*${VALUE}`)) add(m, false);
   return out;
 }
@@ -235,10 +235,10 @@ export function check(input, list, path, { home, platform, tmp = tmpdir(), env =
     for (const { file, loud, mention, span } of namedFiles(command, own)) {
       let read = false;
       for (const full of new Set([cwd, ...dirs.map((d) => d.dir)].map((base) => local(file, base)))) {
-        let text;
-        try { text = decode(readFileSync(full)); } catch { continue; }
+        let both;
+        try { const buf = readFileSync(full), text = decode(buf); both = buf[0] >= 0xfe && buf[1] >= 0xfe && buf[0] !== buf[1] ? [text, buf.toString('utf8')] : [text]; } catch { continue; } // a file that starts as UTF-16 is searched as UTF-8 too, each reading a text of its own
         read = true;
-        if (!seen.has(full)) texts.push({ where: `the file ${full}`, text });
+        if (!seen.has(full)) for (const text of both) texts.push({ where: `the file ${full}`, text });
         seen.add(full);
       }
       if (read && !mention && typed(span)) kept.push(span);

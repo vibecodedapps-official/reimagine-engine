@@ -965,6 +965,10 @@ test('R405: -F and a message after other letters of a short-option cluster are r
   none(w.shell('gh pr create --title t --body (Get-Content -Encoding utf8 gone.txt -Raw)', 'PowerShell'));
   // A file after a cluster that is not there gives no warning.
   none(w.shell('git commit -qF gone.txt'));
+  // The word after a cluster may be text joined to -m and no file, as bash hands -mF./<name> on in one word, so it stays in the searched command.
+  writeFileSync(join(w.work, 'zqxlisted.txt'), 'clean\n');
+  denied(w.shell('git commit -mF./zqxlisted.txt'), 'zqxlisted', 'the command', w);
+  denied(w.shell('git commit -qF zqxlisted.txt'), 'zqxlisted', 'the command', w);
 });
 
 test('R405: check: diff reads the lines and the files only a merge adds, and no line a merge takes from a branch the remote holds', () => {
@@ -1094,10 +1098,16 @@ test('R405: a named file saved as UTF-16 is read as such, and one a .NET ReadAll
   const wide = `the file ${join(w.work, 'wide.txt')}`, file = `the file ${join(w.work, 'msg.txt')}`;
   denied(w.shell('git commit -m (Get-Content wide.txt -Raw)', 'PowerShell'), 'zqxlisted', wide, w);
   denied(w.shell('gh pr comment 7 --body-file wide.txt'), 'zqxlisted', wide, w);
+  // A file that starts as UTF-16 and goes on as UTF-8 is searched both ways.
+  writeFileSync(join(w.work, 'mixed.txt'), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('a\n', 'utf16le'), Buffer.from('zqxlisted\n')]));
+  denied(w.shell('gh pr comment 7 --body-file mixed.txt'), 'zqxlisted', `the file ${join(w.work, 'mixed.txt')}`, w);
   denied(w.shell("gh pr create --title t --body ([IO.File]::ReadAllText('msg.txt'))", 'PowerShell'), 'zqxlisted', file, w);
   denied(w.shell('gh pr create --title t --body ([System.IO.File]::ReadAllLines("msg.txt") -join " ")', 'PowerShell'), 'zqxlisted', file, w);
   denied(w.shell("gh pr create --title t --body ([IO.File]::ReadAllText('msg.txt', [Text.Encoding]::UTF8))", 'PowerShell'), 'zqxlisted', file, w);
   denied(w.shell("gh pr create --title t --body ([IO.File]::ReadLines('msg.txt') -join ' ')", 'PowerShell'), 'zqxlisted', file, w);
+  // After --% PowerShell hands the rest of the line on as typed, so a .NET call there is text, and its path stays in the searched command.
+  writeFileSync(join(w.work, 'zqxlisted.txt'), 'clean\n');
+  denied(w.shell("git commit --% -m [IO.File]::ReadAllText('zqxlisted.txt')", 'PowerShell'), 'zqxlisted', 'the command', w);
 });
 
 test('R405: a file a message only names is still read, and a -F<file> after a text that ends in a cluster is found', () => {

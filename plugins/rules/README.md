@@ -9,7 +9,7 @@ House rules for Claude Code sessions, which say when a session asks first, how i
 - A chat block, in `chat/instructions.md` inside the plugin. It is for pasting into a chat product's custom instructions. Nothing installs it.
 - The skill `/rules:refactor`, which you invoke yourself. It reviews a repository against the house rules and the repository's own instruction files and, on your yes, writes one ticket file per bundle to the repository's ignored scratch directory, else to the plugin's data directory.
 - The skill `/rules:handoff-prompt`, which also answers a plain request for a handoff prompt. It writes a prompt that carries this session's work to a later one, from a summary of a discussion or a single idea, for you to paste. It writes no file.
-- The skill `/rules:draft`, which a session reaches on its own when it writes a message for someone else. It checks the finished draft before it is first shown or published: it strikes detail no reader acts on, verifies what the draft states, and keeps its notes for you outside the draft.
+- The skill `/rules:draft`, which a session reaches on its own when it writes a message for someone else. It checks each version of the finished draft before it is shown or published: it strikes detail no reader acts on, verifies what the draft states, and keeps its notes for you outside the draft.
 - The outbound check, a hook that denies a commit, a push or a forge post holding a string you listed. It does nothing until the list exists (see Outbound check).
 
 The plugin never edits `settings.json`.
@@ -44,7 +44,7 @@ Run `/rules:refactor` in a repository for a read-only review of the whole tree a
 
 Ask for a handoff prompt, or run `/rules:handoff-prompt`, for a prompt that carries this session's work to a later session, from a summary or a single idea, in one block for you to paste; it states what was settled and what is open as you left it, suggests nothing, and writes no file.
 
-A draft for someone else, such as a reply, a ticket comment or an email, is checked by `/rules:draft` before it is first shown or published. An email draft, or a draft with a table for a chat, is one HTML file in the scratch directory the house rules name, ready to open in a browser and paste, and the reply shows its text.
+A draft for someone else, such as a reply, a ticket comment or an email, is checked by `/rules:draft`, each version before it is shown or published, with a diagram or table sent with it. An email draft, or a draft with a table for a chat, is one HTML file in the scratch directory the house rules name, ready to open in a browser and paste, and the reply shows its text.
 
 ## Feedback log
 

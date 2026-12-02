@@ -4,8 +4,8 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 
 ## review 0.1.8 - 2026-12-02
 
-- An export whose `head` or `base` is anything but 40 or 64 hexadecimal digits, or whose `id` or `url` holds a character a shell or a path would act on, stops the run before a path or a command holds the value. The values went into `git` commands and the record's path with only a check that they were there, and an export can come from someone else.
-- An approval names the commit the review read, and the head is read once more just before it; where the head moved while the comments were posted, no approval is cast. The approval named no commit, so a push that landed during posting was approved unread. It is now a `gh api` call and no longer `gh pr review`, so a permission rule of yours on `gh pr review` no longer sees it. A request for changes is cast as before.
+- An export whose `head` or `base` is anything but 40 or 64 hexadecimal digits, whose `id` is not one plain path segment, or whose `url` holds a character a shell or a path would act on, stops the run before a path or a command holds the value. The values went into `git` commands and the record's path with only a check that they were there, and an export can come from someone else.
+- An approval names the commit the review read, and the head is read once more just before it; where the head moved while the comments were posted, no approval is cast and no merge is made. The approval named no commit, so a push that landed during posting was approved unread. It is now a `gh api` call and no longer `gh pr review`, so a permission rule of yours on `gh pr review` no longer sees it. A request for changes is cast as before.
 
 ## loop 0.1.39 - 2026-12-02
 

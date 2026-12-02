@@ -2,6 +2,11 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## review 0.1.8 - 2026-12-02
+
+- An export whose `head` or `base` is anything but 40 or 64 hexadecimal digits, or whose `id` or `url` holds a character a shell or a path would act on, stops the run before a path or a command holds the value. The values went into `git` commands and the record's path with only a check that they were there, and an export can come from someone else.
+- An approval names the commit the review read, and the head is read once more just before it; where the head moved while the comments were posted, no approval is cast. The approval named no commit, so a push that landed during posting was approved unread. It is now a `gh api` call and no longer `gh pr review`, so a permission rule of yours on `gh pr review` no longer sees it. A request for changes is cast as before.
+
 ## loop 0.1.39 - 2026-12-02
 
 - A step the plan promises for something the change does not create, such as the removal of an interface it only deprecates, stays an open item. A step is now kept where the diff still makes what it follows from, the thing to remove or the deprecation; the test asked whether the diff still creates the thing and so dropped every other promised removal.
@@ -16,10 +21,8 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 - `/rules:draft` strikes a heading or phrase about the draft itself, such as its length or that it summarizes, and its notes say how far the session looked for what it could not verify.
 - The chat block follows at 4.23; paste it again.
 
-## review 0.1.7 - 2026-12-02
+## review 0.1.7 - 2026-12-01
 
-- An export whose `head` or `base` is anything but 40 or 64 hexadecimal digits, or whose `id` or `url` holds a character a shell or a path would act on, stops the run before a path or a command holds the value. The values went into `git` commands and the record's path with only a check that they were there, and an export can come from someone else.
-- An approval names the commit the review read, and the head is read once more just before it; where the head moved while the comments were posted, no approval is cast. The approval named no commit, so a push that landed during posting was approved unread. It is now a `gh api` call and no longer `gh pr review`, so a permission rule of yours on `gh pr review` no longer sees it. A request for changes is cast as before.
 - A review's fetch no longer makes tags in your clone. The fetch into the run's own refs also made each tag that points into the fetched history, and the closing list named only the run's two refs, so those tags stayed behind. The fetch now carries `--no-tags`, and so does a follow-up's fetch of an earlier head, which made every tag of a remote set to fetch all tags.
 - The comparison of a post with its draft reads a redaction marker as any text only in the comment the draft's recorded id names. Before, a marker in any comment counted, so a comment anyone wrote that held only `<redacted: pem_key>` made every summary draft read as posted and the step skipped the summary, and several markers on one line could hold the step for minutes; the comparison now builds no regular expression from a comment's text. The cost: a draft that holds a value the scan replaces and is on the forge without its id in the draft's header, because the session ended between the post and the write, because you pasted it by hand from the export, or because the forge's tool numbers a comment otherwise than the step wrote, now reads as missing and is posted a second time, and nothing reports the duplicate. A comment of yours that holds a second replaced value below a `<redacted: pem_key>` marker, as when the scan kept the closing fence of a PEM block and a credential follows it, no longer counts as its draft's post: with no exact copy of the draft beside it, the step reports it as differing.
 - An approval is cast again when your standing approval is of an earlier head. Before, the vote was skipped whenever your latest review was an approval, so where a rule requires approval of the latest push the merge stayed blocked and you were told nothing. The step now reads the head each review was made on and asks for the approval by name like any vote, which makes a new approving review, and notifies the author, on every pull request whose head moved since your approval; a second approval on the same head is not cast, and a request for changes is as before.

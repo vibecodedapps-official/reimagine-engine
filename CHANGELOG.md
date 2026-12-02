@@ -2,6 +2,15 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.62 - 2026-12-02
+
+- House rules: before a session calls a check not run or hands it to a person, it sets up what the check lacks, a build, a setting or made-up data, where it may work, and asks first where the setup writes to something shared. Where a fault was first seen does not decide where its fix is shown. Sessions recorded such gaps, proposed the check in a place they may not work in and reworded acceptance criteria to match, when the case could be set up where they worked. An installed block reads stale once; run `/rules`.
+- Concise Plain 4.23. The third closing line of a reply holds an open item the session cannot settle. A read the session could make itself was listed there with a pick to do it.
+- Concise Plain 4.23. A draft is checked with `/rules:draft` at each version before it is shown or published, not only the first, and a diagram or table sent with a message is part of the draft. Revisions and a later message went out unchecked, and a diagram sent with a comment got none of the draft rules.
+- Concise Plain 4.23. A draft that will be posted is shown whole in the message that ends the turn that gives, changes or asks to post it. A draft sat in an earlier message of the turn and the last message pointed to it.
+- `/rules:draft` strikes a heading or phrase about the draft itself, such as its length or that it summarizes, and its notes say how far the session looked for what it could not verify.
+- The chat block follows at 4.23; paste it again.
+
 ## review 0.1.7 - 2026-12-01
 
 - A review's fetch no longer makes tags in your clone. The fetch into the run's own refs also made each tag that points into the fetched history, and the closing list named only the run's two refs, so those tags stayed behind. The fetch now carries `--no-tags`, and so does a follow-up's fetch of an earlier head, which made every tag of a remote set to fetch all tags.

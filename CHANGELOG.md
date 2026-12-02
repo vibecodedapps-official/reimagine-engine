@@ -2,6 +2,16 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## review 0.1.8 - 2026-12-02
+
+- An export whose `head` or `base` is anything but 40 or 64 hexadecimal digits, whose `id` is not one plain path segment, or whose `url` holds a character a shell or a path would act on, stops the run before a path or a command holds the value. The values went into `git` commands and the record's path with only a check that they were there, and an export can come from someone else.
+- An approval names the commit the review read, and the head is read once more just before it; where the head moved while the comments were posted, no approval is cast and no merge is made. The approval named no commit, so a push that landed during posting was approved unread. It is now a `gh api` call and no longer `gh pr review`, so a permission rule of yours on `gh pr review` no longer sees it. A request for changes is cast as before.
+
+## loop 0.1.39 - 2026-12-02
+
+- A step the plan promises for something the change does not create, such as the removal of an interface it only deprecates, stays an open item. A step is now kept where the diff still makes what it follows from, the thing to remove or the deprecation; the test asked whether the diff still creates the thing and so dropped every other promised removal.
+- Only an open ticket, or an open or merged pull request, settles a later step the change owes or a removal an earlier change promised. A closed ticket that still stated the condition settled the step and left nothing open to track it; a closed match is now linked from a new ticket.
+
 ## rules 0.1.62 - 2026-12-02
 
 - House rules: before a session calls a check not run or hands it to a person, it sets up what the check lacks, a build, a setting or made-up data, where it may work, and asks first where the setup writes to something shared. Where a fault was first seen does not decide where its fix is shown. Sessions recorded such gaps, proposed the check in a place they may not work in and reworded acceptance criteria to match, when the case could be set up where they worked. An installed block reads stale once; run `/rules`.

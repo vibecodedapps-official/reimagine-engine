@@ -61,6 +61,18 @@ test('R368: no allowed-tools entry writes to a forge', () => {
   for (const entry of allowedTools(frontmatter(SKILL))) assert.ok(!writesToForge(entry), `${entry} can write to a forge`);
 });
 
+test('R368, R377: the export stop and the commit an approval names are in the text, since their loss would let a run do harm', () => {
+  const skill = read('SKILL.md');
+  assert.ok(skill.includes('a `head` or `base` that is anything but 40 or 64 hexadecimal digits'), 'SKILL.md lacks the stop on the form of an export commit');
+  assert.ok(skill.includes('an `id` that is not one path segment'), 'SKILL.md lacks the stop on an export id that is no single path segment');
+  assert.ok(skill.includes('a `url` that holds `$`, a backtick, a quote, a backslash, white space or a `..` segment'), 'SKILL.md lacks the stop on an export url');
+  const post = read('post.md');
+  assert.ok(post.includes('read the head once more, `gh api --hostname <host> repos/<owner>/<repo>/pulls/<n> --jq .head.sha`'), 'post.md lacks the last read of the head');
+  assert.ok(post.includes('cast no approval, make no merge'), 'post.md lacks the stop on a head that moved');
+  assert.ok(post.includes('pulls/<n>/reviews -f commit_id=<head sha> -f event=APPROVE'), 'post.md casts an approval that names no commit');
+  assert.ok(!post.includes('--approve'), 'post.md casts an approval with a command that names no commit');
+});
+
 test('R368: the check reads an inline list and a block list, and takes a broad entry as one that can write', () => {
   assert.deepEqual(allowedTools(['name: run', 'allowed-tools: Bash(gh *), Read']), ['Bash(gh *)', 'Read']);
   assert.deepEqual(allowedTools(['allowed-tools:', '  - Bash(git push *)', '  - Grep', 'paths:', '  - src']), ['Bash(git push *)', 'Grep']);

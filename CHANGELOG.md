@@ -2,6 +2,12 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.63 - 2026-12-03
+
+- House rules: an open decision put to you says what each option does and what blocks it, so a rule against it, an approval it lacks or a fact not yet known is found before it is offered. An option was offered and approved, then withdrawn for a rule and two approvals the offer had not named. An installed block reads stale once; run `/rules`.
+- Concise Plain 4.24. A draft that will be posted is shown whole in the message that ends the turn that gives, changes or asks approval for it. A reply asked for approval of a draft you would post yourself and did not show it.
+- The chat block follows at 4.24; paste it again.
+
 ## review 0.1.8 - 2026-12-02
 
 - An export whose `head` or `base` is anything but 40 or 64 hexadecimal digits, whose `id` is not one plain path segment, or whose `url` holds a character a shell or a path would act on, stops the run before a path or a command holds the value. The values went into `git` commands and the record's path with only a check that they were there, and an export can come from someone else.

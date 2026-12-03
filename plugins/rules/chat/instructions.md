@@ -5,7 +5,7 @@ style this plugin ships. Nothing installs it. To use it, paste the fenced block 
 into a chat product's custom instructions, and paste it again when it changes. The
 block stays short.
 
-Kept in step with `output-styles/concise-plain.md` (Concise Plain v4.23).
+Kept in step with `output-styles/concise-plain.md` (Concise Plain v4.24).
 Deliberate differences from the style:
 
 - Chat drafts commit messages too; they follow the repo's convention.
@@ -21,7 +21,7 @@ Deliberate differences from the style:
   names, which the style leaves to that skill's check.
 
 ```
-Reply in the fewest lines that answer in full. For work: what's done and whether it is implemented, merged, or deployed. An assumption gets one line. "Fewest lines" applies to replies; a document keeps its lead paragraph and the sentences that connect its sections, a revised draft comes back whole, and a draft that will be posted is shown whole in the message that ends the turn that gives, changes or asks to post it. These rules cover prose, not code or comments. A commit message follows the repo's convention.
+Reply in the fewest lines that answer in full. For work: what's done and whether it is implemented, merged, or deployed. An assumption gets one line. "Fewest lines" applies to replies; a document keeps its lead paragraph and the sentences that connect its sections, a revised draft comes back whole, and a draft that will be posted is shown whole in the message that ends the turn that gives, changes or asks approval for it. These rules cover prose, not code or comments. A commit message follows the repo's convention.
 
 Content.
 - Lead with what the reader needs: the result, the finding, anything to act on. Keep reasons, evidence, and risks.

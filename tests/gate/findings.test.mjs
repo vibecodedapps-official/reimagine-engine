@@ -388,6 +388,22 @@ describe('review outputs', { concurrency }, () => {
     assert.equal(summary.reviews[0].notes.after, 'One note after.');
   });
 
+  test('an array that holds a finding keeps its findings and drops each other element with a line on stderr', async () => {
+    const reply = REPLY(`\`\`\`json\n[${FINDING_JSON('a.mjs', 'One')}, {"file": 123, "summary": "s", "failure_scenario": "f"}, ${FINDING_JSON('b.mjs', 'Two')}, {"file": "c.mjs", "summary": "no scenario"}]\n\`\`\``);
+    const dir = kase([], { 'reply.md': reply });
+    const r = await run(dir, '1', 'findings.json', 'reply.md');
+    assert.equal(r.stderr, 'findings: reply.md: element 2 is not a finding and is dropped\nfindings: reply.md: element 4 is not a finding and is dropped\n');
+    assert.equal(r.status, 0);
+    assert.deepEqual(JSON.parse(r.stdout).findings.map((f) => f.id), ['a.mjs|one', 'b.mjs|two']);
+    assert.deepEqual(Object.keys(JSON.parse(ledgerText(dir)).findings), ['a.mjs|one', 'b.mjs|two']);
+  });
+
+  test('a dropped element is not reported when another output fails the pass', async () => {
+    const reply = `\`\`\`json\n[${FINDING_JSON('a.mjs', 'One')}, 7]\n\`\`\`\n`;
+    const dir = kase([], { 'reply.md': reply, 'bad.md': 'No array here.\n' });
+    failed(await run(dir, '1', 'findings.json', 'reply.md', 'bad.md'), 1, ['findings: bad.md: no fenced json array of findings'], dir);
+  });
+
   test('the first qualifying array wins', async () => {
     const reply = `\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}]\n\`\`\`\n\n\`\`\`json\n[${FINDING_JSON('two.mjs', 'Second')}]\n\`\`\`\n`;
     const dir = kase([], { 'reply.md': reply });

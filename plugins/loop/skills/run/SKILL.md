@@ -100,7 +100,7 @@ Invoking by name is the user's opt-in to parallel Agent calls.
 
 ## Compaction recovery
 
-After a compaction, or whenever you cannot account for your state, stop. Before any other action read `SKILL.md` again, since the host keeps only the first part of it across a compaction. Then read `record.md`, and in the record `steps.json` and this run's section of `run.md`: the current step is the one whose entry reads `running`, else the step after the last `complete` one. Then read each file that Supporting files names for that step. Before Step 0.5 there is no record, so read `steps/0-preflight.md` again.
+After a compaction, or whenever you cannot account for your state, stop. Before any other action read `SKILL.md` again, since the host keeps only the first part of it across a compaction. Then read `record.md` beside `SKILL.md`, and in the record `steps.json` and this run's section of `run.md`: the current step is the one whose entry reads `running`, else the step after the last `complete` one. Then read each file that Supporting files names for that step. Before Step 0.5 there is no record, so read `steps/0-preflight.md` again.
 
 ## What leaves the run
 
@@ -153,7 +153,7 @@ Every run ends in exactly one state.
 - `done`: the pull request is open, CI is green or not applicable, and the report is written. A run on an existing record with no new work whose work is already published ends `done` after Step 6 as `record.md`, An existing record, item 8, says.
 - `plan-only`: the plan was reviewed and nothing in the tree changed, or a plan confirmation was not answered with a clear yes.
 - `prepared`: every step through 6 is complete and publication is withheld before any push. Print first each draft ticket with the command or tool that files it and the instruction to add each filed ticket to the body's Follow-ups before publishing (`tickets.md`), then the exact commands: `git add <paths>`, `git commit`, `git push -u <remote> <branch>` and `gh pr create --title "<title>" --body-file <absolute path> --base <base>`, with `--head <branch>` on a continued branch. For a continued branch with one open pull request, print `gh pr comment <pr> --body-file <absolute path>` in place of the last, preceded by `gh pr edit <pr> --body-file <absolute path>` when this loop opened that pull request. On a non-GitHub host, in place of the `gh` command, give the title, the source and the target branch, and name the body file to paste as the pull request's description, the `comment-<n>.md` file to post as its first comment when there is one, and a note that the pull request is opened, and its work items linked, with the host's own tooling. With several repositories, give the set per repository with `git -C <path>`.
-- `blocked`: a blocking defect, a denied permission, a budget exceeded, or a preflight failure. After `blocked` nothing more is published; pushed work stays and is linked.
+- `blocked`: a blocking defect, a denied permission other than a Step 7 denial before any push (Approval scope, rule 3), a budget exceeded, or a preflight failure. After `blocked` nothing more is published; pushed work stays and is linked.
 - `stopped`: a question the run cannot decide, before any branch is created.
 
 ## Blocking

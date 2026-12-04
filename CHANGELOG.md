@@ -13,6 +13,33 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 - A push from a folder that no process can be started in is denied with a reason that names the folder. The reason said that git could not be started and to fix it.
 - The README's uninstall step says what a remove gives back after `--adopt`: the file without the block and without your own copies of the rules that adopt moved into it; the backup holds the file as it was.
 
+## audit 0.1.37 - 2026-12-04
+
+- `live.sh check` and `import` refuse a `result_file` that is a symbolic link or a junction, or that sits under a linked folder. They refused an absolute path and `..`, then followed links, so a link under the directory of the `--live` file made `import` copy a file from elsewhere into the results the reviewers read.
+- Stage 6 repairs once a part of `ledger/6.md` that the orchestrator wrote, and checks again. The file was never written again, so one slip in it failed the stage, and then the merge and its fallback, which read the same file.
+- The second opinion may recalibrate a finding at low or note that no slot names. Its request asked for any finding whose severity it would change, and its answer format allowed a position for no id but the slots'.
+- A relaunched agent gets a scratch folder of its own in stages 4 and 6, as the launch rules have it. The stages said that the relaunch takes the same prompt, and a relaunch wrote into the folder of the failed attempt.
+- A run whose complete stage lists an output that does not exist ends `partial`, with the missing output as the reason. Stage 8 called it `reported`, where a resume reads such a stage as unfinished.
+- A resume no longer reads `audit-evidence.md`, which is the auditor's and the adversary's, and it moves the `baseline/<stage>/` folders with the baseline files. Stages 2 to 5 say that the session writes the stage's check file, where they read as the script writing it.
+- The README is corrected in seven places: an exported pull request goes in the manifest as `"pr": "file:<path>"` with `branch` and `base`, where it was listed as an input of the request; a run with no one to answer still stops at the question before a fetch; `--memory` needs `--verdicts`, also in the command's argument hint, and `--live` cannot go with a `--from` of 1 to 5; the manifest example leaves out `_test`; a bundle is one pull request or branch, where it said one entry per repository; act may rebase or merge the branch after its own question; and what act ends with sits with what act does.
+
+## loop 0.1.40 - 2026-12-04
+
+- The pull request body lists the commits a continued branch carries only when the run opens the pull request. The template gave that line to every body the loop writes, so a second run on the loop's own pull request listed the loop's earlier commits as carried from before the change.
+- After a compaction the session reads `record.md` beside `SKILL.md`. The sentence let the file be read as one of the run's record, where a session looked for it, found none and wrote one of its own.
+- The report's CI state names a `prepared` run under `not reached` and ties `not applicable` to the condition the CI watch gives it. Two runs of one request that withheld publication wrote one each.
+- The list of what ends `blocked`, in the skill and the README, leaves out a permission denied at Step 7 before any push. That denial ends `prepared`, and the list named every denied permission.
+- The README is corrected in ten places. It said that an effort word sets how hard the reviewers work, where it sets the effort of every subagent; that a configuration file that does not parse stops the run before it starts, where the run ends `blocked` at preflight; that the gate is suggested at 500 changed lines, where the run must also have written the handoff and the suggestion names the branch when there is no pull request; that `also edit` adds a second checkout, where each phrase adds one; and that a reference to an open pull request continues its branch, with no word that one from a fork does not, or where its tickets come from.
+- The README now names what it left out: the worktree a run may make beside your checkout, with the command that removes it; where an item from a file, a text or a case is filed, which is the primary repository's GitHub issues where its remote is on GitHub; and what each reply to the plan confirmation does. The `base` phrase is in a code span, and the `checks` entry names no step number and no file of the record, as the other entries.
+
+## gate 0.1.28 - 2026-12-04
+
+- A pass that is ingested a second time keeps a finding an earlier pass had seen. Before it reads the pass again, `findings.mjs` undoes what the pass recorded, and it deleted, with its history, any finding whose record of that pass held no earlier state. It now deletes only a finding no other pass saw.
+- `split.mjs` groups the files of a large change in time that grows with their number. It copied a group for every file it added, so 40,000 changed files in one folder took about four seconds. The groups and the output are as before.
+- The README says that an untracked `.reimagine.json` is added to the repository's git exclude file, which all its worktrees share. It named `.git/info/exclude`, which a linked worktree does not have.
+- The README says that a branch behind its remote is fast-forwarded with `git merge --ff-only`, which is not the merge that always asks, and that a pull request's head is checked out in your checkout and the run does not switch back. It listed a merge among what always asks and said neither.
+- The README says that the report suggests `/audit:run` on the manifest the run updated or wrote. "On it" read as the minimal manifest only.
+
 ## rules 0.1.63 - 2026-12-03
 
 - House rules: an open decision put to you says what each option does and what blocks it, so a rule against it, an approval it lacks or a fact not yet known is found before it is offered. An option was offered and approved, then withdrawn for a rule and two approvals the offer had not named. An installed block reads stale once; run `/rules`.

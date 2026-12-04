@@ -207,7 +207,10 @@ function git(cwd, date, ...args) {
     ['-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'commit.gpgsign=false', ...args],
     { cwd, env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' },
   );
-  if (result.status !== 0) fail(`git ${args.slice(0, 2).join(' ')} failed`);
+  if (result.status !== 0) {
+    const cause = (result.error ? result.error.message : result.stderr).trim().split(/\r?\n/)[0];
+    fail(`git ${args.slice(0, 2).join(' ')} failed${cause ? `: ${cause}` : ''}`);
+  }
 }
 
 function write(root, files) {

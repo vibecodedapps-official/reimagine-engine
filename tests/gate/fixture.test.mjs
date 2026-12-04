@@ -146,6 +146,22 @@ describe('gate fixture builder', { concurrency: true }, () => {
     });
   }
 
+  test('names the cause of a git call that fails', async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'gate-fixture-nogit-'));
+    try {
+      const bin = join(tmp, 'bin');
+      mkdirSync(bin);
+      const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'PATH'));
+      env.PATH = bin;
+      const r = await run(process.execPath, [build, 'converges', join(tmp, 'out')], { cwd: tmp, env });
+      assert.equal(r.status, 2, r.stderr);
+      assert.equal(r.stdout, '');
+      assert.equal(r.stderr, 'build.mjs: git init --quiet failed: spawnSync git ENOENT\n');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   test('rejects a bad command line with exit 2 and the usage line', async () => {
     const tmp = mkdtempSync(join(tmpdir(), 'gate-fixture-usage-'));
     try {

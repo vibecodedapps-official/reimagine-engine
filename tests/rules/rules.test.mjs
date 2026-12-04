@@ -713,6 +713,21 @@ test('R30, R37: a record that cannot be saved after the write says the file was 
   assert.throws(() => s.run('apply'),
     { message: `wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120000, but did not record it: could not write ${tmp} (${code})` });
   assert.ok(bytes(s.claude).startsWith('mine\n\n<!-- reimagine:house-rules begin'));
+  assert.equal(s.planFile().path, s.claude);
+  assert.throws(() => s.run('apply'), { message: `${s.claude} changed after the diff was shown, so nothing was written; run /rules again` });
+}));
+
+test('R30, R37: a plan that cannot be cleared after the write says the change was recorded', { skip: process.platform !== 'win32' && process.getuid?.() === 0 }, sandbox((s) => {
+  put(s.claude, 'mine\n');
+  s.run('plan');
+  const tmp = `${join(s.data, 'rules-plan.json')}.reimagine-tmp-${process.pid}`;
+  put(tmp, 'left\n');
+  chmodSync(tmp, 0o444);
+  const code = process.platform === 'win32' ? 'EPERM' : 'EACCES';
+  assert.throws(() => s.run('apply'),
+    { message: `wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120000, but did not clear the saved plan: could not write ${tmp} (${code})` });
+  assert.deepEqual(s.state(), { created: false, declined: [], options: ['core'] });
+  assert.equal(s.planFile().path, s.claude);
 }));
 
 test('R37: the script prints a refusal on stdout and exits 1, and a status exits 0', sandbox((s) => {

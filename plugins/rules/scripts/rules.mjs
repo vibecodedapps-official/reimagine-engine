@@ -629,7 +629,9 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
     const after = Buffer.from(p.after, 'base64').toString('latin1');
     // Once the target is changed, a record that cannot be saved is reported after what was done.
     const done = (line) => {
-      try { save(dataDir, STATE_FILE, state); save(dataDir, PLAN_FILE, {}); } catch (e) { if (e instanceof Refusal) refuse(`${line}, but did not record it: ${e.message.replace('; nothing was written', '')}`); throw e; }
+      const record = (file, value, what) => { try { save(dataDir, file, value); } catch (e) { if (e instanceof Refusal) refuse(`${line}, but did not ${what}: ${e.message.replace('; nothing was written', '')}`); throw e; } };
+      record(STATE_FILE, state, 'record it');
+      record(PLAN_FILE, {}, 'clear the saved plan');
       return [`rules: ${line}`];
     };
     if (p.remove && state.created && after === '') {

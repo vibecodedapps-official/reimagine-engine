@@ -595,13 +595,11 @@ test('R30: a step waits while another holds the lock, and takes over a lock left
   const env = s.procEnv();
   const lock = join(s.data, 'rules.lock');
   mkdirSync(lock, { recursive: true });
-  const started = Date.now();
   const planned = new Promise((done) => spawn(process.execPath, [SCRIPT, 'plan', s.data], { env }).on('close', done));
   await new Promise((r) => setTimeout(r, 600));
   assert.equal(existsSync(join(s.data, 'rules-plan.json')), false);
   rmSync(lock, { recursive: true });
   assert.equal(await planned, 0);
-  assert.ok(Date.now() - started >= 600);
   assert.equal(existsSync(join(s.data, 'rules-plan.json')), true);
   mkdirSync(lock);
   utimesSync(lock, new Date('2020-01-01T00:00:00Z'), new Date('2020-01-01T00:00:00Z'));

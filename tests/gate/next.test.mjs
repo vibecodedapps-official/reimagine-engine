@@ -203,6 +203,12 @@ describe('fix-of-fix', { concurrency }, () => {
     await ok([first, pass(2, 1, 'high', { fix: ['an id with no file part'], ...checked })], HIGH);
   });
 
+  test('a fix finding counts by its own file where the pass records one, not by the file of the id it is keyed under', async () => {
+    const keyed = (id, file) => ({ ...pass(2, 1, 'high', checked), findings: { [id]: { bucket: 'fix', reason: 'matched', file } } });
+    await ok([first, keyed('src/a.mjs|x', 'src/c.mjs')], HIGH);
+    await ok([first, keyed('src/c.mjs|z', 'src/a.mjs')], FIXED);
+  });
+
   test('the first pass of a run never stops this way', async () => {
     await ok([pass(1, 1, 'xhigh', { fix: ['src/a.mjs|p'], ...checked })], HIGH);
     await ok([first, pass(2, 2, 'xhigh', { fix: ['src/a.mjs|p'], ...checked })], HIGH);
@@ -620,6 +626,7 @@ describe('validation errors', { concurrency }, () => {
   entry('a bucket of skip', 0, (p) => ({ ...p, findings: { 'a.mjs|x': { bucket: 'skip', reason: 'r' } } }), 'passes[0].findings["a.mjs|x"].bucket is "skip", not fix, defer or reject');
   entry('a finding with no bucket', 0, (p) => ({ ...p, findings: { 'a.mjs|x': { reason: 'r' } } }), 'passes[0].findings["a.mjs|x"].bucket is missing, not fix, defer or reject');
   entry('a finding that is a number', 0, (p) => ({ ...p, findings: { 'a.mjs|x': 1 } }), 'passes[0].findings["a.mjs|x"].bucket is missing, not fix, defer or reject');
+  entry('a file that is not a string', 0, (p) => ({ ...p, findings: { 'a.mjs|x': { bucket: 'fix', file: 3 } } }), 'passes[0].findings["a.mjs|x"].file is 3, not a path');
   entry('a null bucket under an id that holds quotes', 0, (p) => ({ ...p, findings: { 'a.mjs|x': { bucket: 'fix' }, 'b "q"': { bucket: null } } }), 'passes[0].findings["b \\"q\\""].bucket is null, not fix, defer or reject');
 
   test('the first failure wins within an entry', async () => {

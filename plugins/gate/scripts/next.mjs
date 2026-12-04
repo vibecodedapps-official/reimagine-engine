@@ -23,7 +23,8 @@
 //   docs-only          the fix round changed only documentation: level `medium`
 //   wide-fix           a wide change kind, and no pass of the run after its first ran at `xhigh`: level `xhigh`
 //   otherwise          level `high`
-// A finding's file is the part of its id before the first `|`.
+// A finding's file is its `file` in the pass's `findings`, else, in an older record that has none, the part of its id before
+// the first `|`.
 // A level is marked "capped": "max-passes" when the run's passes number <max-passes> or more, else "capped": "budget" when <minutes left>
 // is less than the time a pass needs; a stop never is.
 // On success prints one JSON line on stdout, {"stop":...,"rule":...} or {"level":...,"rule":...[,"capped":"max-passes"|"budget"]}, and exits 0.
@@ -73,6 +74,7 @@ function validate(record, file) {
     for (const [id, f] of Object.entries(p.findings)) {
       const bucket = isObject(f) ? f.bucket : undefined;
       if (!BUCKETS.includes(bucket)) fail(`${at}.findings[${JSON.stringify(id)}].bucket is ${show(bucket)}, not ${list(BUCKETS)}`);
+      if (f.file !== undefined && typeof f.file !== 'string') fail(`${at}.findings[${JSON.stringify(id)}].file is ${show(f.file)}, not a path`);
     }
     if (p.files !== undefined && !(Array.isArray(p.files) && p.files.every((path) => typeof path === 'string'))) fail(`${at}.files is not a list of paths`);
   });
@@ -87,12 +89,13 @@ function validate(record, file) {
 }
 
 const ids = (p, bucket) => Object.keys(p.findings).filter((id) => p.findings[id].bucket === bucket);
+const fileOf = (p, id) => p.findings[id].file ?? (id.includes('|') ? id.slice(0, id.indexOf('|')) : null);
 
 // Whether the latest pass found only a few corrections to the fix round before it, and its own round is covered by the checks.
 function fixOfFix(latest, before) {
   if (!before || before.run !== latest.run || !Array.isArray(before.files)) return false;
   const fixes = ids(latest, 'fix');
-  if (fixes.length > FEW || !fixes.every((id) => id.includes('|') && before.files.includes(id.slice(0, id.indexOf('|'))))) return false;
+  if (fixes.length > FEW || !fixes.every((id) => before.files.includes(fileOf(latest, id)))) return false;
   if (latest.changes.some((k) => WIDE.includes(k)) || typeof latest.commit !== 'string') return false;
   if (!Array.isArray(latest.checks) || latest.checks.length === 0) return false;
   if (!latest.checks.every((c) => isObject(c) && typeof c.command === 'string')) return false;

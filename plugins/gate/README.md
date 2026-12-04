@@ -97,7 +97,7 @@ Each run keeps its files in `.reimagine/gate/<branch-slug>/` in your checkout: `
 
 ## The manifest
 
-When the run came from a manifest, that file gains a top-level `gate` key with the verdict, the number of passes and the record path of each bundle; every other key is kept. Otherwise the run writes a minimal manifest, `audit-manifest.json`, in the record. The report suggests `/audit:run` on it, which needs the audit plugin.
+When the run came from a manifest, that file gains a top-level `gate` key with the verdict, the number of passes and the record path of each bundle; every other key is kept. Otherwise the run writes a minimal manifest, `audit-manifest.json`, in the record. The report suggests `/audit:run`, which needs the audit plugin, on the manifest the run updated or wrote.
 
 ## License
 

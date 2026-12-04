@@ -446,10 +446,12 @@ export function diff(before, after, from, to) {
   return out.join('\n');
 }
 
+export const configDir = (env, home = homedir()) => env.CLAUDE_CONFIG_DIR || join(home, '.claude');
+
 // The one target: CLAUDE.md in $CLAUDE_CONFIG_DIR, else in ~/.claude. A symlink is followed to the file it points to;
 // logical is the path before that.
 export function targets(env, home = homedir()) {
-  const logical = join(env.CLAUDE_CONFIG_DIR || join(home, '.claude'), 'CLAUDE.md');
+  const logical = join(configDir(env, home), 'CLAUDE.md');
   return { path: existsSync(logical) && lstatSync(logical).isSymbolicLink() ? realpathSync(logical) : logical, logical };
 }
 

@@ -5,14 +5,14 @@ import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { pushing, sends } from './chain.mjs';
-import { targets } from './rules.mjs';
+import { configDir } from './rules.mjs';
 
 export const LIST_FILE = 'rules-outbound.txt';
-export const listPath = (env, home) => join(dirname(targets(env, home).logical), LIST_FILE);
+export const listPath = (env, home) => join(configDir(env, home), LIST_FILE);
 
 const EDGE = 'A-Za-z0-9_-';
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -1208,6 +1208,8 @@ test('R33: a unit followed by anything but a blank line, the end, a heading, or 
   for (const text of [`${R}\n`, `${R}`, `${R}\n\nx\n`, `${R}\n# H\n`, `${R}\n- next\n`]) {
     assert.notEqual(plan(text, { texts: only, adopt: true }).after, plan(text, { texts: only }).after, text);
   }
+  // Plan takes the block out before it counts, so a house-rules marker after a rule is checked on the units.
+  assert.equal(units(`${R}\n${begin('core', 'none', 'cb477dddc15de845')}\nC1\nC2\n${END}\n`).list[0].odd, false);
   // The shipped texts still match in full, alone and with the Windows paragraph.
   const all = render(['windows', 'core'], SHIPPED);
   assert.equal(plan(`mine\n\n${all}`, { texts: SHIPPED, platform: 'win32', options: ['core', 'windows'] }).overlap.n, 36);

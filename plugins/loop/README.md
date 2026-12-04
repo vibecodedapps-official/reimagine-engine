@@ -97,7 +97,7 @@ The `gate` key belongs to the gate plugin and is skipped without a report. Any o
 - `done`: the pull request is open, CI is green or not applicable, and the report is written.
 - `plan-only`: the plan was reviewed and nothing changed, or the plan confirmation got neither a clear yes nor a change.
 - `prepared`: everything through the checks is done and nothing was pushed; the report has the exact commands.
-- `blocked`: a blocking defect, a denied permission, a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
+- `blocked`: a blocking defect, a denied permission (one denied while publishing, before anything is pushed, ends `prepared`), a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
 - `stopped`: a question the run could not settle, before any branch was created.
 
 ## Prerequisites

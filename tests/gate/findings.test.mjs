@@ -780,6 +780,33 @@ describe('the ledger across passes', { concurrency }, () => {
     assert.equal(ledgerText(dir), written);
   });
 
+  test('re-ingesting a pass keeps an entry seen in an earlier pass whose record of that pass has no prior', async () => {
+    const ledger = {
+      findings: {
+        'src/b.js|old defect two': {
+          file: 'src/b.js',
+          summary: 'old defect two',
+          first_pass: 1,
+          state: 'deferred',
+          passes: { 1: { line: 3, bucket: 'defer', reason: 'later', prior: null }, 2: { line: 3, bucket: 'defer', reason: 'later' } },
+        },
+      },
+    };
+    const dir = kase([], { 'findings.json': text(ledger), 'review.md': 'No findings.\n\n```json\n[]\n```\n' });
+    succeeded(await run(dir, '2', 'findings.json', 'review.md'));
+    assert.deepEqual(JSON.parse(ledgerText(dir)), {
+      findings: {
+        'src/b.js|old defect two': {
+          file: 'src/b.js',
+          summary: 'old defect two',
+          first_pass: 1,
+          state: 'deferred',
+          passes: { 1: { line: 3, bucket: 'defer', reason: 'later', prior: null } },
+        },
+      },
+    });
+  });
+
   test('re-ingesting a pass with another review replaces the earlier one', async () => {
     const dir = kase(['spike4d.json', 'spike4b.json', 'standin.md']);
     await run(dir, '1', 'findings.json', 'spike4d.json');

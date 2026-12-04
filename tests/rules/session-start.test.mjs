@@ -12,8 +12,8 @@ import { main, staleNotice } from '../../plugins/rules/scripts/rules.mjs';
 const SCRIPT = fileURLToPath(new URL('../../plugins/rules/scripts/rules.mjs', import.meta.url));
 const TEXTS = { 'core.md': 'C1\nC2\n', 'windows.md': 'WC\n' };
 const END = '<!-- reimagine:house-rules end -->';
-const block = (options, digest, body, join = 'none') =>
-  `<!-- reimagine:house-rules begin version=0.0.1 options=${options} join=${join} digest=${digest} -->\n${body}${END}\n`;
+const block = (options, digest, body, joinValue = 'none') =>
+  `<!-- reimagine:house-rules begin version=0.0.1 options=${options} join=${joinValue} digest=${digest} -->\n${body}${END}\n`;
 const crlf = (text) => text.replace(/\n/g, '\r\n');
 const notice = (path) => `{"systemMessage":"rules: the house rules in ${path} are older than this plugin's; run /rules to update them"}`;
 const PATH = '/h/.claude/CLAUDE.md';

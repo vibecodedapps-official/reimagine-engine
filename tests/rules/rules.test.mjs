@@ -17,8 +17,8 @@ const BOM = '\u00ef\u00bb\u00bf';
 const FF = '\u00ff';
 const TEXTS = { 'core.md': 'C1\nC2\n', 'windows.md': 'WC\n' };
 const END = '<!-- reimagine:house-rules end -->';
-const begin = (options, join, digest, version = '0.0.1') =>
-  `<!-- reimagine:house-rules begin version=${version} options=${options} join=${join} digest=${digest} -->`;
+const begin = (options, joinValue, digest, version = '0.0.1') =>
+  `<!-- reimagine:house-rules begin version=${version} options=${options} join=${joinValue} digest=${digest} -->`;
 const plan = (text, more = {}) => planTarget({ text, version: '9.9.9', texts: TEXTS, platform: 'linux', ...more });
 // The current block for core on LF, as this file's fake texts render it.
 const CORE_LF = `${begin('core', 'blank', 'cb477dddc15de845', '9.9.9')}\nC1\nC2\n${END}\n`;

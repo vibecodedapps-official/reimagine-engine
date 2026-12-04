@@ -4,11 +4,11 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { check, main, namedDirs, parseList } from '../../plugins/rules/scripts/outbound.mjs';
+import { check, listPath, main, namedDirs, parseList } from '../../plugins/rules/scripts/outbound.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../../plugins/rules/scripts/outbound.mjs', import.meta.url));
 const dirs = [];
@@ -1123,6 +1123,18 @@ test('R405: a file a message only names is still read, and a -F<file> after a te
     denied(w.shell('git merge side -m "docs: rsync -aF" -Fsecret.txt -m "more"', tool), 'zqxlisted', file, w);
     denied(w.shell('gh pr create --title "see -aF" -Fsecret.txt --label "x"', tool), 'zqxlisted', file, w);
   }
+});
+
+test('R405: the list is looked for beside a linked CLAUDE.md, not in the folder the link points into', (t) => {
+  const w = world();
+  mkdirSync(join(w.root, 'real'));
+  writeFileSync(join(w.root, 'real', 'CLAUDE.md'), 'mine\n');
+  writeFileSync(join(w.root, 'real', 'rules-outbound.txt'), 'zqxother\n');
+  try { symlinkSync(join(w.root, 'real', 'CLAUDE.md'), join(w.config, 'CLAUDE.md')); } catch (e) { if (e.code === 'EPERM') { t.skip('symlinks are not permitted'); return; } throw e; }
+  assert.equal(listPath(w.env, w.home), w.listFile);
+  w.list('zqxlisted');
+  denied(w.shell('git commit --allow-empty -m zqxlisted'), 'zqxlisted', 'the command', w);
+  none(w.shell('git commit --allow-empty -m zqxother'));
 });
 
 test('R405: a push is denied where the hook cannot start git, and a commit is read as before', () => {

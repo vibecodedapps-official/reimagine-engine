@@ -2,6 +2,15 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## loop 0.1.40 - 2026-12-04
+
+- The pull request body lists the commits a continued branch carries only when the run opens the pull request. The template gave that line to every body the loop writes, so a second run on the loop's own pull request listed the loop's earlier commits as carried from before the change.
+- After a compaction the session reads `record.md` beside `SKILL.md`. The sentence let the file be read as one of the run's record, where a session looked for it, found none and wrote one of its own.
+- The report's CI state names a `prepared` run under `not reached` and ties `not applicable` to the condition the CI watch gives it. Two runs of one request that withheld publication wrote one each.
+- The list of what ends `blocked`, in the skill and the README, leaves out a permission denied at Step 7 before any push. That denial ends `prepared`, and the list named every denied permission.
+- The README is corrected in ten places. It said that an effort word sets how hard the reviewers work, where it sets the effort of every subagent; that a configuration file that does not parse stops the run before it starts, where the run ends `blocked` at preflight; that the gate is suggested at 500 changed lines, where the run must also have written the handoff and the suggestion names the branch when there is no pull request; that `also edit` adds a second checkout, where each phrase adds one; and that a reference to an open pull request continues its branch, with no word that one from a fork does not, or where its tickets come from.
+- The README now names what it left out: the worktree a run may make beside your checkout, with the command that removes it; where an item from a file, a text or a case is filed, which is the primary repository's GitHub issues where its remote is on GitHub; and what each reply to the plan confirmation does. The `base` phrase is in a code span, and the `checks` entry names no step number and no file of the record, as the other entries.
+
 ## gate 0.1.28 - 2026-12-04
 
 - A pass that is ingested a second time keeps a finding an earlier pass had seen. Before it reads the pass again, `findings.mjs` undoes what the pass recorded, and it deleted, with its history, any finding whose record of that pass held no earlier state. It now deletes only a finding no other pass saw.

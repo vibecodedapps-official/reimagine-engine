@@ -488,9 +488,12 @@ describe('the time a pass took', { concurrency }, () => {
   });
 
   test('a pass whose times cannot be read is no measure', async () => {
-    await ok([three[0], { ...three[1], started: '...' }, three[2]], HIGH, '4', ['22', '50', NOW]);
-    await ok([three[0], { ...three[1], ended: '2026-10-25T09:00:00Z' }, three[2]], HIGH, '4', ['22', '50', NOW]);
-    await ok([three[0], { ...three[1], started: '2026-09-31T09:40:40Z' }, three[2]], HIGH, '4', ['22', '50', NOW]);
+    // The high pass is the only one at the next level, so leaving it out falls back to the xhigh passes, the longest 40 minutes.
+    for (const times of [{ started: '...' }, { ended: '2026-10-25T09:00:00Z' }, { started: '2026-09-31T09:40:40Z' }]) {
+      const passes = [three[0], { ...three[1], ...times }, { ...three[2], level: 'xhigh' }];
+      await ok(passes, CAPPED, '4', ['39', '50', NOW]);
+      await ok(passes, HIGH, '4', ['40', '50', NOW]);
+    }
   });
 
   test('a pass that ends before it starts is no measure where it is the only one at its level', async () => {
@@ -506,8 +509,9 @@ describe('the time a pass took', { concurrency }, () => {
   });
 
   test('a latest pass that started after <now> is no measure', async () => {
-    await ok(three, CAPPED, '4', ['25', '50', '2026-10-25T10:00:00Z']);
-    await ok(three, HIGH, '4', ['26', '50', '2026-10-25T10:00:00Z']);
+    const early = [three[0], { ...three[2], n: 2 }];
+    await ok(early, CAPPED, '4', ['39', '50', '2026-10-25T10:05:04Z']);
+    await ok(early, HIGH, '4', ['40', '50', '2026-10-25T10:05:04Z']);
   });
 
   test('with no time that can be read, the time the budgets give stays', async () => {

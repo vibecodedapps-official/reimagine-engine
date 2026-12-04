@@ -68,7 +68,7 @@ When a run makes a commit of its own, it also writes `handoff.md` and `audit-man
 {"bundles":[{"repo":"<absolute path>","pr":"github:<owner>/<repo>#<n>","tickets":["<ticket id>"]},{"repo":"<absolute path>","branch":"<branch>","base":"<remote>/<base branch>","tickets":["<ticket id>"]}],"claims":["<absolute path of handoff.md>"],"reviews":{"level":"<level>","fixed":[{"file":"<repository-relative path>","summary":"<one line>"}],"deferred":[{"file":"<repository-relative path>","summary":"<one line>"}],"rejected":[{"file":"<repository-relative path>","summary":"<one line>"}]}}
 ```
 
-When the change has 500 or more changed lines, the report suggests `/gate` on the pull request first, which needs the gate plugin.
+When the run wrote the handoff and the change has 500 or more changed lines, the report suggests `/gate` first, on the pull request, or on the branch when there is none; the command needs the gate plugin.
 
 ## Configuration
 

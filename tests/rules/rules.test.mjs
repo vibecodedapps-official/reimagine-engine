@@ -1358,8 +1358,10 @@ test('R34: a current block with an import holding every rule names the import; a
 
 test('R34: decline only when the rules already present cover every rule, else apply', sandbox((s) => {
   const core = SHIPPED['core.md'];
-  put(s.claude, `${ruleLines(1)}\nUse a | b\n`);
-  assert.ok(s.run('plan').includes('recommend: apply'));
+  put(s.claude, `${ruleLines(1)}\n\nUse a | b\n`);
+  const one = s.run('plan');
+  assert.ok(one.includes('note: 1 of 35 rules already present outside the block; applying duplicates them'));
+  assert.ok(one.includes('recommend: apply'));
   put(join(s.claudeDir, 'shared.md'), ruleLines(12));
   put(s.claude, 'mine @shared.md\n');
   const part = s.run('plan');

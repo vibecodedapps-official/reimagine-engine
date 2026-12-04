@@ -70,7 +70,21 @@ describe('gate fixture builder', { concurrency: true }, () => {
         const out = join(tmp, 'out');
         if (name === 'defers') mkdirSync(out);
 
-        const built = await run('node', [build, name, out]);
+        // Settings git reads from outside its config files, which the builder must keep from changing a sha.
+        const xdg = join(tmp, 'xdg');
+        mkdirSync(join(xdg, 'git'), { recursive: true });
+        writeFileSync(join(xdg, 'git', 'ignore'), 'docs/\n');
+        writeFileSync(join(xdg, 'git', 'attributes'), '*.md working-tree-encoding=UTF-16LE\n');
+        const hostile = {
+          ...process.env,
+          XDG_CONFIG_HOME: xdg,
+          GIT_DEFAULT_HASH: 'sha256',
+          GIT_CONFIG_PARAMETERS: "'i18n.commitencoding'='ISO-8859-1'",
+          GIT_CONFIG_COUNT: '1',
+          GIT_CONFIG_KEY_0: 'core.commentChar',
+          GIT_CONFIG_VALUE_0: ';',
+        };
+        const built = await run('node', [build, name, out], { env: hostile });
         assert.equal(built.status, 0, built.stderr);
         assert.equal(built.stderr, '');
         const manifestPath = `${fwd(out)}/audit-manifest.json`;

@@ -6,7 +6,8 @@
 // <dir> does not exist yet or is empty. It gets origin.git (a bare repository with main and feat/percentile, HEAD
 // on main), repo (a clone of it, on main) and audit-manifest.json; stdout is the manifest's absolute path.
 // Exit 0, or 2 for a usage error or a failing git call. Git runs with a fixed identity, fixed dates, no global or
-// system config, no signing and no line-ending conversion, so a variant has the same shas on every machine.
+// system config, no global ignore or attributes file, none of the caller's GIT_ variables, no signing and no
+// line-ending conversion, so a variant has the same shas on every machine.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -190,8 +191,7 @@ function fail(message) {
   process.exit(2);
 }
 
-const env = { ...process.env };
-for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[key];
+const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('GIT_')));
 Object.assign(env, {
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_CONFIG_GLOBAL: emptyConfig,
@@ -204,7 +204,7 @@ Object.assign(env, {
 function git(cwd, date, ...args) {
   const result = spawnSync(
     'git',
-    ['-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'commit.gpgsign=false', ...args],
+    ['-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'commit.gpgsign=false', '-c', `core.excludesFile=${emptyConfig}`, '-c', `core.attributesFile=${emptyConfig}`, ...args],
     { cwd, env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' },
   );
   if (result.status !== 0) {

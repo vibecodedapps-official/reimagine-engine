@@ -79,7 +79,7 @@ A JSON file. Relative paths in it are relative to the manifest's directory. Ever
 }
 ```
 
-- `bundles`: the work to audit, one entry per repository.
+- `bundles`: the work to audit, one entry per pull request or branch; one repository may have several.
   - `repo`: the local checkout.
   - `pr`, or `branch` with `base`: what to audit. An exported pull request is `"pr": "file:<path>"`, with `branch` and `base` beside it.
   - `tickets`: the ticket ids or `file:` exports.

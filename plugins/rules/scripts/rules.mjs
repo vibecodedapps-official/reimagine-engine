@@ -613,6 +613,7 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
     const p = readJson(join(dataDir, PLAN_FILE)) ?? {};
     if (!p.path) refuse('there is no planned change; run /rules again');
     if (verb === 'decline') {
+      if (p.remove) { save(dataDir, PLAN_FILE, {}); return [`rules: kept the block in ${p.path}; the file was not changed`]; }
       state.declined = [...new Set([...state.declined, p.digest])].filter(Boolean);
       save(dataDir, STATE_FILE, state);
       save(dataDir, PLAN_FILE, {});

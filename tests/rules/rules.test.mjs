@@ -550,6 +550,17 @@ test('R32: a decline is recorded with its digest, and the next plan says so', sa
   assert.equal(bytes(s.claude), old);
 }));
 
+test('R32: a decline of a remove plan keeps the block, records nothing and clears the plan', sandbox((s) => {
+  const old = `mine\n\n${begin('core', 'blank', '6d3e610aaf815551')}\nold rules\n${END}\n`;
+  put(s.claude, old);
+  s.run('remove');
+  assert.deepEqual(s.run('decline'), [`rules: kept the block in ${s.claude}; the file was not changed`]);
+  assert.equal(existsSync(join(s.data, 'rules-state.json')), false);
+  assert.deepEqual(s.planFile(), {});
+  assert.equal(bytes(s.claude), old);
+  assert.equal(main(['session-start', s.data], { env: s.env, platform: 'linux', home: s.home }).length, 1);
+}));
+
 test('R32: decline with no saved plan refuses', sandbox((s) => {
   assert.throws(() => s.run('decline'), { message: 'there is no planned change; run /rules again' });
 }));

@@ -23,7 +23,7 @@ Phrases the loop recognizes:
 
 - `plan only`: write and review the plan, change nothing, stop.
 - `do not publish`: build and check, then print the commands that push and open the pull request.
-- `confirm the plan`: pause once after the plan review and wait for a clear yes.
+- `confirm the plan`: pause after the plan review and wait for a clear yes. A change you describe gets another review round and the question again; any other reply ends the run `plan-only`.
 - `continue <branch>`: resume that branch and its record.
 - `on branch <name>`: use that branch name.
 - `base <branch>`: review against and open the pull request against that branch instead of the repository's default branch.
@@ -95,7 +95,7 @@ The `gate` key belongs to the gate plugin and is skipped without a report. Any o
 ## How a run ends
 
 - `done`: the pull request is open, CI is green or not applicable, and the report is written.
-- `plan-only`: the plan was reviewed and nothing changed.
+- `plan-only`: the plan was reviewed and nothing changed, or the plan confirmation got neither a clear yes nor a change.
 - `prepared`: everything through the checks is done and nothing was pushed; the report has the exact commands.
 - `blocked`: a blocking defect, a denied permission, a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
 - `stopped`: a question the run could not settle, before any branch was created.

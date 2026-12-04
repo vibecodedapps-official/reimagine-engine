@@ -23,14 +23,14 @@ Phrases the loop recognizes:
 
 - `plan only`: write and review the plan, change nothing, stop.
 - `do not publish`: build and check, then print the commands that push and open the pull request.
-- `confirm the plan`: pause once after the plan review and wait for a clear yes.
+- `confirm the plan`: pause after the plan review and wait for a clear yes. A change you describe gets another review round and the question again; any other reply ends the run `plan-only`.
 - `continue <branch>`: resume that branch and its record.
 - `on branch <name>`: use that branch name.
 - `base <branch>`: review against and open the pull request against that branch instead of the repository's default branch.
 - `primary <path>`: work in that checkout instead of the one the session opened. It must be the root of a git checkout or a linked worktree.
-- `also edit <path>` and `also edit <path> on <branch>`: add a second checkout the run may change, with its own pull request.
+- `also edit <path>` and `also edit <path> on <branch>`: add a checkout the run may change, with its own pull request.
 - `budget <n> minutes`: set the run budget.
-- Effort words: `quick` or `low`, `medium`, `thorough` or `high`, `very thorough` or `xhigh`, `max`. They set how hard the reviewers work. A word counts when it stands as its own phrase, for example after a comma (`reimagine loop #12, thorough`). Work that touches auth, permissions, schemas, row-level security, data access or a public API is always reviewed at `high` or above. The final review runs Claude Code's `code-review` at the word's level, `high` without a word, and never above `xhigh`, so `max` reviews at `xhigh`.
+- Effort words: `quick` or `low`, `medium`, `thorough` or `high`, `very thorough` or `xhigh`, `max`. They set the effort of every subagent the run starts. A word counts when it stands as its own phrase, for example after a comma (`reimagine loop #12, thorough`). Work that touches auth, permissions, schemas, row-level security, data access or a public API is always reviewed at `high` or above. The final review runs Claude Code's `code-review` at the word's level, `high` without a word, and never above `xhigh`, so `max` reviews at `xhigh`.
 
 Ticket forms:
 
@@ -40,7 +40,7 @@ Ticket forms:
 - A path to a file.
 - Pasted text, which is taken as a description of the work.
 
-A reference to an open pull request in the repository continues that pull request's branch.
+A reference to an open pull request in the repository, not from a fork, continues that pull request's branch. Its tickets come from the loop's record of that branch, else from the issues the pull request closes; with neither, the run ends `blocked` and asks for a ticket, a file or a description.
 
 ## What invoking approves
 
@@ -52,9 +52,13 @@ These always ask: a force push, `--no-verify`, a merge, anything that deploys, a
 
 What the run leaves open is sorted before anything is published: settled by the run, put to you in the report as a decision, or filed to a ticket on the tracker of the source tickets with a record attached for the next session. The pull request carries one line per ticket of the filed items and the ticket says what changed for its readers. On a run that ends `prepared` nothing is filed: the report holds each ticket as a draft.
 
+An item from a file, a text or a Salesforce case is filed on the primary repository's GitHub issues where its remote is on GitHub; with no tracker it stays a draft. On Azure DevOps the record is attached only through the attachment tools of an Azure DevOps MCP server; without them it stays local, and the report says so.
+
 ## The record
 
 Each run keeps its files in `.reimagine/loop/<branch-slug>/` in your checkout: the inputs as fetched, the plan, a log, a completion record, and the report. The directory is excluded through `.git/info/exclude`, never `.gitignore`, and is never committed. Run the loop again on that branch and it reads the record and continues.
+
+When a file marked skip-worktree or assume-unchanged differs from its committed copy in a clean main checkout, the run works in a detached worktree beside the checkout, `<checkout-name>-reimagine-<branch-slug>`, and keeps it. The report names it with the command that removes it.
 
 ## The handoff and the manifest
 
@@ -64,7 +68,7 @@ When a run makes a commit of its own, it also writes `handoff.md` and `audit-man
 {"bundles":[{"repo":"<absolute path>","pr":"github:<owner>/<repo>#<n>","tickets":["<ticket id>"]},{"repo":"<absolute path>","branch":"<branch>","base":"<remote>/<base branch>","tickets":["<ticket id>"]}],"claims":["<absolute path of handoff.md>"],"reviews":{"level":"<level>","fixed":[{"file":"<repository-relative path>","summary":"<one line>"}],"deferred":[{"file":"<repository-relative path>","summary":"<one line>"}],"rejected":[{"file":"<repository-relative path>","summary":"<one line>"}]}}
 ```
 
-When the change has 500 or more changed lines, the report suggests `/gate` on the pull request first, which needs the gate plugin.
+When the run wrote the handoff and the change has 500 or more changed lines, the report suggests `/gate` first, on the pull request, or on the branch when there is none; the command needs the gate plugin.
 
 ## Configuration
 
@@ -81,19 +85,19 @@ An optional `.reimagine.json` at the repository root. Every key is optional; the
 ```
 
 - `commit`: with `true`, the run commits a snapshot of the plan and report to the branch.
-- `checks`: the commands to run as checks. Without it the loop finds the repository's test, lint, typecheck and build commands. With a `checks` key those commands are the ones run, and Step 6.1 still reads the manifests and the CI jobs and names each CI job no configured check covers as deferred to CI in `run.md` and the report.
+- `checks`: the commands to run as checks. Without it the loop finds the repository's test, lint, typecheck and build commands. With a `checks` key those commands are the ones run, and the loop still reads the manifests and the CI jobs and names each CI job no configured check covers as deferred to CI, in its log and the report.
 - `timeouts`: minutes for each implementer call (`subagent`), each review pass (`review`), each check (`check`) and the CI wait (`ci`), and the whole run (`run`).
 - `models`: the model for each role. Values are `sonnet`, `opus`, `haiku` or `fable`. This never changes the risk floor or the final review.
-- `base`: the branch the review and the pull request are based on; without it, the repository's default branch. "base <branch>" in the request wins over the key.
+- `base`: the branch the review and the pull request are based on; without it, the repository's default branch. `base <branch>` in the request wins over the key.
 
-The `gate` key belongs to the gate plugin and is skipped without a report. Any other unknown key, and every bad value, is reported and ignored. A file that does not parse stops the run before it starts.
+The `gate` key belongs to the gate plugin and is skipped without a report. Any other unknown key, and every bad value, is reported and ignored. A file that does not parse ends the run `blocked` at preflight.
 
 ## How a run ends
 
 - `done`: the pull request is open, CI is green or not applicable, and the report is written.
-- `plan-only`: the plan was reviewed and nothing changed.
+- `plan-only`: the plan was reviewed and nothing changed, or the plan confirmation got neither a clear yes nor a change.
 - `prepared`: everything through the checks is done and nothing was pushed; the report has the exact commands.
-- `blocked`: a blocking defect, a denied permission, a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
+- `blocked`: a blocking defect, a denied permission (one denied while publishing, before anything is pushed, ends `prepared`), a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
 - `stopped`: a question the run could not settle, before any branch was created.
 
 ## Prerequisites
@@ -107,7 +111,7 @@ On a host other than GitHub the loop runs every step through the checks and ends
 
 ## Uninstall
 
-Run `/plugin uninstall loop@reimagine-engine`. The `.reimagine/` directories in your repositories stay; delete them if you want them gone.
+Run `/plugin uninstall loop@reimagine-engine`. The `.reimagine/` directories in your repositories stay, and so does each worktree a run made beside a checkout; delete them if you want them gone, a worktree with `git worktree remove <path>`.
 
 ## License
 

@@ -765,6 +765,7 @@ describe('the ledger across passes', { concurrency }, () => {
       const dir = kase([ledger, review]);
       copyFileSync(join(dir, ledger), join(dir, 'findings.json'));
       const first = await run(dir, pass, 'findings.json', review);
+      assert.equal(first.status, 0, `${ledger} with ${review}: ${first.stderr}`);
       const written = ledgerText(dir);
       const again = await run(dir, pass, 'findings.json', review);
       assert.equal(again.stdout, first.stdout, `${ledger} with ${review}`);
@@ -772,10 +773,10 @@ describe('the ledger across passes', { concurrency }, () => {
       assert.equal(again.status, 0);
     }
     const dir = kase(['spike4d.json', 'spike4b.json']);
-    await run(dir, '1', 'findings.json', 'spike4d.json');
-    await run(dir, '2', 'findings.json', 'spike4b.json');
+    assert.equal((await run(dir, '1', 'findings.json', 'spike4d.json')).status, 0);
+    assert.equal((await run(dir, '2', 'findings.json', 'spike4b.json')).status, 0);
     const written = ledgerText(dir);
-    await run(dir, '2', 'findings.json', 'spike4b.json');
+    assert.equal((await run(dir, '2', 'findings.json', 'spike4b.json')).status, 0);
     assert.equal(ledgerText(dir), written);
   });
 

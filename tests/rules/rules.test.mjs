@@ -678,6 +678,19 @@ test('R30: the plan and state files are written readable by their owner alone', 
   assert.equal(mode('rules-plan.json'), 0o600);
 }));
 
+test('R30, R37: a record that cannot be saved after the write says the file was written', { skip: process.platform !== 'win32' && process.getuid?.() === 0 }, sandbox((s) => {
+  put(s.claude, 'mine\n');
+  s.run('plan');
+  // A read-only file at the temporary path of the state file makes its save fail.
+  const tmp = `${join(s.data, 'rules-state.json')}.reimagine-tmp-${process.pid}`;
+  put(tmp, 'left\n');
+  chmodSync(tmp, 0o444);
+  const code = process.platform === 'win32' ? 'EPERM' : 'EACCES';
+  assert.throws(() => s.run('apply'),
+    { message: `wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120000, but did not record it: could not write ${tmp} (${code})` });
+  assert.ok(bytes(s.claude).startsWith('mine\n\n<!-- reimagine:house-rules begin'));
+}));
+
 test('R37: the script prints a refusal on stdout and exits 1, and a status exits 0', sandbox((s) => {
   const bad = s.spawn('bogus');
   assert.equal(bad.stdout, 'rules: unknown command bogus; use status, plan, remove, apply, decline or session-start\n');

@@ -627,13 +627,16 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
     if (fileHash(before) !== p.before) refuse(`${p.path} changed after the diff was shown, so nothing was written; run /rules again`);
     if (before !== null && statSync(p.path).nlink > 1) refuse(`${p.path} has multiple hard links, so nothing was written`);
     const after = Buffer.from(p.after, 'base64').toString('latin1');
+    // Once the target is changed, a record that cannot be saved is reported after what was done.
+    const done = (line) => {
+      try { save(dataDir, STATE_FILE, state); save(dataDir, PLAN_FILE, {}); } catch (e) { if (e instanceof Refusal) refuse(`${line}, but did not record it: ${e.message.replace('; nothing was written', '')}`); throw e; }
+      return [`rules: ${line}`];
+    };
     if (p.remove && state.created && after === '') {
       rmSync(p.path);
       state.created = false;
       delete state.options;
-      save(dataDir, STATE_FILE, state);
-      save(dataDir, PLAN_FILE, {});
-      return [`rules: removed ${p.path}, which /rules had created and which held nothing else`];
+      return done(`removed ${p.path}, which /rules had created and which held nothing else`);
     }
     let backup;
     if (before !== null) {
@@ -643,9 +646,7 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
     writeAtomic(p.path, after, backup);
     if (before === null) state.created = true;
     if (p.remove) delete state.options; else state.options = p.options;
-    save(dataDir, STATE_FILE, state);
-    save(dataDir, PLAN_FILE, {});
-    return [`rules: wrote ${p.path}${backup ? `; the backup is ${backup}` : ''}`];
+    return done(`wrote ${p.path}${backup ? `; the backup is ${backup}` : ''}`);
   }
   let options;
   const adopt = rest.includes('--adopt');

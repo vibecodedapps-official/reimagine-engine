@@ -40,7 +40,7 @@ Ticket forms:
 - A path to a file.
 - Pasted text, which is taken as a description of the work.
 
-A reference to an open pull request in the repository continues that pull request's branch.
+A reference to an open pull request in the repository, not from a fork, continues that pull request's branch. Its tickets come from the loop's record of that branch, else from the issues the pull request closes; with neither, the run ends `blocked` and asks for a ticket, a file or a description.
 
 ## What invoking approves
 

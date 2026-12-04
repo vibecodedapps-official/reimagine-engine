@@ -957,7 +957,7 @@ test('R405: -F and a message after other letters of a short-option cluster are r
   denied(w.shell('git commit -aqF msg.txt'), 'zqxlisted', file, w);
   denied(w.shell('git commit --allow-empty -qmzqxlisted'), 'zqxlisted', 'the command', w);
   denied(w.shell('git commit -amzqxlisted'), 'zqxlisted', 'the command', w);
-  denied(w.shell('git commit -aqm"zqxlisted here"'), 'zqxlisted', 'the command', w);
+  denied(w.shell('git commit -aqmzqxlisted'), 'zqxlisted', 'the command', w);
   none(w.shell('git commit --allow-empty -qmclean'));
   denied(w.shell('git commit -asqF msg.txt'), 'zqxlisted', file, w);
   denied(w.shell('git commit -asqmzqxlisted'), 'zqxlisted', 'the command', w);

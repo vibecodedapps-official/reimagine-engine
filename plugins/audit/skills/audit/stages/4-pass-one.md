@@ -145,7 +145,7 @@ barrier miss. SKILL.md and `common.md` apply throughout and are not restated her
    the run ends `partial`. Pass two may already run for the scopes that cleared; it does
    not wait for this step.
 
-10. **Read-only check.** Run the check of SKILL.md (Read-only check), which writes
+10. **Read-only check.** Run the check of SKILL.md (Read-only check) and write
     `baseline/4-check.md`.
 
 11. **Entry last.** Once the check has passed, write the stage 4 entry (SKILL.md, State

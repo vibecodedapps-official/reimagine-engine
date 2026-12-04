@@ -4,7 +4,7 @@
 //   plan           show the change and save it; takes --options <list> and --adopt
 //   remove         show the removal of the block and save it
 //   apply          write the saved change (a backup first), or delete a file this plugin created
-//   decline        record the saved change's digest so the session notice stays quiet
+//   decline        record the saved change's digest so the session notice stays quiet; a saved removal is dropped and nothing recorded
 //   session-start  print one notice line when the block is stale and not declined; never writes
 // Everything above main() is pure: it takes file text, options and rule texts.
 // Instruction files are read as latin1, so every byte outside the block (a BOM, a stray non-UTF-8 byte) survives.

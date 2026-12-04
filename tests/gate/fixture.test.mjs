@@ -152,8 +152,9 @@ describe('gate fixture builder', { concurrency: true }, () => {
         const text = readFileSync(source, 'utf8');
         assert.equal(text.split('sorted[rank]').length, 2, 'the source holds sorted[rank] once');
         writeFileSync(source, text.replace('sorted[rank]', 'sorted[rank - 1]'));
-        const fixed = await run(process.execPath, ['--test'], { cwd: copy, env: childEnv });
+        const fixed = await run(process.execPath, ['--test', '--test-reporter=tap'], { cwd: copy, env: childEnv });
         assert.notEqual(fixed.status, 0, fixed.stdout);
+        assert.deepEqual(fixed.stdout.match(/^\s*not ok \d+ - .*$/gm).map((line) => line.trim().replace(/^not ok \d+ - /, '')), ['percentile returns the nearest-rank value']);
       } finally {
         rmSync(tmp, { recursive: true, force: true });
       }

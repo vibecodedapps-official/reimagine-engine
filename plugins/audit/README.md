@@ -14,7 +14,7 @@ Audit a set of pull requests or branches against their tickets, and stop at a re
 - On Windows, Git for Windows. The script that runs a bundle's tests also calls Windows PowerShell, which Windows includes.
 - `jq` for four parts: reading a GitHub pull request, the live checks, the validation of `work-items.jsonl`, and the check for collisions with open pull requests. On Windows, `winget install jqlang.jq`; on macOS, `brew install jq`, or the `/usr/bin/jq` that macOS 15 and later ship.
 
-Without `jq`, a GitHub pull request cannot be read, so give a `file:` export of it instead. The live checks, the validation of `work-items.jsonl` and the collision check are skipped, and everything else runs. Stage 1 says what it will skip. No other tool is required.
+Without `jq`, a GitHub pull request cannot be read, so give a `file:` export of it in the manifest instead (see `pr` below). The live checks, the validation of `work-items.jsonl` and the collision check are skipped, and everything else runs. Stage 1 says what it will skip. No other tool is required.
 
 ## Use
 
@@ -30,7 +30,7 @@ Inputs in the request:
 - `in <path>`: the repository. The default is the session's repository.
 - `branch <b> against <base>`: audit a branch instead of a pull request.
 - `tickets <id>, <id>`: the tickets the work answers to.
-- `file:<path>`: an exported ticket or pull request (see below).
+- `file:<path>`: an exported ticket (see below). An exported pull request goes in the manifest.
 - A path ending in `.json`: the manifest. The loop's handoff writes this file.
 
 Phrases the audit recognizes:
@@ -82,7 +82,7 @@ A JSON file. Relative paths in it are relative to the manifest's directory. Ever
 
 - `bundles`: the work to audit, one entry per repository.
   - `repo`: the local checkout.
-  - `pr`, or `branch` with `base`: what to audit.
+  - `pr`, or `branch` with `base`: what to audit. An exported pull request is `"pr": "file:<path>"`, with `branch` and `base` beside it.
   - `tickets`: the ticket ids or `file:` exports.
   - `ticket_token`: how commit messages name an exported ticket; `{n}` stands for its id, or for the number of an `ado:` or `sf:` id.
   - `run_once`: glob patterns for run-once files, such as database migrations.

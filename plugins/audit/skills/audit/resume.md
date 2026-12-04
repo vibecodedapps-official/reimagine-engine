@@ -237,8 +237,9 @@ when the invocation block says `command: resume`; the rules of
    and outputs and are reused as they are.
 
 8. **Take the baseline again.** When the first rerun stage is 1, stage 1 takes it.
-   Otherwise take it now, before any agent launches: move the `baseline/` files, except
-   the stage check files of reused stages, to `superseded/<k>/baseline/`, and run
+   Otherwise take it now, before any agent launches: move what is under `baseline/`,
+   the `baseline/<stage>/` folders included, except the stage check files of reused
+   stages, to `superseded/<k>/baseline/`, and run
    `readonly.sh snapshot <repo> <run dir> <run dir>/baseline/<name>` for each audited
    repository, which writes its new `baseline/<name>.marker` and snapshot files. The
    ignored base of the next check starts at the new baseline (`SKILL.md`, "Read-only

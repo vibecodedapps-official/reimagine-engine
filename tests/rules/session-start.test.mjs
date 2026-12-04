@@ -12,8 +12,8 @@ import { main, staleNotice } from '../../plugins/rules/scripts/rules.mjs';
 const SCRIPT = fileURLToPath(new URL('../../plugins/rules/scripts/rules.mjs', import.meta.url));
 const TEXTS = { 'core.md': 'C1\nC2\n', 'windows.md': 'WC\n' };
 const END = '<!-- reimagine:house-rules end -->';
-const block = (options, digest, body, join = 'none') =>
-  `<!-- reimagine:house-rules begin version=0.0.1 options=${options} join=${join} digest=${digest} -->\n${body}${END}\n`;
+const block = (options, digest, body, joinValue = 'none') =>
+  `<!-- reimagine:house-rules begin version=0.0.1 options=${options} join=${joinValue} digest=${digest} -->\n${body}${END}\n`;
 const crlf = (text) => text.replace(/\n/g, '\r\n');
 const notice = (path) => `{"systemMessage":"rules: the house rules in ${path} are older than this plugin's; run /rules to update them"}`;
 const PATH = '/h/.claude/CLAUDE.md';
@@ -132,6 +132,8 @@ test('R41: session-start exits 0 and prints nothing when rules-state.json cannot
 
 test('R41: session-start exits 0 and prints nothing when CLAUDE_CONFIG_DIR does not exist, and creates nothing', sandbox((s) => {
   s.env.CLAUDE_CONFIG_DIR = join(s.root, 'missing');
+  mkdirSync(join(s.home, '.claude'));
+  writeFileSync(join(s.home, '.claude', 'CLAUDE.md'), OLD_RULES);
   const r = s.spawn('session-start', s.data);
   assert.equal(r.stdout, '');
   assert.equal(r.status, 0);
@@ -149,7 +151,10 @@ test('R41: session-start never creates the data directory or a lock, and does no
   assert.equal(quiet.stdout, `${s.notice()}\n`);
   assert.deepEqual(readdirSync(s.data), ['rules-state.json']);
   mkdirSync(join(s.data, 'rules.lock'));
+  const started = Date.now();
   const held = s.spawn('session-start', s.data);
+  // A step that waits for the lock gives up after about ten seconds.
+  assert.ok(Date.now() - started < 5000);
   assert.equal(held.stdout, `${s.notice()}\n`);
   assert.equal(held.status, 0);
   assert.deepEqual(readdirSync(s.data).sort(), ['rules-state.json', 'rules.lock']);

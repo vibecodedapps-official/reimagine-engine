@@ -17,8 +17,8 @@ const BOM = '\u00ef\u00bb\u00bf';
 const FF = '\u00ff';
 const TEXTS = { 'core.md': 'C1\nC2\n', 'windows.md': 'WC\n' };
 const END = '<!-- reimagine:house-rules end -->';
-const begin = (options, join, digest, version = '0.0.1') =>
-  `<!-- reimagine:house-rules begin version=${version} options=${options} join=${join} digest=${digest} -->`;
+const begin = (options, joinValue, digest, version = '0.0.1') =>
+  `<!-- reimagine:house-rules begin version=${version} options=${options} join=${joinValue} digest=${digest} -->`;
 const plan = (text, more = {}) => planTarget({ text, version: '9.9.9', texts: TEXTS, platform: 'linux', ...more });
 // The current block for core on LF, as this file's fake texts render it.
 const CORE_LF = `${begin('core', 'blank', 'cb477dddc15de845', '9.9.9')}\nC1\nC2\n${END}\n`;
@@ -224,7 +224,7 @@ test('R31: remove takes the block and the bytes of its join, for each join value
   const crlf = `mine\r\n\r\n${begin('core', 'blank', 'cb477dddc15de845')}\r\nC1\r\nC2\r\n${END}\r\n`;
   assert.equal(removeBlock(crlf, inspect(crlf)), 'mine\r\n');
   // Join bytes are taken only when that joins no two lines of the user's text.
-  assert.equal(removeBlock(`mine\n${b('blank').replace('blank', 'newline')}`, inspect(`mine\n${b('newline')}`)), 'mine\n');
+  assert.equal(removeBlock(`mine\n${b('newline')}`, inspect(`mine\n${b('newline')}`)), 'mine\n');
   assert.equal(removeBlock(`last line\n\n${b('newline')}below\n`, inspect(`last line\n\n${b('newline')}below\n`)), 'last line\n\nbelow\n');
   assert.equal(removeBlock(`a\n${b('blank')}b\n`, inspect(`a\n${b('blank')}b\n`)), 'a\nb\n');
   assert.equal(removeBlock(`a\n${b('blank')}`, inspect(`a\n${b('blank')}`)), 'a\n');
@@ -490,6 +490,30 @@ test('R29, R31: a missing file is created and recorded, and remove deletes it wi
   assert.deepEqual(s.state(), { created: false, declined: [] });
 }));
 
+test('R29, R31: an apply over a file the user made in place of the created one clears the mark, so remove keeps that file', sandbox((s) => {
+  s.run('plan');
+  s.run('apply');
+  rmSync(s.claude);
+  put(s.claude, '');
+  s.run('plan');
+  s.run('apply');
+  s.run('remove', [], { now: LATER });
+  assert.deepEqual(s.run('apply', [], { now: LATER }), [`rules: wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120001`]);
+  assert.equal(bytes(s.claude), '');
+}));
+
+test('R29, R31: an update of a created file keeps the mark, so remove still deletes it', sandbox((s) => {
+  s.run('plan');
+  s.run('apply');
+  put(s.claude, `${begin('core', 'none', '6d3e610aaf815551')}\nold rules\n${END}\n`);
+  assert.ok(s.run('plan').includes('state: stale'));
+  s.run('apply');
+  assert.equal(s.state().created, true);
+  s.run('remove', [], { now: LATER });
+  assert.deepEqual(s.run('apply', [], { now: LATER }), [`rules: removed ${s.claude}, which /rules had created and which held nothing else`]);
+  assert.equal(existsSync(s.claude), false);
+}));
+
 test('R29, R31: remove refuses a block the user edited, so the file and its lines stay', sandbox((s) => {
   s.run('plan');
   s.run('apply');
@@ -550,6 +574,17 @@ test('R32: a decline is recorded with its digest, and the next plan says so', sa
   assert.equal(bytes(s.claude), old);
 }));
 
+test('R32: a decline of a remove plan keeps the block, records nothing and clears the plan', sandbox((s) => {
+  const old = `mine\n\n${begin('core', 'blank', '6d3e610aaf815551')}\nold rules\n${END}\n`;
+  put(s.claude, old);
+  s.run('remove');
+  assert.deepEqual(s.run('decline'), [`rules: kept the block in ${s.claude}; the file was not changed`]);
+  assert.equal(existsSync(join(s.data, 'rules-state.json')), false);
+  assert.deepEqual(s.planFile(), {});
+  assert.equal(bytes(s.claude), old);
+  assert.equal(main(['session-start', s.data], { env: s.env, platform: 'linux', home: s.home }).length, 1);
+}));
+
 test('R32: decline with no saved plan refuses', sandbox((s) => {
   assert.throws(() => s.run('decline'), { message: 'there is no planned change; run /rules again' });
 }));
@@ -595,13 +630,11 @@ test('R30: a step waits while another holds the lock, and takes over a lock left
   const env = s.procEnv();
   const lock = join(s.data, 'rules.lock');
   mkdirSync(lock, { recursive: true });
-  const started = Date.now();
   const planned = new Promise((done) => spawn(process.execPath, [SCRIPT, 'plan', s.data], { env }).on('close', done));
   await new Promise((r) => setTimeout(r, 600));
   assert.equal(existsSync(join(s.data, 'rules-plan.json')), false);
   rmSync(lock, { recursive: true });
   assert.equal(await planned, 0);
-  assert.ok(Date.now() - started >= 600);
   assert.equal(existsSync(join(s.data, 'rules-plan.json')), true);
   mkdirSync(lock);
   utimesSync(lock, new Date('2020-01-01T00:00:00Z'), new Date('2020-01-01T00:00:00Z'));
@@ -611,8 +644,10 @@ test('R30: a step waits while another holds the lock, and takes over a lock left
 
 test('R30: a data directory that refuses the lock is reported within seconds, not held', { skip: process.platform !== 'win32' && process.getuid?.() === 0 }, sandbox((s) => {
   mkdirSync(s.data, { recursive: true });
-  const who = process.env.USERNAME;
   const windows = process.platform === 'win32';
+  // The account by its SID, which needs no lookup of a name that may not resolve.
+  const who = windows && `*${spawnSync(join(process.env.SystemRoot, 'System32', 'whoami.exe'), ['/user', '/fo', 'csv', '/nh'], { encoding: 'utf8' }).stdout.trim().split(',').at(-1).replaceAll('"', '')}`;
+  let cleanup;
   if (windows) {
     const deny = spawnSync('icacls', [s.data, '/deny', `${who}:(AD)`], { encoding: 'utf8' });
     assert.equal(deny.status, 0, deny.stdout + deny.stderr);
@@ -625,9 +660,10 @@ test('R30: a data directory that refuses the lock is reported within seconds, no
     assert.equal(r.status, 1);
     assert.ok(Date.now() - started < 5000);
   } finally {
-    if (windows) spawnSync('icacls', [s.data, '/remove:d', who]);
+    if (windows) cleanup = spawnSync('icacls', [s.data, '/remove:d', who], { encoding: 'utf8' });
     else chmodSync(s.data, 0o700);
   }
+  if (windows) assert.equal(cleanup.status, 0, cleanup.stdout + cleanup.stderr);
 }));
 
 test('R30, R37: a config directory that refuses the temporary file is reported in one line, and nothing is written', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, sandbox((s) => {
@@ -640,6 +676,58 @@ test('R30, R37: a config directory that refuses the temporary file is reported i
   } finally {
     chmodSync(s.claudeDir, 0o755);
   }
+}));
+
+test('R30: a temporary file that cannot be written is not left behind, and nothing is written', { skip: process.platform !== 'win32' && process.getuid?.() === 0 }, sandbox((s) => {
+  s.run('plan');
+  // A read-only file at the temporary path makes its write fail.
+  const tmp = `${s.claude}.reimagine-tmp-${process.pid}`;
+  put(tmp, 'left\n');
+  chmodSync(tmp, 0o444);
+  const code = process.platform === 'win32' ? 'EPERM' : 'EACCES';
+  assert.throws(() => s.run('apply'), { message: `could not write ${tmp} (${code}); nothing was written` });
+  assert.deepEqual(readdirSync(s.claudeDir), []);
+}));
+
+test('R30: the plan and state files are written readable by their owner alone', { skip: process.platform === 'win32' }, sandbox((s) => {
+  const mode = (f) => statSync(join(s.data, f)).mode & 0o777;
+  put(join(s.data, 'rules-plan.json'), '{}\n');
+  put(join(s.data, 'rules-state.json'), '{"created":false,"declined":[]}\n');
+  chmodSync(join(s.data, 'rules-plan.json'), 0o644);
+  chmodSync(join(s.data, 'rules-state.json'), 0o644);
+  s.run('plan');
+  assert.equal(mode('rules-plan.json'), 0o600);
+  s.run('apply');
+  assert.equal(mode('rules-state.json'), 0o600);
+  assert.equal(mode('rules-plan.json'), 0o600);
+}));
+
+test('R30, R37: a record that cannot be saved after the write says the file was written', { skip: process.platform !== 'win32' && process.getuid?.() === 0 }, sandbox((s) => {
+  put(s.claude, 'mine\n');
+  s.run('plan');
+  // A read-only file at the temporary path of the state file makes its save fail.
+  const tmp = `${join(s.data, 'rules-state.json')}.reimagine-tmp-${process.pid}`;
+  put(tmp, 'left\n');
+  chmodSync(tmp, 0o444);
+  const code = process.platform === 'win32' ? 'EPERM' : 'EACCES';
+  assert.throws(() => s.run('apply'),
+    { message: `wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120000, but did not record it: could not write ${tmp} (${code})` });
+  assert.ok(bytes(s.claude).startsWith('mine\n\n<!-- reimagine:house-rules begin'));
+  assert.equal(s.planFile().path, s.claude);
+  assert.throws(() => s.run('apply'), { message: `${s.claude} changed after the diff was shown, so nothing was written; run /rules again` });
+}));
+
+test('R30, R37: a plan that cannot be cleared after the write says the change was recorded', { skip: process.platform !== 'win32' && process.getuid?.() === 0 }, sandbox((s) => {
+  put(s.claude, 'mine\n');
+  s.run('plan');
+  const tmp = `${join(s.data, 'rules-plan.json')}.reimagine-tmp-${process.pid}`;
+  put(tmp, 'left\n');
+  chmodSync(tmp, 0o444);
+  const code = process.platform === 'win32' ? 'EPERM' : 'EACCES';
+  assert.throws(() => s.run('apply'),
+    { message: `wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120000, but did not clear the saved plan: could not write ${tmp} (${code})` });
+  assert.deepEqual(s.state(), { created: false, declined: [], options: ['core'] });
+  assert.equal(s.planFile().path, s.claude);
 }));
 
 test('R37: the script prints a refusal on stdout and exits 1, and a status exits 0', sandbox((s) => {
@@ -659,6 +747,19 @@ test('R37: the script prints a refusal on stdout and exits 1, and a status exits
   assert.equal(ok.status, 0);
 }));
 
+test('R37: a state or plan file that does not parse is refused with its path', sandbox((s) => {
+  put(join(s.data, 'rules-state.json'), '{');
+  const state = `${join(s.data, 'rules-state.json')} cannot be read as JSON; delete it and run /rules again`;
+  assert.throws(() => s.run('status'), { message: state });
+  assert.throws(() => s.run('plan'), { message: state });
+  const r = s.spawn('status');
+  assert.equal(r.stdout, `rules: ${state}\n`);
+  assert.equal(r.status, 1);
+  put(join(s.data, 'rules-state.json'), '{"created":false,"declined":[]}\n');
+  put(join(s.data, 'rules-plan.json'), '{');
+  assert.throws(() => s.run('apply'), { message: `${join(s.data, 'rules-plan.json')} cannot be read as JSON; delete it and run /rules again` });
+}));
+
 test('R37: the script runs when its path goes through a symlink, as under a linked ~/.claude', sandbox((s) => {
   // A junction on Windows, which needs no extra rights; the type is ignored elsewhere.
   const linked = join(s.root, 'linked');
@@ -673,11 +774,11 @@ test('R37: the script runs when its path goes through a symlink, as under a link
   }
 }));
 
-test('R24: apply and remove write through a target symlink', { skip: process.platform === 'win32' }, sandbox((s) => {
+test('R24: apply and remove write through a target symlink', sandbox((s, t) => {
   const managed = join(realpathSync(s.root), 'managed.md');
   put(managed, 'managed line\n');
   mkdirSync(s.claudeDir);
-  symlinkSync(managed, s.claude);
+  try { symlinkSync(managed, s.claude); } catch (e) { if (e.code === 'EPERM') { t.skip('symlinks are not permitted'); return; } throw e; }
   assert.deepEqual(targets(s.env, s.home), { path: managed, logical: s.claude });
   s.run('plan');
   s.run('apply');
@@ -690,7 +791,7 @@ test('R24: apply and remove write through a target symlink', { skip: process.pla
   assert.equal(bytes(managed), 'managed line\n');
 }));
 
-test('R24: apply refuses a dangling target symlink without writing', { skip: process.platform === 'win32' }, sandbox((s, t) => {
+test('R24: apply refuses a dangling target symlink without writing', sandbox((s, t) => {
   const missing = join(s.root, 'missing.md');
   mkdirSync(s.claudeDir);
   try { symlinkSync(missing, s.claude); } catch (e) { if (e.code === 'EPERM') { t.skip('symlinks are not permitted'); return; } throw e; }
@@ -763,7 +864,7 @@ test('units: CRLF and a byte order mark leave the byte spans of the original', (
   assert.deepEqual(crlf.list.map((u) => `${u.kind}:${u.norm}:${u.a}-${u.b}`), ['item:a b:0-1', 'para:para:3-3']);
   assert.deepEqual(crlf.lines.map((l) => [l.s, l.e]), [[0, 5], [5, 10], [10, 12], [12, 18]]);
   const bom = units(`${BOM}# H\n- x\n`);
-  assert.deepEqual(bom.list.map((u) => u.norm), ['## H'.slice(1), 'x']);
+  assert.deepEqual(bom.list.map((u) => u.norm), ['# H', 'x']);
   assert.equal(bom.lines[0].s, 3);
 });
 
@@ -780,7 +881,7 @@ test('R34: the overlap counts the rules already outside the block, rewrapped or 
   // A current block still reports the copies beside it, but remove counts nothing.
   assert.equal(rich(`${richBlock()}`).overlap, undefined);
   assert.deepEqual(rich(`- one\n\n${richBlock()}`).overlap, { total: 3, n: 1, k: 0, imports: [], gate: 0 });
-  assert.equal(rich('- one\n', { remove: true }).overlap, undefined);
+  assert.equal(rich(`- one\n\n${richBlock()}`, { remove: true }).overlap, undefined);
 });
 
 test('R34: the recommendation is apply, adopt, or decline, and apply for remove', () => {
@@ -923,10 +1024,10 @@ test('R35: a directory, a file over 256 KiB, and the fifty-first file are read e
   assert.equal(rows[0].units[0], 'd0.md');
 }));
 
-test('R35: a symlinked import resolves its own relative imports against the path it was reached by', { skip: process.platform === 'win32' }, sandbox((s) => {
+test('R35: a symlinked import resolves its own relative imports against the path it was reached by', sandbox((s, t) => {
   put(join(s.root, 'real', 'x.md'), '- x\n\n@sib.md\n');
   put(join(s.claudeDir, 'sib.md'), '- sib\n');
-  symlinkSync(join(s.root, 'real', 'x.md'), join(s.claudeDir, 'link.md'));
+  try { symlinkSync(join(s.root, 'real', 'x.md'), join(s.claudeDir, 'link.md')); } catch (e) { if (e.code === 'EPERM') { t.skip('symlinks are not permitted'); return; } throw e; }
   assert.deepEqual(scan(s, '@link.md\n'), [{ ref: '1: @link.md', units: ['x', '@sib.md', 'sib'], missed: 0, unreadable: false }]);
 }));
 
@@ -1199,7 +1300,7 @@ test('R33: a unit followed by anything but a blank line, the end, a heading, or 
   const only = { ...TEXTS, 'core.md': `${R}\n` };
   const cases = {
     'single hyphen underline': `${R}\n-\n`, 'equals underline': `${R}\n=\n`, 'quote': `${R}\n> note\n`,
-    'table row': `${R}\n| a | b |\n`, 'lone marker': `${R}\n-\n`, 'lone number': `${R}\n1.\n`, 'HTML': `${R}\n<div>\n`,
+    'table row': `${R}\n| a | b |\n`, 'lone marker': `${R}\n*\n`, 'lone number': `${R}\n1.\n`, 'HTML': `${R}\n<div>\n`,
     'item then quote': `- ${R}\n> note\n`,
   };
   for (const [name, text] of Object.entries(cases)) {
@@ -1210,6 +1311,8 @@ test('R33: a unit followed by anything but a blank line, the end, a heading, or 
   for (const text of [`${R}\n`, `${R}`, `${R}\n\nx\n`, `${R}\n# H\n`, `${R}\n- next\n`]) {
     assert.notEqual(plan(text, { texts: only, adopt: true }).after, plan(text, { texts: only }).after, text);
   }
+  // Plan takes the block out before it counts, so a house-rules marker after a rule is checked on the units.
+  assert.equal(units(`${R}\n${begin('core', 'none', 'cb477dddc15de845')}\nC1\nC2\n${END}\n`).list[0].odd, false);
   // The shipped texts still match in full, alone and with the Windows paragraph.
   const all = render(['windows', 'core'], SHIPPED);
   assert.equal(plan(`mine\n\n${all}`, { texts: SHIPPED, platform: 'win32', options: ['core', 'windows'] }).overlap.n, 36);
@@ -1276,11 +1379,11 @@ test('masked comments and code spans are not an import boundary', () => {
   assert.deepEqual(found('@a.md`x`b\n'), ['@a.md']);
 });
 
-test('R35: a symlinked CLAUDE.md resolves imports beside the link first, then beside its destination', { skip: process.platform === 'win32' }, sandbox((s) => {
+test('R35: a symlinked CLAUDE.md resolves imports beside the link first, then beside its destination', sandbox((s, t) => {
   const dest = join(realpathSync(s.root), 'real', 'CLAUDE.md');
   put(dest, '@a.md\n@b.md\n');
   mkdirSync(s.claudeDir, { recursive: true });
-  symlinkSync(dest, s.claude);
+  try { symlinkSync(dest, s.claude); } catch (e) { if (e.code === 'EPERM') { t.skip('symlinks are not permitted'); return; } throw e; }
   put(join(s.claudeDir, 'a.md'), '- link a\n');
   put(join(s.claudeDir, 'b.md'), '- link b\n');
   put(join(s.root, 'real', 'b.md'), '- dest b\n');
@@ -1358,8 +1461,10 @@ test('R34: a current block with an import holding every rule names the import; a
 
 test('R34: decline only when the rules already present cover every rule, else apply', sandbox((s) => {
   const core = SHIPPED['core.md'];
-  put(s.claude, `${ruleLines(1)}\nUse a | b\n`);
-  assert.ok(s.run('plan').includes('recommend: apply'));
+  put(s.claude, `${ruleLines(1)}\n\nUse a | b\n`);
+  const one = s.run('plan');
+  assert.ok(one.includes('note: 1 of 35 rules already present outside the block; applying duplicates them'));
+  assert.ok(one.includes('recommend: apply'));
   put(join(s.claudeDir, 'shared.md'), ruleLines(12));
   put(s.claude, 'mine @shared.md\n');
   const part = s.run('plan');

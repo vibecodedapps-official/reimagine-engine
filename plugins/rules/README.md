@@ -182,7 +182,7 @@ Either saves the choice in `.claude/settings.local.json` of the current project,
 
 ## Uninstall
 
-1. Run `/rules --remove` to take the block out. It gives back the original bytes of the file. A file the plugin created is deleted, unless you added text to it.
+1. Run `/rules --remove` to take the block out. It gives back the original bytes of the file, unless the block came from `/rules --adopt`: the rules adopt moved from your text go out with the block, and the backup made by that apply holds the file as it was. A file the plugin created is deleted, unless you added text to it.
 2. Run `/plugin uninstall rules@reimagine-engine`.
 
 ## License

@@ -2,6 +2,17 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.64 - 2026-12-04
+
+- `/rules --decline` after a saved removal says that the block was kept and the file not changed, and clears the plan. It printed that the session notice stays quiet for this text and recorded nothing, so the notice showed again at the next session.
+- A remove no longer deletes an instruction file you made. Where `/rules` had created the file and you deleted it and made one of your own, a later apply wrote the block into it and a remove then deleted your file as one `/rules` had created. An apply over an existing file that holds no block now clears that mark.
+- Where the record of an apply cannot be saved after the instruction file was written, the refusal says what was written, with the backup, and which record failed. It said that nothing was written.
+- The plan and state files are written with mode 0600, and the temporary copy of the instruction file has the file's mode from the start; a temporary file whose write fails is removed. The plan file holds the whole proposed instruction file and was readable by others under a umask of 022.
+- A state or plan file that is not JSON is refused by its path, with what to do. `status`, `plan`, `apply` and `decline` ended in "unexpected error" with a stack trace.
+- The outbound check names its list without a read of the file system. A read that failed there, as when a linked instruction file is removed at that moment, let the command through unchecked.
+- A push from a folder that no process can be started in is denied with a reason that names the folder. The reason said that git could not be started and to fix it.
+- The README's uninstall step says what a remove gives back after `--adopt`: the file without the block and without your own copies of the rules that adopt moved into it; the backup holds the file as it was.
+
 ## audit 0.1.37 - 2026-12-04
 
 - `live.sh check` and `import` refuse a `result_file` that is a symbolic link or a junction, or that sits under a linked folder. They refused an absolute path and `..`, then followed links, so a link under the directory of the `--live` file made `import` copy a file from elsewhere into the results the reviewers read.

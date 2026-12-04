@@ -48,9 +48,9 @@ So a run with no one to answer needs a permission mode that lets its commands ru
 Commands:
 
 - `/audit:run <manifest or inputs>`: start a run. It takes no flags.
-- `/audit:resume <run-id> [--from <stage>] [--live <file>]`: continue a run, or rerun from a stage.
+- `/audit:resume <run-id> [--from <stage>] [--live <file>]`: continue a run, or rerun from a stage. `--live` cannot go with a `--from` of 1 to 5.
 - `/audit:act <run-id> <item-id...> [--per-item]`: commit the approved items.
-- `/audit:handoff [--out <path>] [--verdicts <claims-verdicts.md>] [--memory <dir>]`: write a typed handoff from a build session.
+- `/audit:handoff [--out <path>] [--verdicts <claims-verdicts.md> [--memory <dir>]]`: write a typed handoff from a build session.
 
 ## The manifest
 

@@ -671,11 +671,11 @@ test('R37: the script runs when its path goes through a symlink, as under a link
   }
 }));
 
-test('R24: apply and remove write through a target symlink', { skip: process.platform === 'win32' }, sandbox((s) => {
+test('R24: apply and remove write through a target symlink', sandbox((s, t) => {
   const managed = join(realpathSync(s.root), 'managed.md');
   put(managed, 'managed line\n');
   mkdirSync(s.claudeDir);
-  symlinkSync(managed, s.claude);
+  try { symlinkSync(managed, s.claude); } catch (e) { if (e.code === 'EPERM') { t.skip('symlinks are not permitted'); return; } throw e; }
   assert.deepEqual(targets(s.env, s.home), { path: managed, logical: s.claude });
   s.run('plan');
   s.run('apply');
@@ -688,7 +688,7 @@ test('R24: apply and remove write through a target symlink', { skip: process.pla
   assert.equal(bytes(managed), 'managed line\n');
 }));
 
-test('R24: apply refuses a dangling target symlink without writing', { skip: process.platform === 'win32' }, sandbox((s, t) => {
+test('R24: apply refuses a dangling target symlink without writing', sandbox((s, t) => {
   const missing = join(s.root, 'missing.md');
   mkdirSync(s.claudeDir);
   try { symlinkSync(missing, s.claude); } catch (e) { if (e.code === 'EPERM') { t.skip('symlinks are not permitted'); return; } throw e; }
@@ -921,10 +921,10 @@ test('R35: a directory, a file over 256 KiB, and the fifty-first file are read e
   assert.equal(rows[0].units[0], 'd0.md');
 }));
 
-test('R35: a symlinked import resolves its own relative imports against the path it was reached by', { skip: process.platform === 'win32' }, sandbox((s) => {
+test('R35: a symlinked import resolves its own relative imports against the path it was reached by', sandbox((s, t) => {
   put(join(s.root, 'real', 'x.md'), '- x\n\n@sib.md\n');
   put(join(s.claudeDir, 'sib.md'), '- sib\n');
-  symlinkSync(join(s.root, 'real', 'x.md'), join(s.claudeDir, 'link.md'));
+  try { symlinkSync(join(s.root, 'real', 'x.md'), join(s.claudeDir, 'link.md')); } catch (e) { if (e.code === 'EPERM') { t.skip('symlinks are not permitted'); return; } throw e; }
   assert.deepEqual(scan(s, '@link.md\n'), [{ ref: '1: @link.md', units: ['x', '@sib.md', 'sib'], missed: 0, unreadable: false }]);
 }));
 
@@ -1276,11 +1276,11 @@ test('masked comments and code spans are not an import boundary', () => {
   assert.deepEqual(found('@a.md`x`b\n'), ['@a.md']);
 });
 
-test('R35: a symlinked CLAUDE.md resolves imports beside the link first, then beside its destination', { skip: process.platform === 'win32' }, sandbox((s) => {
+test('R35: a symlinked CLAUDE.md resolves imports beside the link first, then beside its destination', sandbox((s, t) => {
   const dest = join(realpathSync(s.root), 'real', 'CLAUDE.md');
   put(dest, '@a.md\n@b.md\n');
   mkdirSync(s.claudeDir, { recursive: true });
-  symlinkSync(dest, s.claude);
+  try { symlinkSync(dest, s.claude); } catch (e) { if (e.code === 'EPERM') { t.skip('symlinks are not permitted'); return; } throw e; }
   put(join(s.claudeDir, 'a.md'), '- link a\n');
   put(join(s.claudeDir, 'b.md'), '- link b\n');
   put(join(s.root, 'real', 'b.md'), '- dest b\n');

@@ -160,6 +160,21 @@ describe('gate fixture builder', { concurrency: true }, () => {
     });
   }
 
+  test('keeps a backslash in a directory name off Windows', { skip: process.platform === 'win32' }, async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'gate-fixture-backslash-'));
+    try {
+      const out = join(tmp, 'a\\b');
+      const built = await run(process.execPath, [build, 'converges', out]);
+      assert.equal(built.status, 0, built.stderr);
+      assert.equal(built.stdout, `${out}/audit-manifest.json\n`);
+      assert.deepEqual(readdirSync(tmp), ['a\\b']);
+      assert.deepEqual(readdirSync(out).sort(), ['audit-manifest.json', 'origin.git', 'repo']);
+      assert.equal(JSON.parse(readFileSync(join(out, 'audit-manifest.json'), 'utf8')).bundles[0].repo, `${out}/repo`);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   test('names the cause of a git call that fails', async () => {
     const tmp = mkdtempSync(join(tmpdir(), 'gate-fixture-nogit-'));
     try {

@@ -19,7 +19,7 @@ const BASE_DATE = '2026-10-01T09:00:00Z';
 const FEATURE_DATE = '2026-10-01T10:00:00Z';
 const BRANCH = 'feat/percentile';
 
-const fwd = (p) => p.replaceAll('\\', '/');
+const fwd = (p) => (process.platform === 'win32' ? p.replaceAll('\\', '/') : p);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 function usageError(problem) {

@@ -56,6 +56,8 @@ What the run leaves open is sorted before anything is published: settled by the 
 
 Each run keeps its files in `.reimagine/loop/<branch-slug>/` in your checkout: the inputs as fetched, the plan, a log, a completion record, and the report. The directory is excluded through `.git/info/exclude`, never `.gitignore`, and is never committed. Run the loop again on that branch and it reads the record and continues.
 
+When a file marked skip-worktree or assume-unchanged differs from its committed copy in a clean main checkout, the run works in a detached worktree beside the checkout, `<checkout-name>-reimagine-<branch-slug>`, and keeps it. The report names it with the command that removes it.
+
 ## The handoff and the manifest
 
 When a run makes a commit of its own, it also writes `handoff.md` and `audit-manifest.json` in the record. The manifest is what `/audit:run` reads. Its `tickets` name a GitHub issue by its id and an Azure DevOps or Salesforce ticket as an export the loop writes beside it, and leave out a file or text input. Its `reviews` key holds the level of the final review and its findings by bucket.
@@ -107,7 +109,7 @@ On a host other than GitHub the loop runs every step through the checks and ends
 
 ## Uninstall
 
-Run `/plugin uninstall loop@reimagine-engine`. The `.reimagine/` directories in your repositories stay; delete them if you want them gone.
+Run `/plugin uninstall loop@reimagine-engine`. The `.reimagine/` directories in your repositories stay, and so does each worktree a run made beside a checkout; delete them if you want them gone, a worktree with `git worktree remove <path>`.
 
 ## License
 

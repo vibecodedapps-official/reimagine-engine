@@ -654,6 +654,30 @@ test('R30, R37: a config directory that refuses the temporary file is reported i
   }
 }));
 
+test('R30: a temporary file that cannot be written is not left behind, and nothing is written', { skip: process.platform !== 'win32' && process.getuid?.() === 0 }, sandbox((s) => {
+  s.run('plan');
+  // A read-only file at the temporary path makes its write fail.
+  const tmp = `${s.claude}.reimagine-tmp-${process.pid}`;
+  put(tmp, 'left\n');
+  chmodSync(tmp, 0o444);
+  const code = process.platform === 'win32' ? 'EPERM' : 'EACCES';
+  assert.throws(() => s.run('apply'), { message: `could not write ${tmp} (${code}); nothing was written` });
+  assert.deepEqual(readdirSync(s.claudeDir), []);
+}));
+
+test('R30: the plan and state files are written readable by their owner alone', { skip: process.platform === 'win32' }, sandbox((s) => {
+  const mode = (f) => statSync(join(s.data, f)).mode & 0o777;
+  put(join(s.data, 'rules-plan.json'), '{}\n');
+  put(join(s.data, 'rules-state.json'), '{"created":false,"declined":[]}\n');
+  chmodSync(join(s.data, 'rules-plan.json'), 0o644);
+  chmodSync(join(s.data, 'rules-state.json'), 0o644);
+  s.run('plan');
+  assert.equal(mode('rules-plan.json'), 0o600);
+  s.run('apply');
+  assert.equal(mode('rules-state.json'), 0o600);
+  assert.equal(mode('rules-plan.json'), 0o600);
+}));
+
 test('R37: the script prints a refusal on stdout and exits 1, and a status exits 0', sandbox((s) => {
   const bad = s.spawn('bogus');
   assert.equal(bad.stdout, 'rules: unknown command bogus; use status, plan, remove, apply, decline or session-start\n');

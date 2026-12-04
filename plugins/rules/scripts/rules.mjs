@@ -510,7 +510,7 @@ export const pluginVersion = (root = ROOT) => JSON.parse(readFileSync(join(root,
 export const readText = (path) => { try { return readFileSync(path, 'latin1'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 const readJson = (path) => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return undefined; if (e instanceof SyntaxError) refuse(`${path} cannot be read as JSON; delete it and run /rules again`); throw e; } };
 export const loadState = (dataDir) => ({ created: false, declined: [], ...readJson(join(dataDir, STATE_FILE)) });
-const save = (dataDir, file, value) => { mkdirSync(dataDir, { recursive: true }); writeAtomic(join(dataDir, file), `${JSON.stringify(value, null, 2)}\n`, undefined, 'utf8'); };
+const save = (dataDir, file, value) => { mkdirSync(dataDir, { recursive: true }); writeAtomic(join(dataDir, file), `${JSON.stringify(value, null, 2)}\n`, undefined, 'utf8', 0o600); };
 const stamp = (now) => now.toISOString().replace(/\D/g, '').slice(0, 14);
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
@@ -534,12 +534,13 @@ function locked(dataDir, fn) {
   try { return fn(); } finally { rmSync(lock, { recursive: true, force: true }); }
 }
 
-// Writes beside the target, then renames over it. On Windows a rename that fails, as when another process holds the
-// file, is retried once after a short wait.
-function writeAtomic(path, text, backup, encoding = 'latin1') {
+// Writes beside the target, then renames over it. The temporary file has mode, by default the target's, from the start.
+// On Windows a rename that fails, as when another process holds the file, is retried once after a short wait.
+function writeAtomic(path, text, backup, encoding = 'latin1', mode = existsSync(path) ? statSync(path).mode & 0o777 : undefined) {
   const tmp = `${path}.reimagine-tmp-${process.pid}`;
-  try { writeFileSync(tmp, text, encoding); } catch (e) { refuse(`could not write ${tmp} (${e.code}); nothing was written`); }
-  if (existsSync(path)) chmodSync(tmp, statSync(path).mode & 0o777);
+  // A directory at that path stays, so the refusal is what is reported.
+  try { writeFileSync(tmp, text, { encoding, mode }); } catch (e) { try { rmSync(tmp, { force: true }); } catch {} refuse(`could not write ${tmp} (${e.code}); nothing was written`); }
+  if (mode !== undefined) chmodSync(tmp, mode);
   try { renameSync(tmp, path); } catch (e) {
     if (process.platform === 'win32') {
       sleep(500);

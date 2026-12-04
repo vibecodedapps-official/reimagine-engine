@@ -763,7 +763,7 @@ test('units: CRLF and a byte order mark leave the byte spans of the original', (
   assert.deepEqual(crlf.list.map((u) => `${u.kind}:${u.norm}:${u.a}-${u.b}`), ['item:a b:0-1', 'para:para:3-3']);
   assert.deepEqual(crlf.lines.map((l) => [l.s, l.e]), [[0, 5], [5, 10], [10, 12], [12, 18]]);
   const bom = units(`${BOM}# H\n- x\n`);
-  assert.deepEqual(bom.list.map((u) => u.norm), ['## H'.slice(1), 'x']);
+  assert.deepEqual(bom.list.map((u) => u.norm), ['# H', 'x']);
   assert.equal(bom.lines[0].s, 3);
 });
 

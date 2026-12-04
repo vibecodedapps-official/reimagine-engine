@@ -54,7 +54,7 @@ Commands:
 
 ## The manifest
 
-A JSON file. Relative paths in it are relative to the manifest's directory. Every key below is shown; only `bundles` is needed.
+A JSON file. Relative paths in it are relative to the manifest's directory. Every key below but `_test` is shown; only `bundles` is needed.
 
 ```json
 {
@@ -75,8 +75,7 @@ A JSON file. Relative paths in it are relative to the manifest's directory. Ever
   "questions": "./questions.md",
   "models": { "adversary": "fable", "second-opinion": "sonnet" },
   "budget": 90,
-  "max_agents": 8,
-  "_test": {}
+  "max_agents": 8
 }
 ```
 

@@ -84,7 +84,7 @@ describe('gate fixture builder', { concurrency: true }, () => {
           GIT_CONFIG_KEY_0: 'core.commentChar',
           GIT_CONFIG_VALUE_0: ';',
         };
-        const built = await run('node', [build, name, out], { env: hostile });
+        const built = await run(process.execPath, [build, name, out], { env: hostile });
         assert.equal(built.status, 0, built.stderr);
         assert.equal(built.stderr, '');
         const manifestPath = `${fwd(out)}/audit-manifest.json`;
@@ -145,14 +145,14 @@ describe('gate fixture builder', { concurrency: true }, () => {
         const copy = join(tmp, 'copy');
         await gitIn(tmp)('clone', '--quiet', '--branch', 'feat/percentile', fwd(join(out, 'origin.git')), copy);
         const childEnv = { ...env };
-        const tests = await run('node', ['--test'], { cwd: copy, env: childEnv });
+        const tests = await run(process.execPath, ['--test'], { cwd: copy, env: childEnv });
         assert.equal(tests.status, 0, tests.stdout + tests.stderr);
 
         const source = join(copy, 'src', 'stats.mjs');
         const text = readFileSync(source, 'utf8');
         assert.equal(text.split('sorted[rank]').length, 2, 'the source holds sorted[rank] once');
         writeFileSync(source, text.replace('sorted[rank]', 'sorted[rank - 1]'));
-        const fixed = await run('node', ['--test'], { cwd: copy, env: childEnv });
+        const fixed = await run(process.execPath, ['--test'], { cwd: copy, env: childEnv });
         assert.notEqual(fixed.status, 0, fixed.stdout);
       } finally {
         rmSync(tmp, { recursive: true, force: true });
@@ -251,7 +251,7 @@ describe('gate fixture builder', { concurrency: true }, () => {
         { args: ['converges', join(full, 'keep.txt')], problem: `build.mjs: not a directory: ${join(full, 'keep.txt')}` },
       ];
       for (const { args, problem } of cases) {
-        const r = await run('node', [build, ...args], { cwd: tmp });
+        const r = await run(process.execPath, [build, ...args], { cwd: tmp });
         assert.equal(r.status, 2, `${args.join(' ')}: ${r.stderr}`);
         assert.equal(r.stdout, '');
         assert.equal(r.stderr, `${problem}\n${usage}\n`);

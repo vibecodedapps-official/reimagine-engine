@@ -5,9 +5,9 @@
 // Usage: node tests/gate/fixture/build.mjs <converges|defers|cap|carried|split> <dir>
 // <dir> does not exist yet or is empty. It gets origin.git (a bare repository with main and feat/percentile, HEAD
 // on main), repo (a clone of it, on main) and audit-manifest.json; stdout is the manifest's absolute path.
-// Exit 0, or 2 for a usage error or a failing git call. Git runs with a fixed identity, fixed dates, no global or
-// system config, no global ignore or attributes file, none of the caller's GIT_ variables, no signing and no
-// line-ending conversion, so a variant has the same shas on every machine.
+// Exit 0, or 2 for a usage error or any other failure, which removes what the build made. Git runs with a fixed
+// identity, fixed dates, no global or system config, no global ignore or attributes file, none of the caller's GIT_
+// variables, no signing and no line-ending conversion, so a variant has the same shas on every machine.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,10 +32,6 @@ if (variant === undefined) usageError('no variant given');
 if (!VARIANTS.includes(variant)) usageError(`unknown variant "${variant}"`);
 if (dir === undefined || dir === '') usageError('no directory given');
 if (extra !== undefined) usageError(`unexpected argument "${extra}"`);
-const found = statSync(dir, { throwIfNoEntry: false });
-if (found && !found.isDirectory()) usageError(`not a directory: ${dir}`);
-if (found && readdirSync(dir).length > 0) usageError(`directory is not empty: ${dir}`);
-const out = resolve(dir);
 
 const STATS = `export function sum(values) {
   return values.reduce((total, value) => total + value, 0);
@@ -181,12 +177,21 @@ function levels() {
   return lines.join('\n');
 }
 
-const tmp = mkdtempSync(join(tmpdir(), 'gate-build-'));
-const emptyConfig = join(tmp, 'gitconfig');
-writeFileSync(emptyConfig, '');
+let tmp;
+let emptyConfig;
+let made = [];
+
+// Removes each path; one that cannot be removed is left, so that cleanup never hides how the build ended.
+function remove(paths) {
+  for (const path of paths) {
+    try {
+      rmSync(path, { recursive: true, force: true, maxRetries: 3 });
+    } catch {}
+  }
+}
 
 function fail(message) {
-  rmSync(tmp, { recursive: true, force: true });
+  remove([...made, tmp].filter(Boolean));
   process.stderr.write(`build.mjs: ${message}\n`);
   process.exit(2);
 }
@@ -194,7 +199,6 @@ function fail(message) {
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('GIT_')));
 Object.assign(env, {
   GIT_CONFIG_NOSYSTEM: '1',
-  GIT_CONFIG_GLOBAL: emptyConfig,
   GIT_AUTHOR_NAME: 'Fixture',
   GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
   GIT_COMMITTER_NAME: 'Fixture',
@@ -205,7 +209,7 @@ function git(cwd, date, ...args) {
   const result = spawnSync(
     'git',
     ['-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'commit.gpgsign=false', '-c', `core.excludesFile=${emptyConfig}`, '-c', `core.attributesFile=${emptyConfig}`, ...args],
-    { cwd, env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' },
+    { cwd, env: { ...env, GIT_CONFIG_GLOBAL: emptyConfig, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }, encoding: 'utf8' },
   );
   if (result.status !== 0) {
     const cause = (result.error ? result.error.message : result.stderr).trim().split(/\r?\n/)[0];
@@ -226,48 +230,64 @@ function commit(root, date, message) {
   git(root, date, 'commit', '--quiet', '-m', message);
 }
 
-const work = join(tmp, 'work');
-mkdirSync(work);
-git(work, BASE_DATE, 'init', '--quiet');
-write(work, {
-  'package.json': json({ name: 'stats', private: true, type: 'module', scripts: { test: 'node --test' } }),
-  'src/stats.mjs': STATS,
-  'src/stats.test.mjs': STATS_TEST,
-  '.reimagine.json': json(variant === 'cap' ? { checks: ['npm test'], gate: { 'max-passes': 1 } } : { checks: ['npm test'] }),
-});
-commit(work, BASE_DATE, 'chore: start the stats module');
+let manifest;
+try {
+  const found = statSync(dir, { throwIfNoEntry: false });
+  if (found && !found.isDirectory()) usageError(`not a directory: ${dir}`);
+  if (found && readdirSync(dir).length > 0) usageError(`directory is not empty: ${dir}`);
+  const out = resolve(dir);
 
-git(work, FEATURE_DATE, 'checkout', '--quiet', '-b', BRANCH);
-const feature = {
-  'src/stats.mjs': STATS + PERCENTILE,
-  'src/stats.test.mjs': STATS_TEST.replace('{ mean, sum }', '{ mean, percentile, sum }') + PERCENTILE_TEST,
-};
-if (variant !== 'split') {
-  Object.assign(feature, {
-    'README.md': README,
-    'CHANGELOG.md': CHANGELOG,
-    'docs/percentile.md': PERCENTILE_DOC,
-    'src/index.mjs': INDEX,
-    'src/index.test.mjs': INDEX_TEST,
-    'package.json': json({ name: 'stats', private: true, version: '0.2.0', type: 'module', scripts: { test: 'node --test' } }),
+  tmp = mkdtempSync(join(tmpdir(), 'gate-build-'));
+  emptyConfig = join(tmp, 'gitconfig');
+  writeFileSync(emptyConfig, '');
+
+  const work = join(tmp, 'work');
+  mkdirSync(work);
+  git(work, BASE_DATE, 'init', '--quiet');
+  write(work, {
+    'package.json': json({ name: 'stats', private: true, type: 'module', scripts: { test: 'node --test' } }),
+    'src/stats.mjs': STATS,
+    'src/stats.test.mjs': STATS_TEST,
+    '.reimagine.json': json(variant === 'cap' ? { checks: ['npm test'], gate: { 'max-passes': 1 } } : { checks: ['npm test'] }),
   });
+  commit(work, BASE_DATE, 'chore: start the stats module');
+
+  git(work, FEATURE_DATE, 'checkout', '--quiet', '-b', BRANCH);
+  const feature = {
+    'src/stats.mjs': STATS + PERCENTILE,
+    'src/stats.test.mjs': STATS_TEST.replace('{ mean, sum }', '{ mean, percentile, sum }') + PERCENTILE_TEST,
+  };
+  if (variant !== 'split') {
+    Object.assign(feature, {
+      'README.md': README,
+      'CHANGELOG.md': CHANGELOG,
+      'docs/percentile.md': PERCENTILE_DOC,
+      'src/index.mjs': INDEX,
+      'src/index.test.mjs': INDEX_TEST,
+      'package.json': json({ name: 'stats', private: true, version: '0.2.0', type: 'module', scripts: { test: 'node --test' } }),
+    });
+  }
+  if (variant === 'defers') Object.assign(feature, { 'src/summary.mjs': SUMMARY, 'src/summary.test.mjs': SUMMARY_TEST });
+  if (variant === 'carried') Object.assign(feature, { 'src/share.mjs': SHARE, 'src/share.test.mjs': SHARE_TEST });
+  if (variant === 'split') feature['data/levels.mjs'] = levels();
+  write(work, feature);
+  commit(work, FEATURE_DATE, 'feat(stats): add a percentile function');
+
+  const origin = join(out, 'origin.git');
+  const repo = join(out, 'repo');
+  manifest = join(out, 'audit-manifest.json');
+  // The first directory mkdirSync made, which holds the rest of what it made; none when <dir> was there already.
+  const first = mkdirSync(out, { recursive: true });
+  made = first === undefined ? [origin, repo, manifest] : [first];
+  git(out, BASE_DATE, 'init', '--quiet', '--bare', fwd(origin));
+  git(work, BASE_DATE, 'push', '--quiet', fwd(origin), 'main', BRANCH);
+  git(out, BASE_DATE, 'clone', '--quiet', fwd(origin), fwd(repo));
+  git(repo, BASE_DATE, 'config', 'user.name', 'Fixture');
+  git(repo, BASE_DATE, 'config', 'user.email', 'fixture@example.invalid');
+
+  writeFileSync(manifest, json({ bundles: [{ repo: fwd(repo), branch: BRANCH, base: 'main', tickets: [] }], claims: [] }));
+} catch (e) {
+  fail(e.message);
 }
-if (variant === 'defers') Object.assign(feature, { 'src/summary.mjs': SUMMARY, 'src/summary.test.mjs': SUMMARY_TEST });
-if (variant === 'carried') Object.assign(feature, { 'src/share.mjs': SHARE, 'src/share.test.mjs': SHARE_TEST });
-if (variant === 'split') feature['data/levels.mjs'] = levels();
-write(work, feature);
-commit(work, FEATURE_DATE, 'feat(stats): add a percentile function');
-
-mkdirSync(out, { recursive: true });
-const origin = join(out, 'origin.git');
-const repo = join(out, 'repo');
-git(out, BASE_DATE, 'init', '--quiet', '--bare', fwd(origin));
-git(work, BASE_DATE, 'push', '--quiet', fwd(origin), 'main', BRANCH);
-git(out, BASE_DATE, 'clone', '--quiet', fwd(origin), fwd(repo));
-git(repo, BASE_DATE, 'config', 'user.name', 'Fixture');
-git(repo, BASE_DATE, 'config', 'user.email', 'fixture@example.invalid');
-
-const manifest = join(out, 'audit-manifest.json');
-writeFileSync(manifest, json({ bundles: [{ repo: fwd(repo), branch: BRANCH, base: 'main', tickets: [] }], claims: [] }));
-rmSync(tmp, { recursive: true, force: true });
 process.stdout.write(`${fwd(manifest)}\n`);
+remove([tmp]);

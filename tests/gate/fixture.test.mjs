@@ -175,6 +175,49 @@ describe('gate fixture builder', { concurrency: true }, () => {
     }
   });
 
+  test('a failure that is not a git call exits 2 and leaves no temporary directory', async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'gate-fixture-error-'));
+    try {
+      const temp = join(tmp, 'temp');
+      mkdirSync(temp);
+      writeFileSync(join(tmp, 'file'), 'kept\n');
+      const env = { ...process.env, TEMP: temp, TMP: temp, TMPDIR: temp };
+      const r = await run(process.execPath, [build, 'converges', join(tmp, 'file', 'out')], { cwd: tmp, env });
+      assert.equal(r.status, 2, r.stderr);
+      assert.equal(r.stdout, '');
+      assert.equal(r.stderr, `build.mjs: ENOTDIR: not a directory, mkdir '${join(tmp, 'file', 'out')}'\n`);
+      assert.deepEqual(readdirSync(temp), []);
+      assert.deepEqual(readdirSync(tmp).sort(), ['file', 'temp']);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  test('a git call that fails after the directory is made removes what the build made there', { skip: process.platform === 'win32' }, async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'gate-fixture-undo-'));
+    try {
+      const bin = join(tmp, 'bin');
+      mkdirSync(bin);
+      writeFileSync(join(bin, 'git'), '#!/bin/sh\ncase " $* " in *" clone "*) echo "fatal: clone refused" >&2; exit 128;; esac\nPATH="$REAL_PATH" exec git "$@"\n', { mode: 0o755 });
+      const temp = join(tmp, 'temp');
+      mkdirSync(temp);
+      const empty = join(tmp, 'empty');
+      mkdirSync(empty);
+      const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, REAL_PATH: process.env.PATH, TMPDIR: temp };
+      for (const dir of [join(tmp, 'absent', 'out'), empty]) {
+        const r = await run(process.execPath, [build, 'converges', dir], { cwd: tmp, env });
+        assert.equal(r.status, 2, r.stderr);
+        assert.equal(r.stdout, '');
+        assert.equal(r.stderr, 'build.mjs: git clone --quiet failed: fatal: clone refused\n');
+        assert.deepEqual(readdirSync(temp), []);
+      }
+      assert.deepEqual(readdirSync(tmp).sort(), ['bin', 'empty', 'temp']);
+      assert.deepEqual(readdirSync(empty), []);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   test('names the cause of a git call that fails', async () => {
     const tmp = mkdtempSync(join(tmpdir(), 'gate-fixture-nogit-'));
     try {

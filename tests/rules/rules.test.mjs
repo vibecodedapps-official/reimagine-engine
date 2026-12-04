@@ -490,6 +490,30 @@ test('R29, R31: a missing file is created and recorded, and remove deletes it wi
   assert.deepEqual(s.state(), { created: false, declined: [] });
 }));
 
+test('R29, R31: an apply over a file the user made in place of the created one clears the mark, so remove keeps that file', sandbox((s) => {
+  s.run('plan');
+  s.run('apply');
+  rmSync(s.claude);
+  put(s.claude, '');
+  s.run('plan');
+  s.run('apply');
+  s.run('remove', [], { now: LATER });
+  assert.deepEqual(s.run('apply', [], { now: LATER }), [`rules: wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120001`]);
+  assert.equal(bytes(s.claude), '');
+}));
+
+test('R29, R31: an update of a created file keeps the mark, so remove still deletes it', sandbox((s) => {
+  s.run('plan');
+  s.run('apply');
+  put(s.claude, `${begin('core', 'none', '6d3e610aaf815551')}\nold rules\n${END}\n`);
+  assert.ok(s.run('plan').includes('state: stale'));
+  s.run('apply');
+  assert.equal(s.state().created, true);
+  s.run('remove', [], { now: LATER });
+  assert.deepEqual(s.run('apply', [], { now: LATER }), [`rules: removed ${s.claude}, which /rules had created and which held nothing else`]);
+  assert.equal(existsSync(s.claude), false);
+}));
+
 test('R29, R31: remove refuses a block the user edited, so the file and its lines stay', sandbox((s) => {
   s.run('plan');
   s.run('apply');

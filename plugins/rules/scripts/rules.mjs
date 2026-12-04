@@ -644,7 +644,9 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
       try { copyFileSync(p.path, backup, constants.COPYFILE_EXCL); } catch (e) { refuse(`could not back up ${p.path} to ${backup} (${e.code}); nothing was written`); }
     } else mkdirSync(dirname(p.path), { recursive: true });
     writeAtomic(p.path, after, backup);
+    // A file written over that holds no block is the user's, even where /rules once created one there.
     if (before === null) state.created = true;
+    else if (inspect(before).kind === 'absent') state.created = false;
     if (p.remove) delete state.options; else state.options = p.options;
     return done(`wrote ${p.path}${backup ? `; the backup is ${backup}` : ''}`);
   }

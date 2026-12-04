@@ -157,11 +157,12 @@ describe('gate fixture builder', { concurrency: true }, () => {
         { args: [], problem: 'build.mjs: no variant given' },
         { args: ['bogus', join(tmp, 'x')], problem: 'build.mjs: unknown variant "bogus"' },
         { args: ['converges'], problem: 'build.mjs: no directory given' },
+        { args: ['converges', ''], problem: 'build.mjs: no directory given' },
         { args: ['converges', full], problem: `build.mjs: directory is not empty: ${full}` },
         { args: ['converges', join(full, 'keep.txt')], problem: `build.mjs: not a directory: ${join(full, 'keep.txt')}` },
       ];
       for (const { args, problem } of cases) {
-        const r = await run('node', [build, ...args]);
+        const r = await run('node', [build, ...args], { cwd: tmp });
         assert.equal(r.status, 2, `${args.join(' ')}: ${r.stderr}`);
         assert.equal(r.stdout, '');
         assert.equal(r.stderr, `${problem}\n${usage}\n`);

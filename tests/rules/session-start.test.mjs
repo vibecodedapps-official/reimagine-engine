@@ -132,6 +132,8 @@ test('R41: session-start exits 0 and prints nothing when rules-state.json cannot
 
 test('R41: session-start exits 0 and prints nothing when CLAUDE_CONFIG_DIR does not exist, and creates nothing', sandbox((s) => {
   s.env.CLAUDE_CONFIG_DIR = join(s.root, 'missing');
+  mkdirSync(join(s.home, '.claude'));
+  writeFileSync(join(s.home, '.claude', 'CLAUDE.md'), OLD_RULES);
   const r = s.spawn('session-start', s.data);
   assert.equal(r.stdout, '');
   assert.equal(r.status, 0);

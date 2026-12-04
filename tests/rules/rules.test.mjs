@@ -1197,7 +1197,7 @@ test('R33: a unit followed by anything but a blank line, the end, a heading, or 
   const only = { ...TEXTS, 'core.md': `${R}\n` };
   const cases = {
     'single hyphen underline': `${R}\n-\n`, 'equals underline': `${R}\n=\n`, 'quote': `${R}\n> note\n`,
-    'table row': `${R}\n| a | b |\n`, 'lone marker': `${R}\n-\n`, 'lone number': `${R}\n1.\n`, 'HTML': `${R}\n<div>\n`,
+    'table row': `${R}\n| a | b |\n`, 'lone marker': `${R}\n*\n`, 'lone number': `${R}\n1.\n`, 'HTML': `${R}\n<div>\n`,
     'item then quote': `- ${R}\n> note\n`,
   };
   for (const [name, text] of Object.entries(cases)) {

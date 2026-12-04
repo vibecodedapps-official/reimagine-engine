@@ -609,8 +609,10 @@ test('R30: a step waits while another holds the lock, and takes over a lock left
 
 test('R30: a data directory that refuses the lock is reported within seconds, not held', { skip: process.platform !== 'win32' && process.getuid?.() === 0 }, sandbox((s) => {
   mkdirSync(s.data, { recursive: true });
-  const who = process.env.USERNAME;
   const windows = process.platform === 'win32';
+  // The account by its SID, which needs no lookup of a name that may not resolve.
+  const who = windows && `*${spawnSync(join(process.env.SystemRoot, 'System32', 'whoami.exe'), ['/user', '/fo', 'csv', '/nh'], { encoding: 'utf8' }).stdout.trim().split(',').at(-1).replaceAll('"', '')}`;
+  let cleanup;
   if (windows) {
     const deny = spawnSync('icacls', [s.data, '/deny', `${who}:(AD)`], { encoding: 'utf8' });
     assert.equal(deny.status, 0, deny.stdout + deny.stderr);
@@ -623,9 +625,10 @@ test('R30: a data directory that refuses the lock is reported within seconds, no
     assert.equal(r.status, 1);
     assert.ok(Date.now() - started < 5000);
   } finally {
-    if (windows) spawnSync('icacls', [s.data, '/remove:d', who]);
+    if (windows) cleanup = spawnSync('icacls', [s.data, '/remove:d', who], { encoding: 'utf8' });
     else chmodSync(s.data, 0o700);
   }
+  if (windows) assert.equal(cleanup.status, 0, cleanup.stdout + cleanup.stderr);
 }));
 
 test('R30, R37: a config directory that refuses the temporary file is reported in one line, and nothing is written', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, sandbox((s) => {

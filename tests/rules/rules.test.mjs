@@ -671,6 +671,19 @@ test('R37: the script prints a refusal on stdout and exits 1, and a status exits
   assert.equal(ok.status, 0);
 }));
 
+test('R37: a state or plan file that does not parse is refused with its path', sandbox((s) => {
+  put(join(s.data, 'rules-state.json'), '{');
+  const state = `${join(s.data, 'rules-state.json')} cannot be read as JSON; delete it and run /rules again`;
+  assert.throws(() => s.run('status'), { message: state });
+  assert.throws(() => s.run('plan'), { message: state });
+  const r = s.spawn('status');
+  assert.equal(r.stdout, `rules: ${state}\n`);
+  assert.equal(r.status, 1);
+  put(join(s.data, 'rules-state.json'), '{"created":false,"declined":[]}\n');
+  put(join(s.data, 'rules-plan.json'), '{');
+  assert.throws(() => s.run('apply'), { message: `${join(s.data, 'rules-plan.json')} cannot be read as JSON; delete it and run /rules again` });
+}));
+
 test('R37: the script runs when its path goes through a symlink, as under a linked ~/.claude', sandbox((s) => {
   // A junction on Windows, which needs no extra rights; the type is ignored elsewhere.
   const linked = join(s.root, 'linked');

@@ -508,7 +508,7 @@ export const loadTexts = (root = ROOT) =>
   Object.fromEntries(Object.values(PARTS).map((f) => [f, readFileSync(join(root, 'rules', f), 'latin1').replace(/\r\n/g, '\n')]));
 export const pluginVersion = (root = ROOT) => JSON.parse(readFileSync(join(root, '.claude-plugin', 'plugin.json'), 'utf8')).version;
 export const readText = (path) => { try { return readFileSync(path, 'latin1'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
-const readJson = (path) => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return undefined; throw e; } };
+const readJson = (path) => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return undefined; if (e instanceof SyntaxError) refuse(`${path} cannot be read as JSON; delete it and run /rules again`); throw e; } };
 export const loadState = (dataDir) => ({ created: false, declined: [], ...readJson(join(dataDir, STATE_FILE)) });
 const save = (dataDir, file, value) => { mkdirSync(dataDir, { recursive: true }); writeAtomic(join(dataDir, file), `${JSON.stringify(value, null, 2)}\n`, undefined, 'utf8'); };
 const stamp = (now) => now.toISOString().replace(/\D/g, '').slice(0, 14);

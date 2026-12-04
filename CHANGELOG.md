@@ -11,6 +11,14 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 - The README is corrected in ten places. It said that an effort word sets how hard the reviewers work, where it sets the effort of every subagent; that a configuration file that does not parse stops the run before it starts, where the run ends `blocked` at preflight; that the gate is suggested at 500 changed lines, where the run must also have written the handoff and the suggestion names the branch when there is no pull request; that `also edit` adds a second checkout, where each phrase adds one; and that a reference to an open pull request continues its branch, with no word that one from a fork does not, or where its tickets come from.
 - The README now names what it left out: the worktree a run may make beside your checkout, with the command that removes it; where an item from a file, a text or a case is filed, which is the primary repository's GitHub issues where its remote is on GitHub; and what each reply to the plan confirmation does. The `base` phrase is in a code span, and the `checks` entry names no step number and no file of the record, as the other entries.
 
+## gate 0.1.28 - 2026-12-04
+
+- A pass that is ingested a second time keeps a finding an earlier pass had seen. Before it reads the pass again, `findings.mjs` undoes what the pass recorded, and it deleted, with its history, any finding whose record of that pass held no earlier state. It now deletes only a finding no other pass saw.
+- `split.mjs` groups the files of a large change in time that grows with their number. It copied a group for every file it added, so 40,000 changed files in one folder took about four seconds. The groups and the output are as before.
+- The README says that an untracked `.reimagine.json` is added to the repository's git exclude file, which all its worktrees share. It named `.git/info/exclude`, which a linked worktree does not have.
+- The README says that a branch behind its remote is fast-forwarded with `git merge --ff-only`, which is not the merge that always asks, and that a pull request's head is checked out in your checkout and the run does not switch back. It listed a merge among what always asks and said neither.
+- The README says that the report suggests `/audit:run` on the manifest the run updated or wrote. "On it" read as the minimal manifest only.
+
 ## rules 0.1.63 - 2026-12-03
 
 - House rules: an open decision put to you says what each option does and what blocks it, so a rule against it, an approval it lacks or a fact not yet known is found before it is offered. An option was offered and approved, then withdrawn for a rule and two approvals the offer had not named. An installed block reads stale once; run `/rules`.

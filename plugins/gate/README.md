@@ -47,7 +47,7 @@ The gate never types a review level of `low`, `max` or `ultra`, and a run leaves
 
 Invoking the gate by name approves, for that run only: fix commits on each target's branch and pushing that branch. Nothing else: no new branch, no pull request, no comment, no edit of a pull request body, no ticket comment and no issue. Your instruction files win: an ask-first rule there still prompts.
 
-These always ask: a force push, `--no-verify`, a merge, a rebase, an amend, a reset, anything that deploys, such as a push that triggers a deploy, a change to repository settings and a new issue. A permission you deny is final; the gate does not retry it or work around it, and a denied commit or push ends the run `blocked`.
+These always ask: a force push, `--no-verify`, a merge, a rebase, an amend, a reset, anything that deploys, such as a push that triggers a deploy, a change to repository settings and a new issue. A target's branch that is behind its remote is fast-forwarded with `git merge --ff-only`, which is not a merge of that list. A pull request's head branch is checked out in your checkout, and the run does not switch back. A permission you deny is final; the gate does not retry it or work around it, and a denied commit or push ends the run `blocked`.
 
 The commit of a refused push stays local, and the next run on the branch pushes it first, also to a branch the remote does not have yet, asking again where a push must ask, then reviews the branch afresh; when the remote has moved on, the run ends `blocked`, naming the branch; a "no fixes" run ends `blocked` on the commit instead. A dirty working tree ends the run `blocked` before it starts; the gate never stashes, resets or cleans.
 
@@ -81,7 +81,7 @@ Unknown keys and bad values are reported and ignored. A file that does not parse
 
 Forges. On GitHub the gate takes a pull request or a branch, and judges before each push whether it triggers a deploy, from the workflow files under `.github/workflows`. On any other host, such as Azure DevOps or a local remote, it takes a branch only and has no file to read a deploy from, so it asks once before each target's first push. With nobody to answer, as in a `claude -p` run, the run stops at that question with its fix committed and not pushed, and the record names the commit. `"ask-push": false` drops the question, which a run that must finish alone on such a host needs.
 
-An untracked `.reimagine.json` is added to `.git/info/exclude`, so it does not make the tree dirty; a tracked one is read as it is. To commit the file after that, use `git add -f .reimagine.json`. Git can overwrite an excluded file when it checks out a branch that tracks one, so keep a copy if a branch of yours commits it.
+An untracked `.reimagine.json` is added to the repository's git exclude file, which all its worktrees share, so it does not make the tree dirty; a tracked one is read as it is. To commit the file after that, use `git add -f .reimagine.json`. Git can overwrite an excluded file when it checks out a branch that tracks one, so keep a copy if a branch of yours commits it.
 
 ## How a run ends
 
@@ -97,7 +97,7 @@ Each run keeps its files in `.reimagine/gate/<branch-slug>/` in your checkout: `
 
 ## The manifest
 
-When the run came from a manifest, that file gains a top-level `gate` key with the verdict, the number of passes and the record path of each bundle; every other key is kept. Otherwise the run writes a minimal manifest, `audit-manifest.json`, in the record. The report suggests `/audit:run` on it, which needs the audit plugin.
+When the run came from a manifest, that file gains a top-level `gate` key with the verdict, the number of passes and the record path of each bundle; every other key is kept. Otherwise the run writes a minimal manifest, `audit-manifest.json`, in the record. The report suggests `/audit:run`, which needs the audit plugin, on the manifest the run updated or wrote.
 
 ## License
 

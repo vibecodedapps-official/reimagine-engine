@@ -26,10 +26,11 @@ function usageError(problem) {
   process.exit(2);
 }
 
-const [variant, dir] = process.argv.slice(2);
+const [variant, dir, extra] = process.argv.slice(2);
 if (variant === undefined) usageError('no variant given');
 if (!VARIANTS.includes(variant)) usageError(`unknown variant "${variant}"`);
 if (dir === undefined || dir === '') usageError('no directory given');
+if (extra !== undefined) usageError(`unexpected argument "${extra}"`);
 const found = statSync(dir, { throwIfNoEntry: false });
 if (found && !found.isDirectory()) usageError(`not a directory: ${dir}`);
 if (found && readdirSync(dir).length > 0) usageError(`directory is not empty: ${dir}`);

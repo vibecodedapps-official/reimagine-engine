@@ -158,6 +158,7 @@ describe('gate fixture builder', { concurrency: true }, () => {
         { args: ['bogus', join(tmp, 'x')], problem: 'build.mjs: unknown variant "bogus"' },
         { args: ['converges'], problem: 'build.mjs: no directory given' },
         { args: ['converges', ''], problem: 'build.mjs: no directory given' },
+        { args: ['converges', join(tmp, 'x'), 'surplus'], problem: 'build.mjs: unexpected argument "surplus"' },
         { args: ['converges', full], problem: `build.mjs: directory is not empty: ${full}` },
         { args: ['converges', join(full, 'keep.txt')], problem: `build.mjs: not a directory: ${join(full, 'keep.txt')}` },
       ];

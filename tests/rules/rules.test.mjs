@@ -780,7 +780,7 @@ test('R34: the overlap counts the rules already outside the block, rewrapped or 
   // A current block still reports the copies beside it, but remove counts nothing.
   assert.equal(rich(`${richBlock()}`).overlap, undefined);
   assert.deepEqual(rich(`- one\n\n${richBlock()}`).overlap, { total: 3, n: 1, k: 0, imports: [], gate: 0 });
-  assert.equal(rich('- one\n', { remove: true }).overlap, undefined);
+  assert.equal(rich(`- one\n\n${richBlock()}`, { remove: true }).overlap, undefined);
 });
 
 test('R34: the recommendation is apply, adopt, or decline, and apply for remove', () => {

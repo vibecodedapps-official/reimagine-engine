@@ -52,6 +52,8 @@ These always ask: a force push, `--no-verify`, a merge, anything that deploys, a
 
 What the run leaves open is sorted before anything is published: settled by the run, put to you in the report as a decision, or filed to a ticket on the tracker of the source tickets with a record attached for the next session. The pull request carries one line per ticket of the filed items and the ticket says what changed for its readers. On a run that ends `prepared` nothing is filed: the report holds each ticket as a draft.
 
+An item from a file, a text or a Salesforce case is filed on the primary repository's GitHub issues where its remote is on GitHub; with no tracker it stays a draft. On Azure DevOps the record is attached only through the attachment tools of an Azure DevOps MCP server; without them it stays local, and the report says so.
+
 ## The record
 
 Each run keeps its files in `.reimagine/loop/<branch-slug>/` in your checkout: the inputs as fetched, the plan, a log, a completion record, and the report. The directory is excluded through `.git/info/exclude`, never `.gitignore`, and is never committed. Run the loop again on that branch and it reads the record and continues.

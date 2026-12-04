@@ -113,7 +113,7 @@ from 2, `ledger/mandatory.txt`, and `ledger/6.md`.
    failed attempt fails stage 6 for that batch; its answer, when it exists, stays where it is. The other batches
    still run to the end and are checked as above.
 
-5. **Write `ledger/6.md` once,** when every batch has finished, from the answer files.
+5. **Write `ledger/6.md`,** when every batch has finished, from the answer files.
    First run `ledger.sh missing` once more into `tmp/missing.txt`; that file is the
    stage-end list of mandatory ids without a position. Each part sits under its own `## ` heading, so that a position section, which runs to
    the next `## ` line, never takes in another part. In this order:
@@ -153,18 +153,22 @@ from 2, `ledger/mandatory.txt`, and `ledger/6.md`.
      unacknowledged inputs with their batches, any failed shell step, and the line
      `No finding passes the review gate on stage 6's account.`
 
-   The file is complete then and is not rewritten. Step 6 may only append to
-   `## Stage failure`.
+   The file is complete then. Only the one repair of step 6 writes it again; otherwise
+   step 6 may only append to `## Stage failure`.
 
 6. **Check the ledger.** Run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/ledger.sh"
    check <run dir> --through 6 --stage6 complete > <run dir>/tmp/check6.txt`, with
    `--stage6 failed` when a batch failed, and read only its line count (`wc -l`) and its
    first 50 lines (`head -n 50`). It checks one position
    per id, each position's provenance line in the answer files, the mandatory set, the
-   `## Seen, no position` list and the `X<n>` additions. A nonzero exit fails stage 6:
-   append `## Stage failure` with the review-gate line when it is not there yet, then the
-   `ledger: ` lines from `tmp/check6.txt` by shell (`cat <run dir>/tmp/check6.txt >>
-   <run dir>/ledger/6.md`), and list them in the stage entry.
+   `## Seen, no position` list and the `X<n>` additions. On a nonzero exit, when a part you
+   wrote in step 5 is the cause (a position section, the additions copy or the
+   `## Seen, no position` list), write `ledger/6.md` again by step 5 with it fixed
+   and rerun this check once. A second nonzero exit, or a problem in an answer file
+   rather than a part you wrote, fails stage 6: append `## Stage failure` with the
+   review-gate line when it is not there yet, then the `ledger: ` lines from
+   `tmp/check6.txt` by shell (`cat <run dir>/tmp/check6.txt >> <run dir>/ledger/6.md`),
+   and list them in the stage entry.
 
 7. **Completion.** Stage 6 is `complete` when every batch has an answer file ending
    `status: complete`, every input is acknowledged in every batch's answer, every

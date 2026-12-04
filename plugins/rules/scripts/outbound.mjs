@@ -94,14 +94,13 @@ const without = (text, spans) => {
 
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
 
-// A git call or a search that had no time left, a git call stopped when its time ran out, or, with unstarted, one the system could not start.
+// A git call or a search that had no time left, a git call stopped when its time ran out, or, with unstarted, one the system could not start; folder says git starts outside its folder, so the folder could not be entered.
 class Late extends Error {}
 
 function git(dir, args, left = () => Infinity) {
-  const ms = left();
-  if (ms <= 0) throw new Late();
-  const r = spawnSync('git', args, { cwd: dir, encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true, timeout: ms < Infinity ? Math.ceil(ms) : undefined });
-  if (r.error && r.error.code !== 'ENOBUFS') throw Object.assign(new Late(), { unstarted: r.error.code !== 'ETIMEDOUT' && (r.error.code || 'error') });
+  const start = (cwd, a) => { const ms = left(); if (ms <= 0) throw new Late(); return spawnSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true, timeout: ms < Infinity ? Math.ceil(ms) : undefined }); };
+  const r = start(dir, args);
+  if (r.error && r.error.code !== 'ENOBUFS') throw Object.assign(new Late(), r.error.code === 'ETIMEDOUT' ? {} : { unstarted: r.error.code || 'error', folder: !start(undefined, ['--version']).error });
   if (r.error || r.status !== 0) throw new Error(`git ${args[0]} exited ${r.status}`);
   return r.stdout;
 }
@@ -262,7 +261,7 @@ export function check(input, list, path, { home, platform, tmp = tmpdir(), env =
       read.add(real(dir));
       let out, found;
       try { out = leaving(dir, command, list.diff, left, sent, call === null); found = hit([...(sent === null ? [] : [{ where: `the name of the branch ${dir} is on`, text: or(() => git(dir, ['symbolic-ref', '-q', '--short', 'HEAD'], left), () => '') }]), ...out.texts], left); } catch (e) {
-        if (e instanceof Late) return [deny(e.unstarted ? `rules: git could not be started (${e.unstarted}), so the commits a push from ${dir} would send were not read and the command was not checked against ${path}; run it again once the hook's process can start git` : `rules: the commits a push from ${dir} would send could not be read in ${limit / 1000} seconds, so the push was not checked against ${path}; run it again`)];
+        if (e instanceof Late) return [deny(e.folder ? `rules: the folder ${dir} could not be entered (${e.unstarted}), so the commits a push from it would send were not read and the command was not checked against ${path}; run it again once the hook's process can enter that folder` : e.unstarted ? `rules: git could not be started (${e.unstarted}), so the commits a push from ${dir} would send were not read and the command was not checked against ${path}; run it again once the hook's process can start git` : `rules: the commits a push from ${dir} would send could not be read in ${limit / 1000} seconds, so the push was not checked against ${path}; run it again`)];
         if (or(() => git(dir, ['rev-parse', '--git-dir'], left), () => '')) return [deny(`rules: the commits a push from ${dir} would send could not be read, since git log failed there, so the command was not checked against ${path}; run git log in that folder to see why`)];
         continue; // A folder that is no repository sends nothing.
       }

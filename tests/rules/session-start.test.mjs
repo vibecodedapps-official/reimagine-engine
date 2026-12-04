@@ -149,7 +149,10 @@ test('R41: session-start never creates the data directory or a lock, and does no
   assert.equal(quiet.stdout, `${s.notice()}\n`);
   assert.deepEqual(readdirSync(s.data), ['rules-state.json']);
   mkdirSync(join(s.data, 'rules.lock'));
+  const started = Date.now();
   const held = s.spawn('session-start', s.data);
+  // A step that waits for the lock gives up after about ten seconds.
+  assert.ok(Date.now() - started < 5000);
   assert.equal(held.stdout, `${s.notice()}\n`);
   assert.equal(held.status, 0);
   assert.deepEqual(readdirSync(s.data).sort(), ['rules-state.json', 'rules.lock']);

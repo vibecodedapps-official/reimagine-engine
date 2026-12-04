@@ -2,6 +2,16 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## audit 0.1.37 - 2026-12-04
+
+- `live.sh check` and `import` refuse a `result_file` that is a symbolic link or a junction, or that sits under a linked folder. They refused an absolute path and `..`, then followed links, so a link under the directory of the `--live` file made `import` copy a file from elsewhere into the results the reviewers read.
+- Stage 6 repairs once a part of `ledger/6.md` that the orchestrator wrote, and checks again. The file was never written again, so one slip in it failed the stage, and then the merge and its fallback, which read the same file.
+- The second opinion may recalibrate a finding at low or note that no slot names. Its request asked for any finding whose severity it would change, and its answer format allowed a position for no id but the slots'.
+- A relaunched agent gets a scratch folder of its own in stages 4 and 6, as the launch rules have it. The stages said that the relaunch takes the same prompt, and a relaunch wrote into the folder of the failed attempt.
+- A run whose complete stage lists an output that does not exist ends `partial`, with the missing output as the reason. Stage 8 called it `reported`, where a resume reads such a stage as unfinished.
+- A resume no longer reads `audit-evidence.md`, which is the auditor's and the adversary's, and it moves the `baseline/<stage>/` folders with the baseline files. Stages 2 to 5 say that the session writes the stage's check file, where they read as the script writing it.
+- The README is corrected in seven places: an exported pull request goes in the manifest as `"pr": "file:<path>"` with `branch` and `base`, where it was listed as an input of the request; a run with no one to answer still stops at the question before a fetch; `--memory` needs `--verdicts`, also in the command's argument hint, and `--live` cannot go with a `--from` of 1 to 5; the manifest example leaves out `_test`; a bundle is one pull request or branch, where it said one entry per repository; act may rebase or merge the branch after its own question; and what act ends with sits with what act does.
+
 ## loop 0.1.40 - 2026-12-04
 
 - The pull request body lists the commits a continued branch carries only when the run opens the pull request. The template gave that line to every body the loop writes, so a second run on the loop's own pull request listed the loop's earlier commits as carried from before the change.

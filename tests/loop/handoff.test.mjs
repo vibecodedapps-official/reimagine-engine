@@ -135,9 +135,10 @@ test('R120, R134: the report header lines run in the template\'s order, the Gate
 
 test('R120: the report offers the gate and the audit by the commands those plugins answer to', () => {
   const header = fencedBlocks(REPORT)[0];
-  for (const command of ['/gate PR <n>', '/gate this branch', '/audit:run "<absolute path of audit-manifest.json>"']) {
+  for (const command of ['`/gate the manifest "<absolute path of audit-manifest.json>"`', '`/audit:run "<absolute path of audit-manifest.json>"`']) {
     assert.ok(header.includes(command), `the report template lacks ${command}`);
   }
+  for (const command of ['/gate PR', '/gate this branch']) assert.ok(!header.includes(command), `the report template still offers ${command}`);
 });
 
 test('R120: the changed-line count that suggests the gate is the README\'s', () => {

@@ -41,7 +41,7 @@ After the user answers the adoption question with a yes or a subset, run these i
 1. Host detection for each.
 2. Step 0.1 for each, and print the permission statement again.
 3. Step 0.2 for each: base branch and base commit.
-4. Step 0.3 clean-tree check for each. A dirty tree ends the run `blocked`.
+4. Step 0.3 clean-tree check and flagged-path record for each. A dirty tree ends the run `blocked`.
 5. The branch question below.
 6. Step 0.2's continue checks for each repository that continues a branch.
 7. Step 0.2's start commit, Step 0.4 and the `.reimagine/` exclude for each.

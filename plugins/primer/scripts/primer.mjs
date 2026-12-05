@@ -29,8 +29,8 @@ const FORMS = 'map takes --add with --profile shared|local [--group <name>] or -
 
 export class Refusal extends Error {}
 class Unknown extends Error {}
-const refuse = (message) => { throw new Refusal(message); };
-const slash = (p) => p.replace(/\\/g, '/');
+export const refuse = (message) => { throw new Refusal(message); };
+export const slash = (p) => p.replace(/\\/g, '/');
 export const keyOf = (p, platform) => { const s = slash(p).replace(/\/+$/, ''); return platform === 'win32' ? s.toLowerCase() : s; };
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 export const isDir = (p) => typeof p === 'string' && p !== '' && !!statSync(p, { throwIfNoEntry: false })?.isDirectory();

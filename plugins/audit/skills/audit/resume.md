@@ -13,8 +13,9 @@ when the invocation block says `command: resume`; the rules of
 
 1. **Find the run.** Read `${CLAUDE_PLUGIN_DATA}/runs.json` and take the entry whose
    `run_id` is the block's `run-id`. When there is none, or its `path` does not exist,
-   stop with one line saying so. The run directory is that `path`. Append this
-   invocation's block to `<run dir>/invocations.md` (`SKILL.md`, "Invocation block").
+   stop with one line saying so. The run directory is that `path`. This invocation's
+   block is already in `<run dir>/invocations.md` (`SKILL.md`, "Invocation block"):
+   append nothing here.
    After a compaction, the `from` and `live` values are read from the last block there.
 
 2. **Recover the state.** Read `manifest.json` and `stages.json` in the run directory,
@@ -56,7 +57,8 @@ when the invocation block says `command: resume`; the rules of
      file is empty, stop resume with one line: the forge cannot be queried. That is never
      a changed head. The head is `headRefOid` read from the file with `jq`; the base is
      the sha of the local remote-tracking ref `<remote>/<baseRefName>`, `<remote>` chosen
-     as stage 1 chooses it from the file's `url`. The pull request's `baseRefOid` is a
+     as stage 1 chooses it from the file's `url`, or for a pull request merged by a merge
+     commit the first parent of that commit, as stage 1 step 3 resolves it. The pull request's `baseRefOid` is a
      cached value and is not compared. Step 5 projects this same file; there is no
      second query.
    - Any other bundle: the shas its `branch` and `base` refs resolve to.
@@ -68,7 +70,9 @@ when the invocation block says `command: resume`; the rules of
      `working-tree.sh build <repo>` as stage 1 does, keeping its `flagged` lines for
      step 6; then run
      `readonly.sh check <repo> <run dir> <run dir>/tmp/wt-<name> <run dir>/tmp/wt-<name> <run dir>/tmp/wt-<name>-check`.
-     A refusal from the build, a `blocked` line (exit 1) or exit 2 from either script
+     A refusal from the build, a `blocked` line (exit 1) or exit 2 from either script,
+     an exit 4 of `readonly.sh` counting as exit 2 after its one retry (`SKILL.md`,
+     Read-only check),
      stops resume with the script's lines, so the build never leaves a change that a new
      baseline would absorb. An unchanged working tree and `HEAD` give the recorded sha
      and write back any pruned objects before an agent launches.
@@ -140,7 +144,9 @@ when the invocation block says `command: resume`; the rules of
      `collisions.sh`, whose output is hashed; each of the three has its exit code
      checked, and an empty path list from a failed diff is never read as no new name. A
      failed producer stops resume with one line, since the brief's evidence cannot be
-     confirmed current; it is never a difference. A difference invalidates stage 1.
+     confirmed current; it is never a difference. An `mcp:<tool>` ticket's
+     `<ticket>.md` has no output to pipe: call the tool again and hash its result as
+     stage 1 step 2 does. A difference invalidates stage 1.
    - Stage 1's `forge_gaps`: for each path in the map, the read that would have written
      it, with the host, owner, repository and number of the URL the map gives, its output
      discarded. Exit 0 means the evidence can now be read, which invalidates stage 1 so
@@ -149,7 +155,7 @@ when the invocation block says `command: resume`; the rules of
    - The pinned sha of every reference and source of truth, resolved again as stage 1
      did through the brief's ref mapping lines; a change invalidates stage 1.
    - Upstream stage outputs, by `git hash-object --no-filters <file>`.
-   - `plugin_version`, compared with the literal `"0.1.37"`; any other recorded value
+   - `plugin_version`, compared with the literal `"0.1.38"`; any other recorded value
      invalidates stage 1. With `--live`, a recorded `plugin_version` other than the
      current one does not invalidate stage 1 when every other input of stage 1 is
      unchanged. The final entry of the first rerun stage then records the recorded and
@@ -178,7 +184,8 @@ when the invocation block says `command: resume`; the rules of
    - stage 1, when a tree the brief maps as `direct` fails a direct-read condition now:
      `git -C <repo> rev-parse HEAD` is not the pinned sha,
      `git -C <repo> --no-optional-locks status --porcelain --untracked-files=no` is not
-     empty, or `git -C <repo> ls-files -v` shows a path flagged `S`, `h` or `s`. For a
+     empty, or `git -C <repo> ls-files -v | grep -c '^[Shs] '`, the count of paths
+     flagged `S`, `h` or `s`, prints anything but `0`. For a
      tree mapped `direct (working tree)` the condition is that
      `git -C <repo> rev-parse HEAD` is the recorded `head_parent` and the step 3 build
      printed no `flagged` line, so a path flagged since, in a checked-out submodule too,
@@ -216,9 +223,10 @@ when the invocation block says `command: resume`; the rules of
    - Keep a finished scope's output. When the first rerun stage is 4 or 5 because its
      entry is missing or `running`, and none of its recorded inputs changed, a
      `pass1/<scope>.md` (stage 4) or `pass2/<scope>.md` (stage 5) whose last line is
-     `status: complete` and whose `consumed:` hashes each equal the hash of that file now
-     is kept where it is, from `git hash-object --no-filters <file>`: it is not moved and
-     gets no record in the `superseded` list. A file that fails either test, or is a
+     `status: complete` and whose `consumed:` hashes each equal the hash of that file now,
+     from `git hash-object --no-filters <file>`, per file the hash in the last
+     `consumed:` list that names it, is kept where it is: it is not moved and gets no
+     record in the `superseded` list. A file that fails either test, or is a
      failed output (`common.md`, "Output contract"), moves as above, and so does every
      `pass2/<scope>-topup.md`. The rerun stage launches only the scopes with no kept file and lists the kept
      files among its outputs.

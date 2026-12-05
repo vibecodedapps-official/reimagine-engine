@@ -17,12 +17,11 @@ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { Refusal, feedbackOf, held, homed, isDir, keyOf, logsIn, notesOf, ownOf, places, repoOf, reviewOf, tilde, writeAtomic } from './primer.mjs';
+import { Refusal, feedbackOf, held, homed, isDir, keyOf, logsIn, notesOf, ownOf, places, refuse, repoOf, reviewOf, tilde, writeAtomic } from './primer.mjs';
 
 const STATUSES = ['open', 'folded', 'rejected', 'held', 'superseded'];
 const FORMS = 'ledger takes nothing, --unread, --reviewed, --notes <memory directory>, --add <log> <gap>, --seen <id> <log>, --worked <id> <log>, or --set <id> <status> '
   + 'with --place <file> [--commit <sha>] for folded and --by <id> for superseded';
-const refuse = (message) => { throw new Refusal(message); };
 
 function load(path) {
   if (!existsSync(path)) return [];

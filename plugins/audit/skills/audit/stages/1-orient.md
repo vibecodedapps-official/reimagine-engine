@@ -62,20 +62,25 @@ branch to it in the manifest."
       - Every path absolute. Every `repo`, reference `path` and source of truth `path`
         is a git checkout: store `git -C <path> rev-parse --show-toplevel`. For each
         such top level `<repo>`, when
-        `git -C <repo> config --get-regexp '^(remote\..*\.promisor|extensions\.partialclone)$'`
-        exits 0, stop with one line per repository,
+        `git -C <repo> config --get-regexp '^(extensions\.partialclone|remote\..*\.partialclonefilter)$'` exits 0, or
+        `git -C <repo> config --type=bool --get-regexp '^remote\..*\.promisor$'` prints a
+        line that ends in ` true` or exits above 1, stop with one line per repository,
         `<repo>: partial clones are not supported`: an agent's `git show` or `git diff`
-        would fetch missing objects over the network. The read names no file, so it
-        covers every configuration source and follows `include` directives. A partial
+        would fetch missing objects over the network. The reads name no file, so they
+        cover every configuration source and follow `include` directives. A partial
         clone nested in a repository is refused at the baseline (1b).
       - A slug is the text lowercased, with each run of characters outside `a-z0-9`
         turned into one `-`. Bundle names are the repository directory's base name,
-        slugged, with `-2`, `-3` when two bundles share it; `<bundle>` in file names is
-        this name. References and sources of truth keep their `name`, slugged.
+        slugged; references and sources of truth take their `name`, slugged. These
+        names share one name space, since each keys `baseline/<name>` and
+        `trees/<name>/`: taken in manifest order, bundles first, then references, then
+        sources of truth, a name already used gets `-2`, `-3`, the first free one.
+        `<bundle>` in file names is this name.
       - Group names: each `groups[].name` is slugged, with no length cap. Stop with
         `groups: <name> slugs to nothing` when the slug is empty; with
         `groups: <name> is a reserved scope name` when it is `tests`, `hygiene`,
-        `tests-hygiene`, `interactions`, `combined` or `unticketed`; with
+        `tests-hygiene`, `interactions`, `combined`, `unticketed`, `converged`, `late`,
+        `ungrouped` or `second-opinion`, or starts `second-opinion-`; with
         `groups: <a> and <b> share the slug <s>` when two entries share one; and with
         `groups: <name> collides with the top-up files of <scope>` when it equals
         `<scope>-topup` or `<scope>-maptopup` for another entry's slug or a reserved
@@ -92,7 +97,9 @@ branch to it in the manifest."
         id slugged, except for a `file:` ticket, whose `<ticket>` is the export's `id`
         slugged, else the file's base name without its extension slugged; the
         normalized id `file:<path>` stays the ticket's identity everywhere else. For
-        example, `file:./exports/APP-1.md` with `id: APP-1` gives `app-1`.
+        example, `file:./exports/APP-1.md` with `id: APP-1` gives `app-1`. Within a bundle,
+        a `<ticket>` already used gets `-2`, `-3` the same way, the bundle's tickets
+        in manifest order first, then those step 2 adds from `closingIssuesReferences`.
       - `<host>` of each GitHub id, the pull request first, then its tickets: the host
         of its URL when it was given as one; else the host of the bundle repository's
         fetch remote that names that owner and repository (`origin`'s when such remotes
@@ -243,7 +250,7 @@ branch to it in the manifest."
 
    k. **Pull requests.** For each `github:` pull request, create `forge/<bundle>/` and
       run, as the only command of its Bash call,
-      `gh pr view <n> -R <host>/<owner>/<repo> --json number,url,title,body,state,headRefName,headRefOid,baseRefName,baseRefOid,closingIssuesReferences,reviews,comments > forge/<bundle>/pr.json`.
+      `gh pr view <n> -R <host>/<owner>/<repo> --json number,url,title,body,state,headRefName,headRefOid,baseRefName,baseRefOid,mergeCommit,closingIssuesReferences,reviews,comments > forge/<bundle>/pr.json`.
       Read each field from the file with `jq`, for example
       `jq -r .headRefOid forge/<bundle>/pr.json`. Under `/audit:resume`, when
       `forge/<bundle>/pr.json.new` exists and its `url` names this bundle's host, owner,
@@ -265,7 +272,8 @@ branch to it in the manifest."
         resolves to; a `working-tree` bundle's head is built in step 1c, and without a
         manifest `branch` 0e's two checks run now against `headRefName`. The base ref is
         `<remote>/<baseRefName>` for a GitHub pull request, else `base`; its sha, the
-        pinned base, is resolved locally in step 3. `baseRefOid` is the base as GitHub
+        pinned base, is resolved locally in step 3, which also covers a merged pull
+        request. `baseRefOid` is the base as GitHub
         last evaluated it, kept for information only.
 
    l. **Manifest.** Show the merged, normalized manifest to the user as one fenced JSON
@@ -279,7 +287,7 @@ branch to it in the manifest."
       section's cases.
 
    n. **Completion record.** Write `stages.json` through `stages.json.tmp` and
-      `mv -f`, with `plugin_version` `0.1.37`, empty `approvals`, and a stage 1 entry
+      `mv -f`, with `plugin_version` `0.1.38`, empty `approvals`, and a stage 1 entry
       with status `running` whose inputs are the `git hash-object --no-filters` hashes
       of `manifest.json`, each claims file, the questions file and each `file:` export,
       and `plugin_version`. Record the stage's start time for the budget.
@@ -346,10 +354,11 @@ branch to it in the manifest."
       once and recorded as a new entry.
 
    b. **Baseline.** Create `baseline/` in the run directory. For each audited repository
-      `<name>`, once even when it has several roles, run
+      `<name>`, once even when it has several roles, under its first name, run
       `sh "${CLAUDE_PLUGIN_ROOT}/scripts/readonly.sh" snapshot <repo> <run dir> <run dir>/baseline/<name>`
-      (SKILL.md, Read-only check). A non-zero exit ends the run `blocked` with the
-      script's message, since the boundary cannot be checked.
+      (SKILL.md, Read-only check). A non-zero exit, after the one retry of an exit 4 that
+      section gives, ends the run `blocked` with the script's message, since the boundary
+      cannot be checked.
 
    c. **Working-tree head.** For each bundle with `head: working-tree`, run
       `sh "${CLAUDE_PLUGIN_ROOT}/scripts/working-tree.sh" build <repo>`. It builds a commit
@@ -400,20 +409,32 @@ branch to it in the manifest."
    so resume tries it again. A gap's file is not an output.
 
    Hash `pr.hash.json`, `pr-review-comments.json`, each `<ticket>.json` and
-   `<ticket>.parent.json`, and each `mcp:<tool>` ticket's `<ticket>.md` with
-   `git hash-object --no-filters <file>` into `forge_hashes`, a map from run-relative
-   path to hash. Exports are hashed in 0n instead.
+   `<ticket>.parent.json` with `git hash-object --no-filters <file>` into
+   `forge_hashes`, a map from run-relative path to hash. An `mcp:<tool>` ticket's
+   `<ticket>.md` is hashed by the tool's result alone, without the provenance block,
+   whose time changes on every read: write the result with the Write tool to
+   `tmp/mcp-<bundle>-<ticket>.md`, hash that file under the path of `<ticket>.md`,
+   then remove it. Exports are hashed in 0n instead.
 
 3. **Shas.** For each bundle record:
    - the head (0k; a `working-tree` bundle's is the `head` of step 1c, with its `parent`
      and `tree`) and the pinned base, `git -C <repo> rev-parse <ref>^{commit}` of the
-     base ref after step 1a, never `baseRefOid`. `<base>` and `<head>` below are these
-     shas;
+     base ref after step 1a, never `baseRefOid`. When
+     `git -C <repo> merge-base --is-ancestor <head> <base>` exits 0, the base already
+     holds the head and `<base>...<head>` is empty. For a pull request whose `state` is
+     `MERGED` and whose merge commit `<m>`, `jq -r '.mergeCommit.oid // empty'` of
+     `pr.json`, holds the head in its second parent
+     (`git -C <repo> merge-base --is-ancestor <head> <m>^2` exits 0), the pinned base is
+     `git -C <repo> rev-parse <m>^1`, the base just before the merge. Any other such
+     bundle ends the run `blocked` with `bundle <name>: the base already holds the head`.
+     A pull request merged by a squash or a rebase leaves the head out of the base and
+     keeps the base ref's sha. `<base>` and `<head>` below are these shas;
    - the merge-base, `git -C <repo> merge-base <base> <head>`;
    - the base commits since the merge-base, `git -C <repo> log --oneline <head>..<base>`;
    - the files changed on both sides: the intersection of
-     `git -C <repo> diff --name-only <base>...<head>` and
-     `git -C <repo> diff --name-only <head>...<base>`;
+     `git -C <repo> diff --no-renames --name-only <base>...<head>` and
+     `git -C <repo> diff --no-renames --name-only <head>...<base>`, since a rename
+     lists only its new path;
    - for a bundle with `run_once`, the run-once list:
      `git -C <repo> diff --no-ext-diff --no-textconv --no-color --name-status -M <base>...<head> -- ':(glob)<pattern>' ...`,
      one pathspec per pattern. `-M` shows a moved file as `R` with its score whatever
@@ -442,9 +463,10 @@ branch to it in the manifest."
 
 4. **Diffs.** For each bundle write `diffs/<bundle>.diff`,
    `git -C <repo> diff --no-ext-diff --no-textconv --no-color <base>...<head>`, and
-   `diffs/<bundle>.stat`, `git -C <repo> diff --numstat <base>...<head>`, one line per
-   file with added and deleted counts (`-` for a binary file). Always three dots: a
-   two-dot diff shows changes on the base as reversals on the head.
+   `diffs/<bundle>.stat`, `git -C <repo> diff --no-renames --numstat <base>...<head>`,
+   one line per file with added and deleted counts (`-` for a binary file), a rename
+   as its old and its new path. Always three dots: a two-dot diff shows changes on the
+   base as reversals on the head.
 
 5. **Stacks.** When a bundle's base sha or base ref is another bundle's head, record
    the stack in order. The brief states the combined state under audit: each bundle at
@@ -456,7 +478,8 @@ branch to it in the manifest."
       source of truth at its pinned sha:
       - **Direct** when `git -C <repo> rev-parse HEAD` is that sha,
         `git -C <repo> --no-optional-locks status --porcelain --untracked-files=no` is
-        empty, and `git -C <repo> ls-files -v` shows no path tagged `S`, `h` or `s`.
+        empty, and `git -C <repo> ls-files -v | grep -c '^[Shs] '`, the count of paths
+        tagged `S`, `h` or `s`, prints `0`.
         Agents read the checkout (`common.md`, Reading trees and searching). A
         `working-tree` bundle is `direct (working tree)` when `HEAD` is the `parent` of
         step 1c and no `flagged` line was printed; agents search it with
@@ -488,7 +511,8 @@ branch to it in the manifest."
            in the brief. `160000` is a submodule, listed with its commit and not
            exported. A blob starting `version https://git-lfs.github.com/spec/v1` is
            written as the pointer file and listed as a pointer, not the object. A path
-           with a newline is not written and is listed.
+           with a newline, or with a component that is empty, `.`, `..`, or `.git` or
+           `git~1` in any letter case, is not written and is listed.
         `cat-file` reads objects only, so no checkout filter, driver or attribute runs.
         Never use `git archive` (it honors `export-ignore` and `export-subst`),
         `git checkout-index` (it runs filters), a checkout, a switch or a worktree.
@@ -667,7 +691,8 @@ branch to it in the manifest."
          patterns, and:
          - for a GitHub pull request, `headRefOid` as the head (with a line when it
            differs from the local `HEAD`) and `baseRefOid` labeled "base as GitHub last
-           evaluated it", for information only; resume compares the head and the
+           evaluated it", for information only, and for a merged one the merge commit
+           whose first parent is the pinned base; resume compares the head and the
            pinned base;
          - the run-once list: the patterns, then per file its status letter and score,
            its path, `from <old path>` for `R` and `C`, and `exists at merge-base` or

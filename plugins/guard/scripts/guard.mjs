@@ -16,7 +16,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const MARK = ' (reimagine guard)';
+const MARK = ' (reimagine guard)';
 const PLAN_FILE = 'guard-plan.json';
 const STATE_FILE = 'guard-state.json';
 const LIST_FILE = 'reimagine-guard.json';
@@ -51,7 +51,7 @@ const key = (p, platform) => (platform === 'win32' ? p.toLowerCase() : p);
 const byPath = (platform) => (a, b) => { const x = key(a.path, platform), y = key(b.path, platform); return x < y ? -1 : x > y ? 1 : 0; };
 
 // The label of an environment line: the text before its first colon, without asterisks, lowercased.
-export const labelOf = (line) => {
+const labelOf = (line) => {
   const i = line.indexOf(':');
   return i < 0 ? null : line.slice(0, i).replace(/\*/g, '').trim().toLowerCase();
 };
@@ -102,7 +102,7 @@ function ask(claude, verb, dir, timeout) {
 }
 
 // What the host's effective configuration holds for a candidate autoMode, against the host's defaults.
-export function check(effective, auto, defs) {
+function check(effective, auto, defs) {
   const cand = auto ?? {};
   const problems = [];
   const count = (list, e) => list.filter((x) => x === e).length;

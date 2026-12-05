@@ -17,14 +17,11 @@ allowed-tools:
   - Bash(git cat-file *)
   - Bash(git hash-object *)
   - Bash(git worktree list *)
-  - Bash(git config --get *)
   - Bash(gh repo view *)
   - Bash(gh issue view *)
   - Bash(gh issue list *)
   - Bash(gh pr view *)
   - Bash(gh pr list *)
-  - Bash(gh pr checks *)
-  - Bash(gh run list *)
   - Bash(gh run view *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/split.mjs" *)
   - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/findings.mjs" *)
@@ -38,7 +35,7 @@ You orchestrate one run over one pull request, several, or a loop manifest. A pa
 
 ## The request
 
-The request is the words that came with the invocation: "reimagine gate PR 73", "gate this branch, no fixes", or the same after `/gate`. There are no flags, so a token that starts with `--` is prose. Only these phrases are read:
+The request is the words that came with the invocation: "reimagine gate PR 73", "gate this branch, no fixes", or the same after `/gate`. There are no flags, so a token that starts with `--` is prose. A path in double quotes is read without them. Only these phrases are read:
 
 - "PR <n>", "<n> and <m>" and a pull request URL: the targets.
 - "the manifest <path>": one record per bundle of that manifest.
@@ -49,19 +46,19 @@ The request is the words that came with the invocation: "reimagine gate PR 73", 
 - "base <branch>": the base of a branch target.
 - "checks <command>[; <command>]": the checks of the fix round. The phrase runs to the next comma that another phrase of this list follows, else to the end of the request, since a command may hold a comma; split it at `;`.
 
-Targets. A pull request must be open, in the session's repository and not from a fork; several run one after another in the order given, each with its own record. A manifest is the loop's `audit-manifest.json` or a file of its shape, and runs one record per `bundles[]` entry that has a `pr` or a `branch`, in bundle order. The path of "repo <path>" must be a git toplevel or a linked worktree: `git -C <path> rev-parse --is-inside-work-tree --show-prefix` prints `true` and then an empty line. Compare no path strings, and write a leading `~` as `$HOME`. A target that cannot be resolved, such as a pull request from a fork, a pull request number on a host other than GitHub, or "repo <path>" beside a pull request or a manifest, gets one line in the reading block and the run goes on with the others; with none left it ends `stopped`.
+Targets. A pull request must be open, in the session's repository (a manifest bundle's, in its `repo`) and not from a fork; several run one after another in the order given, each with its own record. A manifest is the loop's `audit-manifest.json` or a file of its shape, and runs one record per `bundles[]` entry that has a `pr` or a `branch`, in bundle order. The path of "repo <path>" must be a git toplevel or a linked worktree: `git -C <path> rev-parse --is-inside-work-tree --show-prefix` prints `true` and then an empty line. Compare no path strings, and write a leading `~` as `$HOME`. A target that cannot be resolved, such as a pull request from a fork, a pull request number on a host other than GitHub, or "repo <path>" beside a pull request or a manifest, gets one line in the reading block and the run goes on with the others; with none left it ends `stopped`.
 
-Roots. Every target has a root, the toplevel of its repository: a bundle's `repo`, the toplevel of "repo <path>", and otherwise the output of `git rev-parse --show-toplevel` in the session's folder. A target runs in place when the session's folder is its root, and from outside otherwise: a bundle, "repo <path>", and any target of a session started in a subfolder, where `git rev-parse --show-prefix` prints a path. From outside, every git command runs as `git -C "<root>" <command>` and every other command as `cd "<root>" && <command>` in one Bash call, since git prints the paths of a status from the root and reads the paths of `git add` and `git checkout` from the current folder. Those forms are not pre-approved. The record, `.reimagine.json`, the instruction files and the exclude file are always those of the root.
+Roots. Every target has a root, the toplevel of its repository: a bundle's `repo`, the toplevel of "repo <path>", and otherwise the output of `git rev-parse --show-toplevel` in the session's folder. A target runs in place when the session's folder is its root, and from outside otherwise: a bundle, "repo <path>", and any target of a session started in a subfolder, where `git rev-parse --show-prefix` prints a path. From outside, every git command runs as `git -C "<root>" <command>` and every other command as `cd "<root>" && <command>` in one Bash call. Those forms are not pre-approved. The record, `.reimagine.json`, the instruction files and the exclude file are always those of the root.
 
 Base. A pull request's base is its `baseRefName`, and "base <branch>" naming another ends `blocked`. A branch target's base is "base <branch>" in the request, else the bundle's `base`, else `.reimagine.json` `base`, else the remote's default branch. A bundle `base` whose first segment names a remote of that repository is read without it.
 
 Checks. The run's checks come from the first source that gives any: the request, else the bundle's `checks` array, else `.reimagine.json` `checks`. The one list feeds the fix round, the child session's allowed tools, the permission statement and the report, which names the source. With no source no check runs, and the report says so.
 
-Scripts. The session's shell has no plugin-root variable. Resolve the scripts directory with no tool call, from the skill's base directory that the Skill tool printed when it loaded this skill: two levels above it, then `scripts`. Every command that runs a script writes that absolute path, shown here as `<scripts>`, never the variable.
+Scripts. The session's shell has no plugin-root variable. Resolve the scripts directory with no tool call, from the skill's base directory the Skill tool printed: two levels above it, then `scripts`. Every command that runs a script writes that absolute path, shown here as `<scripts>`, never the variable.
 
 ## The reading block
 
-Make only the read-only calls that resolve the targets and the engine: `git remote`, `git rev-parse`, `gh pr view`, a manifest read and `command -v claude`. A call the session cannot make, or that is refused, leaves its target `not resolved` with the reason. Then print the block as your next text, before any other tool call, in every run, one that resolves no target included:
+Make only the read-only calls that resolve the targets, their configuration and the engine: `git remote`, `git rev-parse`, `gh pr view`, a manifest read, each root's `.reimagine.json`, the default-branch read of `steps/0-preflight.md`, Base and merge-base, and `command -v claude`. A call the session cannot make, or that is refused, leaves its target `not resolved` with the reason. Then print the block as your next text, before any other tool call, in every run, one that resolves no target included:
 
 ```
 Targets: PR #73 (gh) on feat/68-4567-export, base main; PR #74 (gh) on fix/70-retry, base main
@@ -79,7 +76,7 @@ After the block, read `steps/0-preflight.md`, or with no target resolved `steps/
 
 Invoking this skill by name approves, for this run only, fix commits on each target's branch and pushing that branch. Nothing else is approved: no branch, no pull request, no comment, no body edit, no ticket comment and no issue.
 
-1. Instruction files win. Before changing anything, read the user's instruction files, the repository's, those of each folder above its root, and `.reimagine.json`. Record every ask-first rule, and prompt for any approved action a rule covers. Every brief the run sends, a reader's, an implementer's or the stand-in's request, names by path each of these files and each file a context loader names as its source that bears on its question, and quotes a convention the session holds from no file, such as a table the user gave in the request, since an agent knows only its brief and what the host loads for it. A child session that reviews is started with the review command alone and loads the instruction files itself, so such a convention is applied to its findings at triage.
+1. Instruction files win. Before changing anything, read the user's instruction files, the repository's, those of each folder above its root, and `.reimagine.json`. Record every ask-first rule, and prompt for any approved action a rule covers. Every brief the run sends, a reader's, an implementer's or the stand-in's request, names by path each of these files and each file a context loader names as its source that bears on its question, and quotes a convention the session holds from no file, such as a table the user gave in the request. A child session that reviews is started with the review command alone and loads the instruction files itself, so such a convention is applied to its findings at triage.
 2. Always ask before a force push, `--no-verify`, a merge, rebase, amend or reset, anything that deploys, a push that triggers a deploy, a target's first push to a host not known to be GitHub unless `ask-push` is `false`, a change to repository settings and a new issue.
 3. A denial is final. What the user or the permission mode denies is never retried or done another way. A denied commit or push ends the run `blocked`, with the pass recorded `failed` and the tree left as it is.
 4. The gate never stashes, resets, cleans or forces, and never stages anything under `.reimagine/`.
@@ -99,7 +96,7 @@ The gate posts nothing to a forge. Its findings, deferred list, checks, commits 
 | reader | read-only Agents at `models.reader`, when a pass has more than 30 findings to sort | retried once, then the orchestrator reads that batch |
 | implementer | an Agent at `models.implementer` per group of files | the tree is restored from its snapshot and the run ends `blocked` |
 
-The gate never calls `code-review` through the Skill tool, so the user's interactive level stays as it was.
+The gate never calls `code-review` through the Skill tool.
 
 ## Levels, stops and caps
 
@@ -143,7 +140,7 @@ Every run ends in exactly one state, and then reads `steps/4-publish.md`.
 - `pass`: a stop of `next.mjs`, or a "no fixes" run with an empty fix bucket, with nothing deferred in any pass of the run.
 - `pass-with-deferred`: the same stop, with deferred findings in the report.
 - `unconverged`: a cap was reached, a review failed, or a "no fixes" run has something to fix. Every open finding is listed.
-- `blocked`: a preflight failure, a denied permission, a remote head that is neither preflight's nor the run's own, a failed implementer call, a failed push, a "no fixes" run that meets an unpushed commit of an earlier run, a round that changed a file, with checks each ended `denied` or `not run`, or a check still failing after three fixes. Nothing more is pushed; pushed commits stay and are named.
+- `blocked`: a preflight failure, a denied permission, a remote head that is neither preflight's nor the run's own, a failed implementer call, a failed push, a "no fixes" run that meets an unpushed commit of an earlier run, a round that changed a file, with checks each ended `denied` or `not run`, or a check still failing after three fixes. Nothing more is pushed for its target, and the next target still runs; pushed commits stay and are named.
 - `stopped`: no target resolved, or a question the run cannot decide, before any commit.
 
 ## Record

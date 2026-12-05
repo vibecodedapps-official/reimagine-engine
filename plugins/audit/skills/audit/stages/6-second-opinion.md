@@ -24,7 +24,8 @@ from 2, `ledger/mandatory.txt`, and `ledger/6.md`.
    and each run-directory input above, and each live input by its hash or `absent` when
    it does not exist. The result copies are not hashed, as `live.md` says. A live input
    that goes from absent to present, or back, is a change that reruns the stage on
-   resume.
+   resume. Then run `rm -f <run dir>/tmp/missing.txt`, so no earlier attempt's list
+   is read.
 
 2. **Build the request.**
    1. **Sentinel copies.** For each input the template lists that exists, write a copy
@@ -63,8 +64,9 @@ from 2, `ledger/mandatory.txt`, and `ledger/6.md`.
       it in place with that batch's ids: `ids=$(paste -sd, <batch file> | sed 's/,/, /g')`,
       then `awk -v p=IDS-BATCH-<k> -v ids="$ids" '{ i = index($0, p); if (i) { n++; $0 =
       substr($0, 1, i - 1) ids substr($0, i + length(p)) } print } END { exit (n == 0 ||
-      ids !~ /[^ ]/) }' <request file> > <run dir>/tmp/request.new && mv -f
-      <run dir>/tmp/request.new <request file>`. The awk exits 1 when no line held the
+      ids !~ /[^ ]/) }' <request file> > <run dir>/tmp/request-<k>.new && mv -f
+      <run dir>/tmp/request-<k>.new <request file>`, one temporary file per batch, so two
+      fills run at once do not write over each other. The awk exits 1 when no line held the
       placeholder or the ids are empty, so `mv` does not run and stage 6 fails rather
       than send a slot ending in `for these ids:`.
 
@@ -137,8 +139,8 @@ from 2, `ledger/mandatory.txt`, and `ledger/6.md`.
      section like any other.
    - `## Additions`: each `### X<n>: <title>` block from `second-opinion/response.md`,
      with `- origin: second-opinion`, copied by shell (awk from the heading to the next
-     `## ` or `### ` line, or a line that is exactly `runs:`, `consumed:`, `opened:` or
-     `status: complete`), never retyped. Their numbers are the
+     line that ends a block (`audit-evidence.md`, Ledger parse rules) or that starts
+     `refused:` or is `none refused`, trailing blanks ignored), never retyped. Their numbers are the
      ones the answer used, after the highest carried `X<n>`. Only the first batch has
      additions.
    - `## Merge verdict (non-binding)`: the answer's verdict per bundle, marked
@@ -193,7 +195,9 @@ from 2, `ledger/mandatory.txt`, and `ledger/6.md`.
 
    `sentinels` maps each input's run-relative path to its token. `missing_positions`
    lists the mandatory ids still without a position at stage end, written from
-   `tmp/missing.txt` by shell. `batched` is true when more than one batch was launched,
+   `tmp/missing.txt` by shell. When stage 6 failed before step 4 wrote that file, first
+   copy `ledger/mandatory.txt` to it with `cp`, or create it empty when that file does
+   not exist. `batched` is true when more than one batch was launched,
    else false. A failed stage also lists its unacknowledged inputs and `ledger: ` lines.
 
 Next, read `${CLAUDE_PLUGIN_ROOT}/skills/audit/stages/7-converge.md`.

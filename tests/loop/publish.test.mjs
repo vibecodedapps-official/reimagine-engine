@@ -30,7 +30,7 @@ test('R92: every step file after Step 0 applies the reuse rule of the record', (
 test('R116, R118: every gh command that posts a body passes it with --body-file and an absolute path, and the pull request is opened against <base>', () => {
   let shown = 0;
   for (const file of FILES) {
-    for (const [, command] of read(file).matchAll(/`(gh (?:pr (?:create|edit|comment)|issue (?:create|comment)) [^`]+)`/g)) {
+    for (const [, command] of read(file).matchAll(/`(?:cd [^`]+? && )?(gh (?:pr (?:create|edit|comment)|issue (?:create|comment)) [^`]+)`/g)) {
       shown++;
       assert.ok(command.includes('--body-file <absolute path'), `${file} shows ${command} without --body-file <absolute path>`);
     }
@@ -43,6 +43,13 @@ test('R116, R118: every gh command that posts a body passes it with --body-file 
     for (const create of creates) assert.ok(create.includes('--base <base>'), `${file} shows ${create} without --base <base>`);
     assert.ok(read(file).includes('`--head <branch>`'), `${file} names no --head <branch> for a continued branch`);
   }
+});
+
+test('R101: the remote head that Step 3.6 reads again names the remote and the branch ref, as Step 7.2 reads it', () => {
+  const text = section(read('steps/4-build.md'), 'Step 3.6 Plan confirmation');
+  const reads = [...text.matchAll(/`([^`]*ls-remote[^`]*)`/g)].map((m) => m[1]);
+  assert.ok(reads.length > 0, 'Step 3.6 reads no remote head');
+  for (const command of reads) assert.equal(command, 'git ls-remote --heads <remote> refs/heads/<branch>');
 });
 
 test('R56: the workflow files Step 7.2 lists for the deploy judgment come from ls-tree with --full-tree, one folder deep, a listing the skill pre-approves', () => {

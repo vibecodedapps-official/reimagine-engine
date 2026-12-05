@@ -21,15 +21,15 @@ The bare `/loop` is Claude Code's own interval skill, so it does not start this 
 
 Phrases the loop recognizes:
 
-- `plan only`: write and review the plan, change nothing, stop.
+- `plan only`: write and review the plan, change nothing in your checkout, stop.
 - `do not publish`: build and check, then print the commands that push and open the pull request.
 - `confirm the plan`: pause after the plan review and wait for a clear yes. A change you describe gets another review round and the question again; any other reply ends the run `plan-only`.
-- `continue <branch>`: resume that branch and its record.
+- `continue <branch>`: resume that branch and its record. Without a ticket, a file or a description, the run takes up the record's own.
 - `on branch <name>`: use that branch name.
 - `base <branch>`: review against and open the pull request against that branch instead of the repository's default branch.
 - `primary <path>`: work in that checkout instead of the one the session opened. It must be the root of a git checkout or a linked worktree.
 - `also edit <path>` and `also edit <path> on <branch>`: add a checkout the run may change, with its own pull request.
-- `budget <n> minutes`: set the run budget.
+- `budget <n> minutes`: set the run budget. Time spent waiting for your answer to the loop's own questions does not count; time a permission prompt waits does.
 - Effort words: `quick` or `low`, `medium`, `thorough` or `high`, `very thorough` or `xhigh`, `max`. They set the effort of every subagent the run starts. A word counts when it stands as its own phrase, for example after a comma (`reimagine loop #12, thorough`). Work that touches auth, permissions, schemas, row-level security, data access or a public API is always reviewed at `high` or above. The final review runs Claude Code's `code-review` at the word's level, `high` without a word, and never above `xhigh`, so `max` reviews at `xhigh`.
 
 Ticket forms:
@@ -44,7 +44,7 @@ A reference to an open pull request in the repository, not from a fork, continue
 
 ## What invoking approves
 
-Invoking the loop by name approves, for that run only: creating a branch, committing, pushing that branch, opening one pull request per repository, editing the body of a pull request the loop opened, one comment per run on it, and comments on the source tickets. For the open items it cannot settle, it also opens a ticket or comments on an existing one and attaches a record to each ticket it comments on or opens. Your instruction files win: an ask-first rule there still prompts, and one question covers all the tickets of a run's open items.
+Invoking the loop by name approves, for that run only: creating a branch, committing, pushing that branch, opening one pull request per repository, editing the body of a pull request the loop opened, one comment per run on it, and comments on the source tickets. A comment on a pull request the loop did not open is asked first. For the open items it cannot settle, it also opens a ticket or comments on an existing one and attaches a record to each ticket it comments on or opens. Your instruction files win: an ask-first rule there still prompts, and one question covers all the tickets of a run's open items.
 
 These always ask: a force push, `--no-verify`, a merge, anything that deploys, a change to repository settings, and any other new issue. A permission you deny is final; the loop does not retry it or work around it.
 
@@ -56,9 +56,9 @@ An item from a file, a text or a Salesforce case is filed on the primary reposit
 
 ## The record
 
-Each run keeps its files in `.reimagine/loop/<branch-slug>/` in your checkout: the inputs as fetched, the plan, a log, a completion record, and the report. The directory is excluded through `.git/info/exclude`, never `.gitignore`, and is never committed. Run the loop again on that branch and it reads the record and continues.
+Each run keeps its files in `.reimagine/loop/<branch-slug>/` in your checkout, or in its main checkout when `primary <path>` names a linked worktree: the inputs as fetched, the plan, a log, a completion record, and the report. The directory is excluded through `.git/info/exclude`, never `.gitignore`, and is never committed. Run the loop again on that branch and it reads the record and continues.
 
-When a file marked skip-worktree or assume-unchanged differs from its committed copy in a clean main checkout, the run works in a detached worktree beside the checkout, `<checkout-name>-reimagine-<branch-slug>`, and keeps it. The report names it with the command that removes it.
+When a file marked skip-worktree or assume-unchanged differs from its committed copy in a clean main checkout, the run works in a detached worktree beside the checkout, `<checkout-name>-reimagine-<branch-slug>`, a plan-only run too, and keeps it. A later run on that branch reuses it while it is detached and clean; any other folder at that path ends the run `blocked`. The report names it with the command that removes it. Outside such a worktree, a plan that would edit a file marked that way ends the run `blocked`, since git does not show the edit. In a linked worktree, a marked file that differs ends the run `blocked` at the start.
 
 ## The handoff and the manifest
 
@@ -68,11 +68,11 @@ When a run makes a commit of its own, it also writes `handoff.md` and `audit-man
 {"bundles":[{"repo":"<absolute path>","pr":"github:<owner>/<repo>#<n>","tickets":["<ticket id>"]},{"repo":"<absolute path>","branch":"<branch>","base":"<remote>/<base branch>","tickets":["<ticket id>"]}],"claims":["<absolute path of handoff.md>"],"reviews":{"level":"<level>","fixed":[{"file":"<repository-relative path>","summary":"<one line>"}],"deferred":[{"file":"<repository-relative path>","summary":"<one line>"}],"rejected":[{"file":"<repository-relative path>","summary":"<one line>"}]}}
 ```
 
-When the run wrote the handoff and the change has 500 or more changed lines, the report suggests `/gate` first, on the pull request, or on the branch when there is none; the command needs the gate plugin.
+When the run wrote the handoff and the change has 500 or more changed lines, the report suggests `/gate the manifest` on the run's `audit-manifest.json` first, and `/audit:run` after it; the command needs the gate plugin.
 
 ## Configuration
 
-An optional `.reimagine.json` at the repository root. Every key is optional; the values shown are the defaults, except `checks` and `base`, which are examples. An untracked one is added to `.git/info/exclude`, so it does not make the tree dirty; to commit it after that, use `git add -f .reimagine.json`. Git can overwrite an excluded file when it checks out a branch that tracks one, so keep a copy if a branch of yours commits it.
+An optional `.reimagine.json` at the repository root. Every key is optional; the values shown are the defaults, except `checks` and `base`, which are examples. An untracked one is added to `.git/info/exclude`, so it does not make the tree dirty; to commit it after that, use `git add -f .reimagine.json`. When a branch the run switches to tracks an ignored file, one the exclude file hides such as `.reimagine.json` included, the run ends `blocked` and names it, instead of letting git overwrite your copy.
 
 ```json
 {
@@ -95,7 +95,7 @@ The `gate` key belongs to the gate plugin and is skipped without a report. Any o
 ## How a run ends
 
 - `done`: the pull request is open, CI is green or not applicable, and the report is written.
-- `plan-only`: the plan was reviewed and nothing changed, or the plan confirmation got neither a clear yes nor a change.
+- `plan-only`: the plan was reviewed and nothing in your checkout changed, or the plan confirmation got neither a clear yes nor a change.
 - `prepared`: everything through the checks is done and nothing was pushed; the report has the exact commands.
 - `blocked`: a blocking defect, a denied permission (one denied while publishing, before anything is pushed, ends `prepared`), a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
 - `stopped`: a question the run could not settle, before any branch was created.

@@ -302,3 +302,19 @@ test('R309: preflight excludes an untracked .reimagine.json before it asks wheth
   assert.notEqual(probe, -1);
   assert.ok(probe < text.indexOf('`git status --porcelain`'), 'the config file is excluded after the clean-tree check');
 });
+
+test('R353: every checkout of a branch and fast-forward preflight shows refuses to overwrite an ignored file', () => {
+  const spans = shown(read('steps/0-preflight.md')).filter((s) => /\bgit checkout (?!--\s)/.test(s) || /\bgit merge --ff-only\b/.test(s));
+  assert.ok(spans.length >= 3, 'the scan does not see the checkouts and the fast-forward');
+  for (const span of spans) assert.ok(span.includes(' --no-overwrite-ignore '), `preflight shows a command that can overwrite an ignored file: ${span}`);
+});
+
+test('R353: every path the fix round and the report give git after -- is a literal pathspec', () => {
+  // git hash-object takes a file, not a pathspec.
+  const spans = ['steps/2-fix.md', 'report.md'].flatMap((rel) => shown(read(rel))).filter((s) => /\bgit (?!hash-object\b)\S+( .*)? -- /.test(s));
+  assert.ok(spans.length >= 6, 'the scan does not see the commands that give git a path');
+  for (const span of spans) {
+    const paths = span.slice(span.indexOf(' -- ') + 4);
+    assert.match(paths, /^":\(literal\)<path>"(\.\.\.)?$/, `a path is not a literal pathspec: ${span}`);
+  }
+});

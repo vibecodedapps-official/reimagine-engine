@@ -50,6 +50,19 @@ test('R82: Step 0.5 asks git about .reimagine/ with its trailing slash, so an ex
   assert.ok(!text.includes('`git check-ignore -q .reimagine`'));
 });
 
+test('R80: Step 0.3 lists the flagged paths one per line, as the snapshots read git status, so the session can split the list', () => {
+  const text = section(PREFLIGHT, '0.3 Clean tree, flagged files, worktree');
+  const lists = ticks(text).filter((span) => span.startsWith('git ls-files -v'));
+  assert.deepEqual(lists, ['git ls-files -v']);
+});
+
+test('R82: every switch and fast-forward of a checkout refuses to overwrite an ignored file the branch tracks', () => {
+  const BUILD = read('../../plugins/loop/skills/run/steps/4-build.md');
+  const moves = [PREFLIGHT, BUILD, WORKTREE].flatMap((text) => text.split('\n').flatMap(ticks)).filter((span) => /^git( -C \S+)? (switch|merge --ff-only)\b/.test(span) && span !== 'git switch --detach');
+  assert.ok(moves.length >= 7, `only ${moves.length} switch or merge commands found`);
+  for (const span of moves) assert.ok(span.includes('--no-overwrite-ignore'), `${span} can overwrite an excluded file`);
+});
+
 test('R80: Step 0 and worktree.md create the worktree with the same command, at the start commit', () => {
   for (const text of [WORKTREE, PREFLIGHT]) assert.ok(text.includes('`git worktree add --detach <path> <start commit>`'));
 });

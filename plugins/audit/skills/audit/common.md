@@ -37,7 +37,9 @@ Every rule holds in every stage, for the orchestrator and for every agent.
    allowed and reported, never passed over in silence.
 2. **Prevention and detection.** No agent has Edit or NotebookEdit. An agent with Bash
    runs only these commands:
-   - `git show`, `git log`, `git grep`, `git ls-files`, `git rev-parse`,
+   - `git show` and `git log` with `--no-textconv`, since a diff they print runs any
+     filter the repository's configuration names (a `git show <sha>:<path>` blob read
+     runs none and needs no flag), `git grep`, `git ls-files`, `git rev-parse`,
      `git merge-base`, `git ls-tree`, `git cat-file` with `-t`, `-s` or `-p`,
      `git branch --list`, and
      `git diff --no-ext-diff --no-textconv --no-color <base>...<head>`, each also as
@@ -49,8 +51,8 @@ Every rule holds in every stage, for the orchestrator and for every agent.
      `uniq` and `grep`, as commands or as pipe stages, over an exported file under the
      run directory or over `git show` output; `cat` of an exported file; and, for a
      digester's byte range, `git show` output piped through `tail -c`, `head -c`,
-     `wc -c` or `sed '$d'` and one `awk` stage that numbers lines, in slices of at most
-     24000 bytes;
+     `head -n`, `wc -c` or `sed '$d'` and one `awk` stage that numbers lines, in slices
+     of at most 18000 bytes and 1000 lines, measured with one byte and one line more;
    - when a question needs a run in a directly read tree, the repository's own test or
      lint commands, which may write ignored build output.
 
@@ -305,9 +307,10 @@ Every agent:
    `refused: <tool> <path or first line of the command>; ...`, or writes `none refused`.
    A refused read is something the agent did not see. A read that a retry then made in full,
    such as a smaller page of the same file, is not listed.
-5. Ends the file with the line `status: complete`, as its last line. A merger that cannot
-   read an input to its end ends it instead with `status: failed at <file>:<line>`. The
-   file is final then: the agent writes nothing to it afterwards, even when it wakes
+5. Ends the file with the line `status: complete`, as its last line. A merger or the late
+   adversary that cannot read an input to its end ends it instead with
+   `status: failed at <file>:<line>`, and a digester that cannot read its range to its end
+   with `status: failed at byte <offset>`. The file is final then: the agent writes nothing to it afterwards, even when it wakes
    again.
 6. Returns only the output path and one line of status.
 

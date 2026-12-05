@@ -12,9 +12,10 @@ Audit a set of pull requests or branches against their tickets, and stop at a re
 ## Requirements
 
 - On Windows, Git for Windows. The script that runs a bundle's tests also calls Windows PowerShell, which Windows includes.
+- `gh`, signed in, for a GitHub pull request or ticket. The other inputs need no forge tool.
 - `jq` for four parts: reading a GitHub pull request, the live checks, the validation of `work-items.jsonl`, and the check for collisions with open pull requests. On Windows, `winget install jqlang.jq`; on macOS, `brew install jq`, or the `/usr/bin/jq` that macOS 15 and later ship.
 
-Without `jq`, a GitHub pull request cannot be read, so give a `file:` export of it in the manifest instead (see `pr` below). The live checks, the validation of `work-items.jsonl` and the collision check are skipped, and everything else runs. Stage 1 says what it will skip. No other tool is required.
+Without `jq`, a GitHub pull request cannot be read, so give a `file:` export of it in the manifest instead (see `pr` below). The live checks, the validation of `work-items.jsonl` and the collision check are skipped, and everything else runs. Stage 1 says what it will skip.
 
 ## Use
 
@@ -26,7 +27,7 @@ Say it in plain words:
 
 Inputs in the request:
 
-- `PR <n>`, `#<n>`, or a pull request URL.
+- `PR <n>`, `#<n>`, or a pull request URL. A pull request merged by a merge commit is read against its base as it was just before the merge.
 - `in <path>`: the repository. The default is the session's repository.
 - `branch <b> against <base>`: audit a branch instead of a pull request.
 - `tickets <id>, <id>`: the tickets the work answers to.
@@ -175,9 +176,9 @@ When a finding needs live data, the report holds a `live <id>` block with the ex
 
 ## Act
 
-`/audit:act <run-id> <item-id...>` commits the items you approve, by id. It first checks that the report is unchanged, that HEAD is the bundle branch, and that the tracked tree is clean; it never stashes, resets, cleans or checks out. It shows commits made since the audit and asks before it goes on. An item whose fix is a rebase or merge of the branch runs first, after its own question; a rebase rewrites the branch's history.
+`/audit:act <run-id> <item-id...>` commits the items you approve, by id. It first checks that the report is unchanged, that HEAD is the bundle branch, and that the tracked tree is clean, which it checks again before each commit; it never stashes, resets, cleans or checks out. It shows commits made since the audit and asks before it goes on. An item whose fix is a rebase or merge of the branch runs first, after its own question; a rebase rewrites the branch's history.
 
-Act runs the checks before the first change, makes one commit per ticket and repository (or per item with `--per-item`), shows each staged diff and asks before each commit. It never skips hooks. Act never pushes, and never edits a ticket unless you say so for that item. Act ends with what was and was not committed, whether a force push is owed, and the log path.
+Act runs the checks before the first change, and for an item found by reading first runs, or writes and runs, a test that shows the defect. It makes one commit per ticket and repository (or per item with `--per-item`), shows each staged diff and asks before each commit. It never skips hooks. Act never pushes, and never edits a ticket unless you say so for that item. Act ends with what was and was not committed, whether a force push is owed, and the log path.
 
 A post you ask for, and every drafted ticket or pull request text, is written for its reader: on a ticket, what changed, what happens next and who decides; on a pull request, what its reviewer needs about the code. It holds no audit id, stage, verdict or other term the audit coined, and no model, agent or tool; the evidence and the ids stay in the run directory.
 

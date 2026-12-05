@@ -29,7 +29,7 @@ After an update of the plugin, run `/reload-plugins` in every session that was o
 
 ## Use
 
-Run `/rules` (also reachable as `/rules:rules`). It shows the change as a diff and asks before it writes. Once per change.
+Run `/rules` (also reachable as `/rules:rules`). It shows the change as a diff and asks before it writes. Once per change. Only the change you were shown is written: where another session planned a change after it, your yes is refused and you run `/rules` again.
 
 - `/rules`: add the block, or update it when the plugin's rules are newer.
 - `/rules --remove`: take the block out.
@@ -70,8 +70,9 @@ A denial names the string, where it was found and the list file, and for a comma
 - At a command that holds the words `git` and `push`: the messages of the commits on any local branch that no remote-tracking branch holds yet, so a commit on a branch you are not pushing is denied too. `git` does not count as part of a path, as in `.git` or `~/git/app`, and `git stash push` is no push, nor is a plain `git stash` call. Under Bash a backslash and a line break join a line before the words are looked for.
 - At a plain `git push` also: its own words, the commits of a tag it names and the name of the branch you are on, so a listed string in a refspec or a branch name is denied as well.
 - At a plain `git push` also: the commit that the source of a refspec names by a ref, an id or a pattern such as `refs/tmp/*`, as one more tip. With `--mirror`, or in a push of more than 64 words or 4,000 characters, every ref is read. The word after `-o` or `--push-option` is read as a source too, so a push can be denied for a listed string in a commit it does not send.
-- A file named with `=`: after `--file`, `--body-file`, `--notes-file` and `--input` always, and after `-F` where a file of that name is there, since it may be a field. A value with `=` stays in the searched command. `-F` also counts behind one to three lower-case letters of a cluster, as `-qF msg.txt` or `-qFmsg.txt`; the word after a cluster stays in the searched command too, since it may be text joined to `-m`, as in `-mF./notes.txt`, which bash hands on in one word.
+- A file named with `=`: after `--file`, `--body-file`, `--notes-file` and `--input` always, and after `-F` where a file of that name is there, since it may be a field. A value with `=` stays in the searched command. `-F` also counts behind one to three lower-case letters of a cluster, as `-qF msg.txt`, `-qFmsg.txt` or `-qF=msg.txt`, where git takes the `=` as part of the file's name; the word after a cluster stays in the searched command too, since it may be text joined to `-m`, as in `-mF./notes.txt`, which bash hands on in one word.
 - A file named in the .NET calls `[IO.File]::ReadAllText(`, `ReadAllLines(` and `ReadLines(`, with `System.` before `IO` or not, as the first argument. The path stays in the searched command, since after `--%` PowerShell hands the rest of the line on as typed, so a call there, as in `git commit --% -m [IO.File]::ReadAllText('notes.txt')`, is the message.
+- Under PowerShell, a path in single quotes with a doubled quote inside, as `'O''Brien.txt'`, is read as PowerShell reads it and also as Bash would.
 - A named file saved as UTF-16 with a byte order mark, as a redirect in Windows PowerShell saves one, is read as such and searched as UTF-8 too.
 - A file that a quoted message only names, after `cat`, `gc`, `type`, `Get-Content`, `@`, a cluster's `-F` or a .NET call, is read too, so the commit is denied for a listed string in that file.
 - At an MCP tool call: every string value the tool is given.
@@ -156,7 +157,7 @@ Put your own lines outside the block, above the begin marker or below the end ma
 
 ## Backups
 
-Before it changes an existing file, the script copies it to `<path>.reimagine-backup-<YYYYMMDDHHMMSS>`.
+Before it changes an existing file, the script copies it to `<path>.reimagine-backup-<YYYYMMDDHHMMSS>`, with `-2`, `-3` and so on added where that name is taken.
 
 ## Startup notice
 
@@ -166,7 +167,7 @@ When the block in your file is older than the plugin's, a session start prints o
 rules: the house rules in <path> are older than this plugin's; run /rules to update them
 ```
 
-Run `/rules` to update, or `/rules --decline` to silence it for that text.
+Run `/rules` to update, or `/rules --decline` to silence it for that text. A block that a newer version of the plugin wrote gives no notice, and `/rules` leaves it as it is.
 
 ## Output style
 

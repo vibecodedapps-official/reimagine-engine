@@ -40,11 +40,11 @@ The `code-review` skill takes an explicit level at Step 5. The effort in force s
 | `xhigh` | `xhigh` | `xhigh` |
 | `max` | `max` | `xhigh` |
 
-The `code-review` level is never above `xhigh`: the word "max" gives `xhigh` to the skill while Agent calls keep `max`, and `ultra` is never typed. A floored run uses at least `high` in both columns, and no hint lowers that. The `opus` stand-in of Step 5 takes the `code-review` level as its `effort`. Record the level in `run.md`.
+The `code-review` level is never above `xhigh`: the word "max" gives `xhigh` to the skill while Agent calls keep `max`, and `ultra` is never typed. A floored run raises the reviewers' effort and this level as Risk floor, above, says. The `opus` stand-in of Step 5 takes the `code-review` level as its `effort`. Record the level in `run.md`.
 
 ## Effort hint
 
-Effort words in the request set the effort (SKILL.md, Reading the request). The hint never lowers a floored run below `high`: a floored run with "quick" passes `high`. A hint above `high` stands.
+Effort words in the request set the effort (SKILL.md, Reading the request). The hint never lowers what Risk floor, above, raises: a floored run with "quick" passes `high` to its reviewers. A hint above `high` stands.
 
 Record the hint, the floor and the effort in force in `inputs.md`, and name all three and the Step 5 level in the report.
 

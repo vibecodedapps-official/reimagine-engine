@@ -160,7 +160,7 @@ function directories(cmds, c) {
   return { dirs, unresolved: unresolved || full };
 }
 
-// The remotes of the repository at dir by name, each URL as guard writes it; a directory that is no repository has none.
+// The remotes in the output of git remote -v, by name, each URL as guard writes it.
 function remotesFrom(out) {
   const m = new Map();
   for (const line of out.split('\n')) {
@@ -489,7 +489,7 @@ export function decide(input, deps = {}) {
   }
 }
 
-export function main({ env = process.env, home = homedir(), platform = process.platform, stdin = () => readFileSync(0, 'utf8') } = {}) {
+function main({ env = process.env, home = homedir(), platform = process.platform, stdin = () => readFileSync(0, 'utf8') } = {}) {
   let reason;
   try {
     const text = stdin();

@@ -11,13 +11,11 @@ import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { Refusal, ownOf, places, reviewOf } from './primer.mjs';
+import { Refusal, keyOf, ownOf, places, refuse, reviewOf, slash } from './primer.mjs';
 
 const FORMS = 'transcripts takes --repo <dir>, --from <YYYY-MM-DD> and --to <YYYY-MM-DD>, each at most once';
 // Texts the host writes into a user line: the output of a local or shell command, a background task's notice, an interruption.
 const HOST = /^(<local-command-(stdout|stderr|caveat)>|<bash-(stdout|stderr)>|<task-notification>|\[Request interrupted by user)/;
-const refuse = (message) => { throw new Refusal(message); };
-const slash = (p) => p.replace(/\\/g, '/');
 
 function day(flag, v) {
   const d = new Date(`${v}T00:00:00Z`);
@@ -49,7 +47,7 @@ export function main(argv, { env = process.env, platform = process.platform, hom
   }
   const from = '--from' in o ? day('--from', o['--from']) : undefined, to = '--to' in o ? day('--to', o['--to']) : undefined;
   if (from && to && from > to) refuse(`--from ${from} is after --to ${to}`);
-  const dir = resolve(cwd, o['--repo'] ?? '.'), k = (p) => { const s = slash(p).replace(/\/+$/, ''); return platform === 'win32' ? s.toLowerCase() : s; };
+  const dir = resolve(cwd, o['--repo'] ?? '.'), k = (p) => keyOf(p, platform);
   const git = (...a) => spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', env: { ...env, GIT_OPTIONAL_LOCKS: '0' } });
   const common = git('rev-parse', '--path-format=absolute', '--git-common-dir');
   if (common.status !== 0) refuse(`${slash(dir)} is in no git work tree`);

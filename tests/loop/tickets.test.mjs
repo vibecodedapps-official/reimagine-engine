@@ -92,3 +92,20 @@ test('R117: the pull request body has its sections in order, and the continued c
   const comment = PR_BODY.split('\n## Continued pull request comment\n')[1].split('```\n')[1];
   assert.deepEqual(comment.trim().split('\n'), ['## Issues', '<ref>: complete', '<ref>: partial']);
 });
+
+test('the Azure DevOps search passes its query to --wiql', () => {
+  const queries = commands(TICKETS, 'az boards query ');
+  assert.ok(queries.length > 0, 'tickets.md shows no az boards query');
+  for (const query of queries) assert.match(query, / --wiql "SELECT [^"]+ FROM WorkItems WHERE [^"]+"$/, `${query} gives --wiql no query`);
+});
+
+test('every az boards command names its organization with --org', () => {
+  let shown = 0;
+  for (const file of FILES) {
+    for (const command of commands(read(file), 'az boards ').filter((text) => text.includes('<'))) {
+      shown++;
+      assert.ok(command.includes(' --org https://dev.azure.com/<org> '), `${file} shows ${command} without --org`);
+    }
+  }
+  assert.ok(shown >= 5, `only ${shown} az boards commands found`);
+});

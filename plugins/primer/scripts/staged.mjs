@@ -13,6 +13,12 @@ const AGENT_DIRS = new Set(['.claude', '.agents', '.reimagine']);
 
 // What a here-document's body runs: the text inside $( ) and inside backticks.
 const ran = (t) => { let out = '', d = 0, tick = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (c === '\\') i++; else if (!tick && c === '$' && t[i + 1] === '(') { d++; i++; out += ' '; } else if (d && c === '(') d++; else if (d && c === ')') d--; else if (!d && c === '`') { tick = !tick; out += ' '; } else if (d || tick) out += c; } return out; };
+const hides = (t) => /\bgit(\.exe)?\b[^\n]*\b(add|stage|commit)\b/i.test(t.replace(/[\\`^]\r?\n/g, ' '));
+// A merge, a cherry-pick, a rebase or an am as the subcommand of a git call, after git's own options and the values of those that take
+// one, so a word of a message is no call; used where a here-document's body may run a command or its end word cannot be read.
+const BROUGHT = /\bgit(?:\.exe)?["']?(?:\s+(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\s+(?:"[^"\n]*"|'[^'\n]*'|[^\s"'])+|\s+-(?![Cc]\s|-(?:git-dir|work-tree|namespace|config-env)\s)\S+)*\s+(merge|cherry-pick|rebase|am)(?![\w-])(?!\s+(?:--abort|--skip|--quit|--edit-todo|--show-current-patch|--help|-h)(?![\w-]))/i;
+// The operator and end word of a here-document: bare, quoted, after a backslash or after <<-, and ended by a space or an operator.
+const HEREDOC = /^<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([^\s;&|<>()'"\\]+))(?=[\s;&|()<>]|$)/;
 // The simple commands of a shell text, each a list of words { w, bad, sub, git }, with ( and ) kept: bad marks an expansion the
 // script cannot resolve, a brace expansion among them, sub a command substitution inside a quoted word, git one that stages or
 // commits with git, also in a redirect target, which sets lost and hidden; a list carries wrote where the command sends its output
@@ -24,12 +30,6 @@ const ran = (t) => { let out = '', d = 0, tick = false; for (let i = 0; i < t.le
 // separates commands in sh, so what a substitution runs is read as a command of its own. In PowerShell a here-string, from @' or @"
 // at the end of a line to the same quote and @ at the start of a line, is one word where it starts a word and nothing is joined to
 // its closer, and null elsewhere; unless a git call takes it, it hides what its text names, as a here-document does.
-const hides = (t) => /\bgit(\.exe)?\b[^\n]*\b(add|stage|commit)\b/i.test(t.replace(/[\\`^]\r?\n/g, ' '));
-// A merge, a cherry-pick, a rebase or an am as the subcommand of a git call, after git's own options and the values of those that take
-// one, so a word of a message is no call; used where a here-document's body may run a command or its end word cannot be read.
-const BROUGHT = /\bgit(?:\.exe)?["']?(?:\s+(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))\s+(?:"[^"\n]*"|'[^'\n]*'|[^\s"'])+|\s+-(?![Cc]\s|-(?:git-dir|work-tree|namespace|config-env)\s)\S+)*\s+(merge|cherry-pick|rebase|am)(?![\w-])(?!\s+(?:--abort|--skip|--quit|--edit-todo|--show-current-patch|--help|-h)(?![\w-]))/i;
-// The operator and end word of a here-document: bare, quoted, after a backslash or after <<-, and ended by a space or an operator.
-const HEREDOC = /^<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([^\s;&|<>()'"\\]+))(?=[\s;&|()<>]|$)/;
 function commands(s, ps) {
   const out = [];
   // arith: a (( outside quotes and comments is open on this line, where a << before its )) shifts a number and opens no here-document.

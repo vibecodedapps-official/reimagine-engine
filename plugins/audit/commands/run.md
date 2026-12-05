@@ -12,7 +12,8 @@ You forward this request to the audit skill. Take the steps below in order, and 
 $ARGUMENTS
 </user-text>
 
-   - Split the words into tokens at spaces. Text the user put in quotes stays one token.
+   - Split the words into tokens at spaces. Text the user put in quotes stays one token,
+     without its quote marks.
    - This command takes no flags. When any token starts with `--`, reject with
      `audit: no flags; say it in words (effort high, budget 30 minutes, adversary on sonnet)`.
    - The manifest is the first token that ends in `.json` and has no scheme prefix. A scheme

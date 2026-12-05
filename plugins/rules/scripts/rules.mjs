@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // House rules: keeps one marked block of rules in the user's CLAUDE.md. Usage: node rules.mjs <verb> <dataDir> [args]
 //   status         print the block's state and the options in use
-//   plan           show the change and save it; takes --options <list> and --adopt
-//   remove         show the removal of the block and save it
-//   apply          write the saved change (a backup first), or delete a file this plugin created
-//   decline        record the saved change's digest so the session notice stays quiet; a saved removal is dropped and nothing recorded
+//   plan           show the change and save it under an id; takes --options <list> and --adopt
+//   remove         show the removal of the block and save it under an id
+//   apply          takes that id: write the saved change (a backup first), or delete a file this plugin created
+//   decline        takes that id: record the saved change's digest so the session notice stays quiet; a saved removal is
+//                  dropped and nothing recorded
 //   session-start  print one notice line when the block is stale and not declined; never writes
 // Everything above main() is pure: it takes file text, options and rule texts.
 // Instruction files are read as latin1, so every byte outside the block (a BOM, a stray non-UTF-8 byte) survives.
@@ -14,11 +15,11 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const OPTIONS = ['core', 'windows'];
+const OPTIONS = ['core', 'windows'];
 // Body order: the Windows part first, then the core part.
 const ORDER = ['windows', 'core'];
-export const PARTS = { windows: 'windows.md', core: 'core.md' };
-export const END = '<!-- reimagine:house-rules end -->';
+const PARTS = { windows: 'windows.md', core: 'core.md' };
+const END = '<!-- reimagine:house-rules end -->';
 const BEGIN_PREFIX = '<!-- reimagine:house-rules begin';
 const BEGIN = /^<!-- reimagine:house-rules begin version=(\S+) options=([a-z,]+) join=(none|blank|newline) digest=([0-9a-f]{16}) -->$/;
 const JOINS = { none: 0, blank: 1, newline: 2 };
@@ -33,10 +34,10 @@ const refuse = (message) => { throw new Refusal(message); };
 
 const hash = (body) => createHash('sha256').update(body, 'latin1').digest('hex').slice(0, 16);
 // A digest covers the body with CRLF as LF, so a change of line ending does not read as an edit.
-export const digest = (body) => hash(body.replace(/\r\n/g, '\n'));
+const digest = (body) => hash(body.replace(/\r\n/g, '\n'));
 const fileHash = (text) => (text === null ? 'missing' : createHash('sha256').update(text, 'latin1').digest('hex'));
 // The file's line ending is that of its first line; a file with no line break takes LF.
-export const eolOf = (text) => { const i = text.indexOf('\n'); return i > 0 && text[i - 1] === '\r' ? '\r\n' : '\n'; };
+const eolOf = (text) => { const i = text.indexOf('\n'); return i > 0 && text[i - 1] === '\r' ? '\r\n' : '\n'; };
 export const defaultOptions = (platform) => (platform === 'win32' ? ['core', 'windows'] : ['core']);
 
 // The option list for --options. core is always in; windows is refused off Windows.
@@ -54,6 +55,9 @@ export function render(options, texts, eol = '\n') {
   const body = ORDER.filter((o) => options.includes(o)).map((o) => texts[PARTS[o]]).join('\n');
   return body.replace(/\n/g, eol);
 }
+
+// Whether version a is above b; a version other than three dot-separated numbers is not.
+const newer = (a, b) => { const [x, y] = [a, b].map((v) => (/^\d+\.\d+\.\d+$/.test(v) ? v.split('.').map(Number) : null)); const i = x && y ? x.findIndex((n, k) => n !== y[k]) : -1; return i >= 0 && x[i] > y[i]; };
 
 const beginLine = (version, options, join, body) =>
   `${BEGIN_PREFIX} version=${version} options=${options.join(',')} join=${join} digest=${digest(body)} -->`;
@@ -94,7 +98,7 @@ export function removeBlock(text, found) {
 
 // The first line (1-based) outside the block that holds Markdown adopt does not handle: a comment mark, a fence, a quote, a
 // table pipe, or a line starting with `<`. Adopt only edits a file with none; 0 when there is none.
-export function gate(text, found) {
+function gate(text, found) {
   const bad = (t) => t.includes('<!--') || t.includes('-->') || t.includes('|') || /^[ \t]*(`{3,}|~{3,}|>|<)/.test(t);
   let n = 0, at = text.startsWith(BOM) ? 3 : 0;
   while (at < text.length) {
@@ -150,6 +154,7 @@ export function planTarget({
   if (digest(body) === found.digest && opts.join() === found.options.join()) {
     return propose('current', opts, body, null);
   }
+  if (newer(found.version, version)) return { state: 'newer', after: null, options: found.options, note: `version ${found.version} of this plugin wrote the block, newer than ${version}; update the plugin to change it`, ...brief };
   const block = beginLine(version, opts, found.join, body) + eol + body + END + eol;
   // The end marker may lack its line break; the replacement keeps the file's last byte as it was.
   const tail = found.end === text.length && !text.endsWith('\n') ? block.slice(0, -eol.length) : block;
@@ -507,11 +512,13 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const loadTexts = (root = ROOT) =>
   Object.fromEntries(Object.values(PARTS).map((f) => [f, readFileSync(join(root, 'rules', f), 'latin1').replace(/\r\n/g, '\n')]));
 export const pluginVersion = (root = ROOT) => JSON.parse(readFileSync(join(root, '.claude-plugin', 'plugin.json'), 'utf8')).version;
-export const readText = (path) => { try { return readFileSync(path, 'latin1'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
+const readText = (path) => { try { return readFileSync(path, 'latin1'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 const readJson = (path) => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return undefined; if (e instanceof SyntaxError) refuse(`${path} cannot be read as JSON; delete it and run /rules again`); throw e; } };
-export const loadState = (dataDir) => ({ created: false, declined: [], ...readJson(join(dataDir, STATE_FILE)) });
+const loadState = (dataDir) => ({ created: false, declined: [], ...readJson(join(dataDir, STATE_FILE)) });
 const save = (dataDir, file, value) => { mkdirSync(dataDir, { recursive: true }); writeAtomic(join(dataDir, file), `${JSON.stringify(value, null, 2)}\n`, undefined, 'utf8', 0o600); };
 const stamp = (now) => now.toISOString().replace(/\D/g, '').slice(0, 14);
+// The id is the plan's own hash, so apply and decline act on the plan this session showed and on no plan saved over it.
+const planId = (plan) => createHash('sha256').update(JSON.stringify(plan)).digest('hex').slice(0, 12);
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 // Each step but status and session-start reads, changes and writes the shared plan and state files, and Claude may run two
@@ -551,7 +558,7 @@ function writeAtomic(path, text, backup, encoding = 'latin1', mode = existsSync(
   }
 }
 
-function report(t, plan) {
+function report(t, plan, id) {
   const shown = (text) => Buffer.from(text, 'latin1').toString('utf8');
   const lines = [`target: ${t.path}`];
   const declined = plan.declined ? ' (you declined this text before)' : '';
@@ -577,16 +584,17 @@ function report(t, plan) {
     decline: ov?.k ? [`note: ${ov.k} of ${ov.total} rules come from imports; applying duplicates them; declining leaves this file unchanged`] : [],
   }[plan.recommend] ?? [];
   const proposed = diff(shown(t.text ?? ''), shown(plan.after), t.path, `${t.path} (proposed)`);
-  return [...lines, 'change: ready', `recommend: ${plan.recommend}`, ...advice, proposed];
+  return [...lines, `plan: ${id}`, 'change: ready', `recommend: ${plan.recommend}`, ...advice, proposed];
 }
 
 // The notice line for the session hook, or '' when there is none. A block is stale when it is unedited and its digest
-// differs from the digest of the shipped rules for the block's own options; a declined shipped digest stays quiet.
-export function staleNotice(path, text, texts, declined = []) {
+// differs from the digest of the shipped rules for the block's own options; a declined shipped digest, and a block a newer
+// version wrote, stay quiet.
+export function staleNotice(path, text, texts, declined = [], version = pluginVersion()) {
   const found = inspect(text ?? '');
   if (found.kind !== 'block' || digest(text.slice(found.bodyStart, found.bodyEnd)) !== found.digest) return '';
   const shipped = digest(render(found.options, texts));
-  if (shipped === found.digest || declined.includes(shipped)) return '';
+  if (shipped === found.digest || declined.includes(shipped) || newer(found.version, version)) return '';
   return JSON.stringify({ systemMessage: `rules: the house rules in ${path} are older than this plugin's; run /rules to update them` });
 }
 
@@ -613,8 +621,10 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
   const t = targets(env, home);
   const state = loadState(dataDir);
   if (verb === 'apply' || verb === 'decline') {
-    const p = readJson(join(dataDir, PLAN_FILE)) ?? {};
+    if (rest.length !== 1 || !/^[0-9a-f]{12}$/.test(rest[0])) refuse(`${verb} takes the id on the plan: line that plan printed`);
+    const { id, ...p } = readJson(join(dataDir, PLAN_FILE)) ?? {};
     if (!p.path) refuse('there is no planned change; run /rules again');
+    if (id !== rest[0] || planId(p) !== id) refuse('the saved plan is not the one this session was shown, so nothing was written; run /rules again');
     if (verb === 'decline') {
       if (p.remove) { save(dataDir, PLAN_FILE, {}); return [`rules: kept the block in ${p.path}; the file was not changed`]; }
       state.declined = [...new Set([...state.declined, p.digest])].filter(Boolean);
@@ -642,8 +652,11 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
     }
     let backup;
     if (before !== null) {
-      backup = `${p.path}.reimagine-backup-${stamp(now)}`;
-      try { copyFileSync(p.path, backup, constants.COPYFILE_EXCL); } catch (e) { refuse(`could not back up ${p.path} to ${backup} (${e.code}); nothing was written`); }
+      // A name already taken, as by an apply in the same second, gets the next free number.
+      for (let n = 1; ; n++) {
+        backup = `${p.path}.reimagine-backup-${stamp(now)}${n > 1 ? `-${n}` : ''}`;
+        try { copyFileSync(p.path, backup, constants.COPYFILE_EXCL); break; } catch (e) { if (e.code !== 'EEXIST') refuse(`could not back up ${p.path} to ${backup} (${e.code}); nothing was written`); }
+      }
     } else mkdirSync(dirname(p.path), { recursive: true });
     writeAtomic(p.path, after, backup);
     // A file written over that holds no block is the user's, even where /rules once created one there.
@@ -663,13 +676,14 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
   const plan = planTarget({ text: t.text, options, recorded: state.options, version: pluginVersion(), texts: loadTexts(), platform,
     declined: state.declined, remove: verb === 'remove', adopt, imported });
   if (verb === 'status') {
-    const kept = ['current', 'stale', 'edited'].includes(plan.state) || !!state.options;
+    const kept = ['current', 'stale', 'edited', 'newer'].includes(plan.state) || !!state.options;
     return [`state: ${plan.state} ${t.path}${plan.options ? ` options=${plan.options.join(',')}${kept ? '' : ' (default)'}` : ''}`,
       `options recorded: ${kept ? 'yes' : 'no'}`];
   }
-  save(dataDir, PLAN_FILE, plan.after === null ? {} : { path: t.path, before: fileHash(t.text), after: Buffer.from(plan.after, 'latin1').toString('base64'),
-    digest: plan.digest, options: plan.options, remove: verb === 'remove' });
-  return report(t, plan);
+  const saved = plan.after === null ? null : { path: t.path, before: fileHash(t.text), after: Buffer.from(plan.after, 'latin1').toString('base64'),
+    digest: plan.digest, options: plan.options, remove: verb === 'remove' };
+  save(dataDir, PLAN_FILE, saved ? { ...saved, id: planId(saved) } : {});
+  return report(t, plan, saved && planId(saved));
 }
 
 // Node resolves the entry point through symlinks, so compare with the resolved path.

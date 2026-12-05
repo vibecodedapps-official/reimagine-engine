@@ -28,7 +28,7 @@ A line that holds `push` names the head as a commit an earlier run made and did 
 - `new-sequence`: no pass can be resumed. The next pass runs at `xhigh` as the first of a sequence, with the ledger kept.
 - `continue`: the next pass runs at the line's `level`, with `max-passes` and the run budget counted afresh for this run.
 - `repeat`: the earlier run stopped inside the pass the line names, which is reviewed again. Rewrite its entry as Step 1 appends it, with this run's number, `status` `running`, a new `started` and `"repeated": true`, which keeps it out of Decide's measure. A group whose saved output the earlier run finished is not reviewed again: run `findings.mjs` as Step 1 does over the existing review files of the slugs the split printed, and review only the groups whose file is missing or, after a non-zero exit, named on its stderr. With no review file saved, every group is reviewed. A group with a stand-in's reply is read from it, not the child's output beside it.
-- `decide`: the earlier run stopped after the commit of the pass the line names. Set that pass's fix-bucket entries to `fixed` in `findings.json`, write its `head`, and continue at Decide with the entry as it is.
+- `decide`: the earlier run stopped after the commit of the pass the line names. Set that pass's fix-bucket entries to `fixed` in `findings.json`, write its `head` and this run's number as its `run`, and continue at Decide.
 - `end`: the last pass stopped. End the run with the line's `stop` as its verdict: the report is rewritten and nothing is committed.
 - `blocked`: end the run `blocked` with the line's `reason`, naming its `commit`.
 

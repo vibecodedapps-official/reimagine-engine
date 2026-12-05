@@ -16,7 +16,7 @@ The audit reads the verdict from a manifest. This run's value is:
 {"verdict": "<state>", "passes": <n>, "record": "<absolute path of passes.json>"}
 ```
 
-`passes` counts the passes of `passes.json` whose `run` is this run's number.
+`passes` counts the run's passes (`report.md`).
 
 - From a manifest: set the value in that file's top-level `gate` object, under the bundle's `repo` path as the manifest gives it, adding the object when it is absent. Read the file again just before the write, and keep every other key as read.
 - Without one: write a minimal manifest in the record, `audit-manifest.json`, or `audit-manifest-run<n>.json` from run 2 on:

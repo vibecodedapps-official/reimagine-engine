@@ -45,6 +45,8 @@
 # 41 branch config of a second worktree's branch that did not move
 # 42 that branch gets a commit and a changed remote config
 # 43 a second worktree whose folder is gone, its branch moved in the audited checkout
+# 44 a partial clone, as a submodule or at the top level, by a promisor remote or by
+#    extensions.partialclone; a promisor remote set to false is no partial clone
 #
 # Prints one line per mismatch, then `readonly test: ok` when there were none. Exit 0
 # when every case matches, otherwise 1.
@@ -718,7 +720,7 @@ ro check "$A" "$R" "$R/b" "$R/b" "$R/c"
 expect "case 43" 1 "blocked refs + $sha2 commit\trefs/heads/sibling\nblocked refs - $sha commit\trefs/heads/sibling\n" ''
 
 # 44. a partial clone, as a checked-out submodule or at the top level: refused, since a git
-# read of an object it lacks would fetch it.
+# read of an object it lacks would fetch it. A promisor remote set to false is not one.
 case_id="case 44"
 fresh
 add_sub
@@ -729,6 +731,12 @@ git -C "$A/sub" config --unset remote.origin.promisor
 git -C "$A" config remote.origin.promisor true
 ro snapshot "$A" "$R" "$R/b"
 expect "case 44, top level" 2 '' 'readonly: partial clones are not supported\n'
+git -C "$A" config remote.origin.promisor false
+ro snapshot "$A" "$R" "$R/b"
+expect "case 44, promisor false" 0 '' ''
+git -C "$A" config extensions.partialclone origin
+ro snapshot "$A" "$R" "$R/b2"
+expect "case 44, extensions.partialclone" 2 '' 'readonly: partial clones are not supported\n'
 
 if [ "$bad" -gt 0 ]; then
 	exit 1

@@ -165,12 +165,18 @@ collect() {
 		cdir=$top/$1
 		cpre=$1/
 	fi
-	# A git read of an object a partial clone lacks would fetch it. The read names no
-	# file, so it covers every configuration source.
-	if git -C "$cdir" config --get-regexp '^(remote\..*\.promisor|extensions\.partialclone)$' \
-		> /dev/null 2>&1 < /dev/null; then
-		die "partial clones are not supported${cpre:+: $1}"
-	fi
+	# A git read of an object a partial clone lacks would fetch it. The reads name no
+	# file, so they cover every configuration source. A promisor remote counts when its
+	# value is true, or when git cannot read the value as a boolean.
+	pc=
+	git -C "$cdir" config --get-regexp '^extensions\.partialclone$' > /dev/null 2>&1 < /dev/null && pc=1
+	pv=$(git -C "$cdir" config --type=bool --get-regexp '^remote\..*\.promisor$' 2> /dev/null < /dev/null)
+	case $? in
+	0) printf '%s\n' "$pv" | grep -q ' true$' && pc=1 ;;
+	1) ;;
+	*) pc=1 ;;
+	esac
+	[ -z "$pc" ] || die "partial clones are not supported${cpre:+: $1}"
 	# --ignore-submodules=none so a configured `ignore` cannot hide a submodule's changes.
 	git -c core.quotePath=false -c core.fsmonitor=false -C "$cdir" status --porcelain=v2 --branch \
 		--untracked-files=all --ignore-submodules=none > "$tmp/st.one" < /dev/null ||

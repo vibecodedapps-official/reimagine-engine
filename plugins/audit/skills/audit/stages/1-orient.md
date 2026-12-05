@@ -62,11 +62,12 @@ branch to it in the manifest."
       - Every path absolute. Every `repo`, reference `path` and source of truth `path`
         is a git checkout: store `git -C <path> rev-parse --show-toplevel`. For each
         such top level `<repo>`, when
-        `git -C <repo> config --get-regexp '^(remote\..*\.promisor|extensions\.partialclone)$'`
-        exits 0, stop with one line per repository,
+        `git -C <repo> config --get-regexp '^extensions\.partialclone$'` exits 0, or
+        `git -C <repo> config --type=bool --get-regexp '^remote\..*\.promisor$'` prints a
+        line that ends in ` true` or exits above 1, stop with one line per repository,
         `<repo>: partial clones are not supported`: an agent's `git show` or `git diff`
-        would fetch missing objects over the network. The read names no file, so it
-        covers every configuration source and follows `include` directives. A partial
+        would fetch missing objects over the network. The reads name no file, so they
+        cover every configuration source and follow `include` directives. A partial
         clone nested in a repository is refused at the baseline (1b).
       - A slug is the text lowercased, with each run of characters outside `a-z0-9`
         turned into one `-`. Bundle names are the repository directory's base name,

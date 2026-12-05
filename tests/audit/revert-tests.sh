@@ -45,7 +45,8 @@
 #    same two stops with a PowerShell that fails (15l, 15m); TERM to bg as a setup ends, so
 #    the test file would start during the stop (15n); on Windows, TERM to bg while the run
 #    ends a passed file's program by id (15o)
-# 16 a partial clone is refused without fetching   17 a tab path is not used
+# 16 a partial clone is refused without fetching; a promisor remote set to true alone is
+#    refused too, and one set to false is not   17 a tab path is not used
 # 18 forkdone, from the script's own text: bash's `child setpgid` line is dropped and any
 #    other fork-time line kept (18a); a job started outside its own group fails the start
 #    with exit 2 (18b); bg with a directory at `<result>.fork` fails with exit 2 and leaves no
@@ -765,6 +766,15 @@ run "$root/partial" "$run_keys"
 fails 'revert-tests: partial clones are not supported'
 find "$root/partial/.git/objects/pack" -name '*.pack' -type f | sort > "$tmp/packs.after"
 cmp -s "$tmp/packs.before" "$tmp/packs.after" || mismatch "$case_id: pack files changed"
+case_id="case 16, promisor remote set to false"
+g "$R" config remote.origin.promisor false
+run "$R" "$run_keys"
+ok
+verdicts '- `tests/test_a.sh`: passes at head and without the change\n'
+case_id="case 16, promisor remote set to true"
+g "$R" config remote.origin.promisor true
+run "$R" "$run_keys"
+fails 'revert-tests: partial clones are not supported'
 
 # 17. A test-code path holding a tab is listed as not used and never run.
 case_id="case 17, tab path is not used"

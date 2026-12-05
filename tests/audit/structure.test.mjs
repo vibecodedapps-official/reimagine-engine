@@ -180,10 +180,20 @@ test('every section an agent definition names exists in a file that agent reads'
 });
 
 test('the ending of an agent that could not read an input is one literal where it is written, defined and judged', () => {
-  for (const file of ['agents/merger.md', 'agents/adversary.md', 'skills/audit/common.md', 'skills/audit/stages/7-converge.md']) {
+  const line = '`status: failed at <file>:<line>`';
+  const byte = '`status: failed at byte <offset>`';
+  // The digester reads a byte range, so its ending names a byte; common.md's output contract gives both.
+  for (const [file, endings] of [
+    ['agents/merger.md', [line]],
+    ['agents/adversary.md', [line]],
+    ['skills/audit/stages/7-converge.md', [line]],
+    ['agents/digester.md', [byte]],
+    ['skills/audit/report.md', [byte]],
+    ['skills/audit/common.md', [line, byte]],
+  ]) {
     const forms = [...TEXT[file].matchAll(/`status: failed [^`]*`/g)].map((m) => m[0]);
-    assert.ok(forms.length > 0, `${file} gives no failed ending`);
-    for (const form of forms) assert.equal(form, '`status: failed at <file>:<line>`', `${file} gives the ending as ${form}`);
+    for (const ending of endings) assert.ok(forms.includes(ending), `${file} does not give the ending ${ending}`);
+    for (const form of forms) assert.ok(endings.includes(form), `${file} gives the ending as ${form}`);
   }
 });
 

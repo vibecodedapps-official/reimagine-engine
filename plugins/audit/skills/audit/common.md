@@ -309,8 +309,8 @@ Every agent:
    such as a smaller page of the same file, is not listed.
 5. Ends the file with the line `status: complete`, as its last line. A merger or the late
    adversary that cannot read an input to its end ends it instead with
-   `status: failed at <file>:<line>`. The
-   file is final then: the agent writes nothing to it afterwards, even when it wakes
+   `status: failed at <file>:<line>`, and a digester that cannot read its range to its end
+   with `status: failed at byte <offset>`. The file is final then: the agent writes nothing to it afterwards, even when it wakes
    again.
 6. Returns only the output path and one line of status.
 

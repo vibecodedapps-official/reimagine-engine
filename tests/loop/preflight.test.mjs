@@ -56,6 +56,13 @@ test('R80: Step 0.3 lists the flagged paths with -z, so a path git would quote i
   assert.deepEqual(lists, ['git ls-files -v -z']);
 });
 
+test('R82: every switch and fast-forward of a checkout refuses to overwrite an ignored file the branch tracks', () => {
+  const BUILD = read('../../plugins/loop/skills/run/steps/4-build.md');
+  const moves = [PREFLIGHT, BUILD].flatMap((text) => text.split('\n').flatMap(ticks)).filter((span) => /^git (switch|merge --ff-only)\b/.test(span) && !span.startsWith('git switch --detach'));
+  assert.ok(moves.length >= 5, `only ${moves.length} switch or merge commands found`);
+  for (const span of moves) assert.ok(span.includes('--no-overwrite-ignore'), `${span} can overwrite an excluded file`);
+});
+
 test('R80: Step 0 and worktree.md create the worktree with the same command, at the start commit', () => {
   for (const text of [WORKTREE, PREFLIGHT]) assert.ok(text.includes('`git worktree add --detach <path> <start commit>`'));
 });

@@ -72,7 +72,7 @@ When the run wrote the handoff and the change has 500 or more changed lines, the
 
 ## Configuration
 
-An optional `.reimagine.json` at the repository root. Every key is optional; the values shown are the defaults, except `checks` and `base`, which are examples. An untracked one is added to `.git/info/exclude`, so it does not make the tree dirty; to commit it after that, use `git add -f .reimagine.json`. Git can overwrite an excluded file when it checks out a branch that tracks one, so keep a copy if a branch of yours commits it.
+An optional `.reimagine.json` at the repository root. Every key is optional; the values shown are the defaults, except `checks` and `base`, which are examples. An untracked one is added to `.git/info/exclude`, so it does not make the tree dirty; to commit it after that, use `git add -f .reimagine.json`. When a branch the run switches to tracks a file the exclude file hides, such as `.reimagine.json`, the run ends `blocked` and names it, instead of letting git overwrite your copy.
 
 ```json
 {

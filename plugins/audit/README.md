@@ -176,7 +176,7 @@ When a finding needs live data, the report holds a `live <id>` block with the ex
 
 ## Act
 
-`/audit:act <run-id> <item-id...>` commits the items you approve, by id. It first checks that the report is unchanged, that HEAD is the bundle branch, and that the tracked tree is clean; it never stashes, resets, cleans or checks out. It shows commits made since the audit and asks before it goes on. An item whose fix is a rebase or merge of the branch runs first, after its own question; a rebase rewrites the branch's history.
+`/audit:act <run-id> <item-id...>` commits the items you approve, by id. It first checks that the report is unchanged, that HEAD is the bundle branch, and that the tracked tree is clean, which it checks again before each commit; it never stashes, resets, cleans or checks out. It shows commits made since the audit and asks before it goes on. An item whose fix is a rebase or merge of the branch runs first, after its own question; a rebase rewrites the branch's history.
 
 Act runs the checks before the first change, makes one commit per ticket and repository (or per item with `--per-item`), shows each staged diff and asks before each commit. It never skips hooks. Act never pushes, and never edits a ticket unless you say so for that item. Act ends with what was and was not committed, whether a force push is owed, and the log path.
 

@@ -293,7 +293,7 @@ test('the README names the phrases a request may hold and where the record is', 
 
 test('R219: the skill stays within its word budget', () => {
   const total = prose().reduce((n, rel) => n + words(read(rel)), 0);
-  assert.ok(total <= 10417, `the skill holds ${total} words, over 10417`);
+  assert.ok(total <= 10416, `the skill holds ${total} words, over 10416`);
 });
 
 test('R309: preflight excludes an untracked .reimagine.json before it asks whether the tree is clean', () => {

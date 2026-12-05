@@ -9,8 +9,8 @@
 // Every review output is read before a bad one fails the run, and each bad output gets its own stderr line, in argument order;
 // a usage limit reads `findings: <name>: usage limit`, and is a 429 status or a .json result of 500 characters or fewer that says so.
 // A failure to read an output does not stop the others either; the exit is 2 when any output failed that way, else 1.
-// On success it also prints a line on stderr for each element of a findings array that is not a finding, which it drops,
-// then a warning line for each carried or regressed entry new in the latest earlier pass with no match.
+// On success it also prints a warning line on stderr for each element of a findings array that is not a finding, which it
+// drops, then one for each carried or regressed entry new in the latest earlier pass with no match.
 // Usage: node findings.mjs --check <pass> <findings.json>
 //   prints the same warnings for the ledger as it stands, for entries new in <pass>, writes nothing and prints nothing on stdout;
 //   exit 0, exit 1 for a ledger that is not JSON or not a ledger, exit 2 for usage or a ledger that cannot be read.
@@ -48,17 +48,18 @@ export const identity = (file, summary) => `${repoPath(file)}|${normalize(summar
 // The host's finding shape makes the line optional, so a finding without one is read with a null line.
 const isFinding = (f) => isObject(f) && typeof f.file === 'string' && typeof f.summary === 'string' && f.failure_scenario !== undefined;
 
-// Takes the first fenced json block whose content is an array that is empty or holds a finding, and drops its other
-// elements; the fence may be indented and its info string in any case.
+// Takes the last fenced json block whose content is an array that is empty or holds a finding, and drops its other
+// elements; the fence may be indented and its info string in any case, and an unclosed fence ends the scan.
 // Returns { findings, dropped, before, after }, dropped being the 1-based positions of the dropped elements, with the
 // trimmed text on each side of the fence lines, or null.
 export function parse(result) {
   const lines = result.split('\n');
+  let found = null;
   for (let i = 0; i < lines.length; i++) {
     if (!/^\s*```json/i.test(lines[i])) continue;
     let j = i + 1;
     while (j < lines.length && lines[j].trim() !== FENCE) j++;
-    if (j === lines.length) return null;
+    if (j === lines.length) break;
     let value;
     try {
       value = JSON.parse(lines.slice(i + 1, j).join('\n'));
@@ -67,11 +68,11 @@ export function parse(result) {
     }
     if (Array.isArray(value) && (value.length === 0 || value.some(isFinding))) {
       const dropped = value.flatMap((f, k) => (isFinding(f) ? [] : [k + 1]));
-      return { findings: value.filter(isFinding), dropped, before: lines.slice(0, i).join('\n').trim(), after: lines.slice(j + 1).join('\n').trim() };
+      found = { findings: value.filter(isFinding), dropped, before: lines.slice(0, i).join('\n').trim(), after: lines.slice(j + 1).join('\n').trim() };
     }
     i = j;
   }
-  return null;
+  return found;
 }
 
 const passKeys = (entry) =>
@@ -241,7 +242,7 @@ function readReview(path) {
   if (isError) throw new Fail(1, `findings: ${name}: is_error is true`);
   if (!parsed) throw new Fail(1, `findings: ${name}: no fenced json array of findings`);
   const notes = { before: parsed.before, after: parsed.after, text: [parsed.before, parsed.after].filter(Boolean).join('\n\n') };
-  const dropped = parsed.dropped.map((k) => `findings: ${name}: element ${k} is not a finding and is dropped`);
+  const dropped = parsed.dropped.map((k) => `findings: warning: ${name}: element ${k} is not a finding and is dropped`);
   return { name, review: { output: name, ...meta, notes }, findings: parsed.findings, dropped };
 }
 

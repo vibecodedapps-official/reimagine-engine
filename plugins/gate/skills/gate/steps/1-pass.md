@@ -31,7 +31,7 @@ cd <root> && env -u CLAUDECODE MSYS_NO_PATHCONV=1 claude -p "/code-review <level
 
 - `[ <path>]` is the group's paths and is absent for the group `all`. `[,Bash(<check>*),PowerShell(<check>*)...]` adds the two entries per command of the run's checks.
 - `<reviewer>` is `gate.models.reviewer` of the target's configuration. Always pass it: without `--model` a child session takes the model of its settings files.
-- `MSYS_NO_PATHCONV=1` keeps Git Bash on Windows from rewriting the prompt's leading `/` into a path.
+- `MSYS_NO_PATHCONV=1` keeps Git Bash from rewriting the prompt's leading `/`.
 - Never add `--comment`, `--fix` or `--max-findings`.
 - At most `parallel` reviews run at once. The first ones, in byte order of slug, start in one message; each later one starts in its own call when one ends.
 - Beside them, start a `sleep` of the pass's review time in seconds, in its own Bash call with `run_in_background`: the review budget once for each `parallel` reviews or part of them. Wait for the completion notices; do not poll. A review still running when the sleep ends is stopped with TaskStop and is a failed review. When every review ends first, stop the sleep with TaskStop.
@@ -46,7 +46,7 @@ A saved `result` that says no review ran because the `code-review` skill is not 
 
 ## Findings
 
-Run `node "<scripts>/findings.mjs" <n> <record>/findings.json <output>...` with every review output of the pass. It reads them all. On exit 0 it has written the ledger and prints a summary on stdout; otherwise it writes nothing and prints one stderr line per bad output.
+Run `node "<scripts>/findings.mjs" <n> <record>/findings.json <output>...` with every review output of the pass. It reads them all. On exit 0 it has written the ledger and prints a summary; otherwise it writes nothing and prints one stderr line per bad output.
 
 On exit 0, write one `reviews[]` entry per output from the summary:
 
@@ -58,7 +58,7 @@ On exit 0, write one `reviews[]` entry per output from the summary:
 
 A non-zero exit, or a review stopped at its budget, is a failed review. Write the pass `"status": "failed"` with its `ended`, one `reviews[]` entry per output with `null` numbers, and `next` left `null`; keep the stderr lines for the report; end the run `unconverged`. A `usage limit` line names an output that stopped on a usage limit: its entry holds `"failure": "usage limit"`, and the report gives that reason and says that a later run resumes the pass and keeps the reviews that finished. Never write a finding list of your own.
 
-A `findings: warning:` line on stderr names an entry that an earlier triage matched without writing its `match`. Before this triage, add the `match` to that entry in `findings.json`, the earlier id being the one that pass's `findings` in `passes.json` keys the finding under, else the one its reason names, and key the finding under that id in the earlier pass. With neither, leave the entry. Either way the report's Log names it.
+A `findings: warning:` line naming an `element` reports one dropped as no finding. Any other names an entry that an earlier triage matched without writing its `match`. Before this triage, add the `match` to that entry in `findings.json`, the earlier id being the one that pass's `findings` in `passes.json` keys the finding under, else the one its reason names, and key the finding under that id in the earlier pass. With neither, leave the entry. Either way the report's Log names it.
 
 ## Triage
 
@@ -83,6 +83,6 @@ With more than 30 findings to sort, readers do the reading: read-only Agents at 
 - a recorded decision or rule the finding conflicts with, or an instruction file it rests on that the brief does not name, or `none`;
 - one line of evidence with its file and line.
 
-A reader never returns a bucket; you sort from the replies, each the reader's report and not its launch line. Take a `same as` as given when its candidate is rejected, carried or deferred, and check it against the code when the candidate is fixed or regressed. Read the cited code yourself for every finding you put in `fix` and for every `unsure`. A failed reader call is retried once; then you read that batch.
+A reader never returns a bucket; you sort from the replies, each the reader's report and not its launch line. Take a `same as` as given when its candidate is rejected, carried or deferred, else check it against the code. Read the cited code yourself for every finding you put in `fix` and for every `unsure`. A failed reader call is retried once; then you read that batch.
 
 In "no fixes" mode, or with an empty `fix` bucket, the run goes to `steps/3-next.md`. Otherwise it goes to `steps/2-fix.md`.

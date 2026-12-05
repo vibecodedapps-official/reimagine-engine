@@ -392,7 +392,7 @@ describe('review outputs', { concurrency }, () => {
     const reply = REPLY(`\`\`\`json\n[${FINDING_JSON('a.mjs', 'One')}, {"file": 123, "summary": "s", "failure_scenario": "f"}, ${FINDING_JSON('b.mjs', 'Two')}, {"file": "c.mjs", "summary": "no scenario"}]\n\`\`\``);
     const dir = kase([], { 'reply.md': reply });
     const r = await run(dir, '1', 'findings.json', 'reply.md');
-    assert.equal(r.stderr, 'findings: reply.md: element 2 is not a finding and is dropped\nfindings: reply.md: element 4 is not a finding and is dropped\n');
+    assert.equal(r.stderr, 'findings: warning: reply.md: element 2 is not a finding and is dropped\nfindings: warning: reply.md: element 4 is not a finding and is dropped\n');
     assert.equal(r.status, 0);
     assert.deepEqual(JSON.parse(r.stdout).findings.map((f) => f.id), ['a.mjs|one', 'b.mjs|two']);
     assert.deepEqual(Object.keys(JSON.parse(ledgerText(dir)).findings), ['a.mjs|one', 'b.mjs|two']);
@@ -404,12 +404,33 @@ describe('review outputs', { concurrency }, () => {
     failed(await run(dir, '1', 'findings.json', 'reply.md', 'bad.md'), 1, ['findings: bad.md: no fenced json array of findings'], dir);
   });
 
-  test('the first qualifying array wins', async () => {
+  test('the last qualifying array wins', async () => {
     const reply = `\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}]\n\`\`\`\n\n\`\`\`json\n[${FINDING_JSON('two.mjs', 'Second')}]\n\`\`\`\n`;
     const dir = kase([], { 'reply.md': reply });
     const summary = succeeded(await run(dir, '1', 'findings.json', 'reply.md'));
+    assert.deepEqual(summary.findings.map((f) => f.id), ['two.mjs|second']);
+    assert.equal(summary.reviews[0].notes.before, '```json\n[' + FINDING_JSON('one.mjs', 'First') + ']\n```');
+  });
+
+  test('an empty array before the findings array is not the review', async () => {
+    const reply = `An empty review reads:\n\n\`\`\`json\n[]\n\`\`\`\n\nThis one:\n\n\`\`\`json\n[${FINDING_JSON('two.mjs', 'Second')}]\n\`\`\`\n`;
+    const dir = kase([], { 'reply.md': reply });
+    const summary = succeeded(await run(dir, '1', 'findings.json', 'reply.md'));
+    assert.deepEqual(summary.findings.map((f) => f.id), ['two.mjs|second']);
+  });
+
+  test('an earlier array with a malformed element is not read when a later array qualifies', async () => {
+    const reply = `\`\`\`json\n[${FINDING_JSON('a.mjs', 'Sample')}, 7]\n\`\`\`\n\n\`\`\`json\n[${FINDING_JSON('b.mjs', 'Real')}]\n\`\`\`\n`;
+    const dir = kase([], { 'reply.md': reply });
+    const summary = succeeded(await run(dir, '1', 'findings.json', 'reply.md'));
+    assert.deepEqual(summary.findings.map((f) => f.id), ['b.mjs|real']);
+  });
+
+  test('an unclosed json fence after the findings array leaves the array read', async () => {
+    const reply = `\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}]\n\`\`\`\n\n\`\`\`json\n[\n`;
+    const dir = kase([], { 'reply.md': reply });
+    const summary = succeeded(await run(dir, '1', 'findings.json', 'reply.md'));
     assert.deepEqual(summary.findings.map((f) => f.id), ['one.mjs|first']);
-    assert.equal(summary.reviews[0].notes.after, '```json\n[' + FINDING_JSON('two.mjs', 'Second') + ']\n```');
   });
 });
 

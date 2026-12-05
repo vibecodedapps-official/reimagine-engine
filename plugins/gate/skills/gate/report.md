@@ -4,7 +4,7 @@ Fill every section from the record, `passes.json`, `findings.json` and the saved
 
 With a record, write the report to `report.md` in it, as `record.md`, Write discipline, says. With no record, the report names the preflight item that failed and its fix, or each target that did not resolve and why. A headless caller sees only the last message, so the header alone must let a reader find the record.
 
-The report may name models, agents and tools, because it stays in the record.
+The report may name models, agents and tools: it stays in the record.
 
 ## Template
 
@@ -59,12 +59,12 @@ Findings. Per pass of the run, each finding by bucket with its file, summary and
 
 Checks. The source of the checks: the request, the manifest bundle or `.reimagine.json`. Each check run, with its command and result. Each check not run, with its exact command and the reason; `denied` only for a refused permission. With no source, that no check ran. Then one line on what the reviews could not run: the sum of their `denials` and each distinct call of their `denied` lists, or `none refused`.
 
-Commits and pushes. Each commit of the run with its full sha and subject, and whether it was pushed or is kept local only, from `git ls-remote <r> refs/heads/<branch>` and the record, never from memory; a kept commit this run pushed, with the pass that made it. After `blocked`, every pushed commit and every commit kept local, an earlier run's included. When the run pushed to a branch that has an open pull request, one line says that the description was written before these commits and what to bring up to date in it: what changed and the checks run.
+Commits and pushes. Each commit of the run with its full sha and subject, and whether it was pushed or is kept local only, from `git ls-remote <r> refs/heads/<branch>` and the record; a kept commit this run pushed, with the pass that made it. After `blocked`, every pushed commit and every commit kept local, an earlier run's included. When the run pushed to a branch that has an open pull request, one line says that the description was written before these commits and what to bring up to date in it: what changed and the checks run.
 
 Open findings. For `unconverged`, each open finding by file and summary (`steps/3-next.md`, Decide), and the cap or failure that ended the run, by name. A `budget` cap is named as the next pass not started because the run budget could not hold it.
 
 Blocked or stopped. What is blocked, or the question with both positions; where the work is: the branch, the pull request link, the head and the paths left as they are; what would unblock it; and the exact commands in order, ending with the request that runs the gate again, such as `/gate PR <n>`. A budget that ran out is given with its value. A check still failing after three fixes is named here and under Checks. When a fix round's edits stay in the tree, the commands give both ways to the clean tree the next run needs: keeping them, the check by hand, `git add -- <path>` per path, the commit and the push; or dropping them, `git checkout -- <path>` per tracked path and `rm -- <path>` per new file, and the pass repeats from its saved reviews. A kept commit, or a `.reimagine.json` committed and pushed to raise `gate.timeouts.check` after a check past its budget, starts a new sequence.
 
-Log. Each review with its slug, models, duration, cost, denial count and notes, the notes as the reviewer wrote them; each repair of a `match`; each reader call with its batch's size and whether it was retried; each implementer call with its group's files, the tests it added, none shown to fail, its `duration_ms` and the `date` outputs kept around it; each late notice; and the elapsed time against the run budget.
+Log. Each review with its slug, models, duration, cost, denial count and notes, the notes as the reviewer wrote them; each repair of a `match`; each dropped element; each reader call with its batch's size and whether it was retried; each implementer call with its group's files, the tests it added, none shown to fail, its `duration_ms` and the `date` outputs kept around it; each late notice; and the elapsed time against the run budget.
 
 Return to `steps/4-publish.md`.

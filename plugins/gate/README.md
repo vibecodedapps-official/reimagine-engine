@@ -83,7 +83,7 @@ Unknown keys and bad values are reported and ignored. A file that does not parse
 
 Forges. On GitHub the gate takes a pull request or a branch, and judges before each push whether it triggers a deploy, from the workflow files under `.github/workflows`. On any other host, such as Azure DevOps or a local remote, it takes a branch only and has no file to read a deploy from, so it asks once before each target's first push. With nobody to answer, as in a `claude -p` run, the run stops at that question with its fix committed and not pushed, and the record names the commit. `"ask-push": false` drops the question, which a run that must finish alone on such a host needs.
 
-An untracked `.reimagine.json` is added to the repository's git exclude file, which all its worktrees share, so it does not make the tree dirty; a tracked one is read as it is. To commit the file after that, use `git add -f .reimagine.json`. Git can overwrite an excluded file when it checks out a branch that tracks one, so keep a copy if a branch of yours commits it.
+An untracked `.reimagine.json` is added to the repository's git exclude file, which all its worktrees share, so it does not make the tree dirty; a tracked one is read as it is. To commit the file after that, use `git add -f .reimagine.json`. Where the run's checkout or fast-forward would overwrite an excluded file, as on a branch that commits one, the run ends `blocked`, naming it.
 
 ## How a run ends
 

@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## guard 0.1.9 - 2026-12-04
+
+- `guard.mjs` no longer exports `MARK`, `labelOf` and `check`, nor `ask.mjs` its `main`, which nothing imports, and the comment above `remotesFrom` says it reads the output of `git remote -v`. What guard does is as before. Its tests leave the line caps and ASCII of the two scripts to lint, and the test of more than 16 candidate directories holds the clock still, since its 32 git calls ran past the budget of one decision in a whole run of the suite and the test failed there while it passed alone.
+
 ## loop 0.1.41 - 2026-12-04
 
 - The loop redacts credentials from every text that leaves a run, whatever the answer to the credentials question: the pull request body, comments, ticket records, the committed plan snapshot, the handoff and the manifest. `keep` now covers the local record and the subagent briefs alone. After `keep` nothing was redacted, so a credential in ticket text could reach the pull request, a ticket comment, an attached record and the committed copy of the plan.

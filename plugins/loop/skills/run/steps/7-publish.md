@@ -28,7 +28,7 @@ Commit the work of each slice whose closing commit is not yet on the branch, one
 - Stage paths by name only. Never run `git add -A` or `git add .`.
 - Before each commit run `git -C <checkout> diff --cached --name-only` and confirm the list is exactly the commit's paths, the slice's or the fix's below, and holds nothing under `.reimagine/`. Unstage anything else with `git -C <checkout> restore --staged <path>`.
 
-After the slice commits, a path that `git status --porcelain` still lists is a fix that Step 5 or 6 made in the files of a slice committed before: commit those paths together as one commit under the rules above, and log it like a slice commit.
+After the slice commits, each path that `run.md` logs as edited by a Step 5 or 6 fix in the files of a slice committed before, and that `git status --porcelain` still lists, is committed: those paths together as one commit under the rules above, logged like a slice commit. Any other path stays unstaged.
 
 With `.reimagine.json` `commit: true`, commit the snapshot after the slice commits and before the first push, as `record.md`, Commit snapshot, says. Its staged list is exactly its two paths.
 

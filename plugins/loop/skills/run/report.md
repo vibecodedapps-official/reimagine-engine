@@ -123,7 +123,7 @@ For `blocked`, `stopped` and `prepared`:
 
 For `prepared`, also give the branch, the commit state, each draft ticket with the command or tool that files it (the Open items section), the instruction to add each filed ticket to the body's Follow-ups before publishing, and the exact commands in order:
 
-1. `git add <paths>`
+1. `git add <paths>`, with the paths of the slices that have no `commit` in `steps.json`; left out, with the next item, when Step 7.1 committed every slice
 2. `git commit`
 3. `git push -u <remote> <branch>`
 4. `gh pr create --title "<title>" --body-file <absolute path of the body file> --base <base>`, with `--head <branch>` on a continued branch; for a continued branch with one open pull request, `gh pr comment <pr> --body-file <absolute path>` instead, preceded by `gh pr edit <pr> --body-file <absolute path of the body file>` when this loop opened that pull request; on a non-GitHub host, in place of a `gh` command, the title, the source and the target branch, the absolute path of the body file to paste as the pull request's description, the absolute path of the `comment-<n>.md` file to post as its first comment when there is one (with several repositories, each file with the repository it goes with), and the note that the pull request opens, and its work items are linked, with that host's own tooling.

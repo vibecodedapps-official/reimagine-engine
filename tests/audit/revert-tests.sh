@@ -417,9 +417,10 @@ export REVERT_TESTS_TICK
 ok
 verdicts '- `tests/test_stubborn.sh`: does not pass at head (timed out)\n'
 status tests/test_stubborn.sh > "$tmp/st"
-# On Windows the group has no TERM and no grace: it is ended by id at the deadline.
+# On Windows the group has no TERM and no grace: it is ended by id at the deadline, and the
+# duration includes that stop, a PowerShell start among it, so it can reach far past 9.
 if [ -n "$win_t" ]; then
-	grep -qx -- '- Exit status: timed out after [2-9] seconds (exit status 0)' "$tmp/st" ||
+	grep -qxE -- '- Exit status: timed out after ([2-9]|[1-5][0-9]) seconds \(exit status 0\)' "$tmp/st" ||
 		mismatch "$case_id: status [$(cat "$tmp/st")]"
 else
 	grep -qx -- '- Exit status: timed out after 1[2-9] seconds (exit status 137)' "$tmp/st" ||
@@ -434,7 +435,7 @@ ok
 verdicts '- `tests/test_stubborn.sh`: does not pass at head (timed out)\n'
 status tests/test_stubborn.sh > "$tmp/st"
 if [ -n "$win_t" ]; then
-	grep -qx -- '- Exit status: timed out after [2-9] seconds (exit status 0)' "$tmp/st" ||
+	grep -qxE -- '- Exit status: timed out after ([2-9]|[1-5][0-9]) seconds \(exit status 0\)' "$tmp/st" ||
 		mismatch "$case_id: status [$(cat "$tmp/st")]"
 else
 	grep -qx -- '- Exit status: timed out after [2-9] seconds (exit status 137)' "$tmp/st" ||

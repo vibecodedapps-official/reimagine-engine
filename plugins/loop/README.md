@@ -21,7 +21,7 @@ The bare `/loop` is Claude Code's own interval skill, so it does not start this 
 
 Phrases the loop recognizes:
 
-- `plan only`: write and review the plan, change nothing, stop.
+- `plan only`: write and review the plan, change nothing in your checkout, stop.
 - `do not publish`: build and check, then print the commands that push and open the pull request.
 - `confirm the plan`: pause after the plan review and wait for a clear yes. A change you describe gets another review round and the question again; any other reply ends the run `plan-only`.
 - `continue <branch>`: resume that branch and its record. Without a ticket, a file or a description, the run takes up the record's own.
@@ -58,7 +58,7 @@ An item from a file, a text or a Salesforce case is filed on the primary reposit
 
 Each run keeps its files in `.reimagine/loop/<branch-slug>/` in your checkout, or in its main checkout when `primary <path>` names a linked worktree: the inputs as fetched, the plan, a log, a completion record, and the report. The directory is excluded through `.git/info/exclude`, never `.gitignore`, and is never committed. Run the loop again on that branch and it reads the record and continues.
 
-When a file marked skip-worktree or assume-unchanged differs from its committed copy in a clean main checkout, the run works in a detached worktree beside the checkout, `<checkout-name>-reimagine-<branch-slug>`, and keeps it. The report names it with the command that removes it. Outside such a worktree, a plan that would edit a file marked that way ends the run `blocked`, since git does not show the edit. In a linked worktree, a marked file that differs ends the run `blocked` at the start.
+When a file marked skip-worktree or assume-unchanged differs from its committed copy in a clean main checkout, the run works in a detached worktree beside the checkout, `<checkout-name>-reimagine-<branch-slug>`, a plan-only run too, and keeps it. A later run on that branch reuses it while it is detached and clean; any other folder at that path ends the run `blocked`. The report names it with the command that removes it. Outside such a worktree, a plan that would edit a file marked that way ends the run `blocked`, since git does not show the edit. In a linked worktree, a marked file that differs ends the run `blocked` at the start.
 
 ## The handoff and the manifest
 
@@ -95,7 +95,7 @@ The `gate` key belongs to the gate plugin and is skipped without a report. Any o
 ## How a run ends
 
 - `done`: the pull request is open, CI is green or not applicable, and the report is written.
-- `plan-only`: the plan was reviewed and nothing changed, or the plan confirmation got neither a clear yes nor a change.
+- `plan-only`: the plan was reviewed and nothing in your checkout changed, or the plan confirmation got neither a clear yes nor a change.
 - `prepared`: everything through the checks is done and nothing was pushed; the report has the exact commands.
 - `blocked`: a blocking defect, a denied permission (one denied while publishing, before anything is pushed, ends `prepared`), a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
 - `stopped`: a question the run could not settle, before any branch was created.

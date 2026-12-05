@@ -8,7 +8,7 @@ The worktree path is `<checkout-parent>/<checkout-name>-reimagine-<branch-slug>`
 
 Do Step 0.5's work first, in the record root (`record.md`, Location): add the `.reimagine/` exclude and create the record directory. The record then exists before the worktree does, and from then a stop writes the report.
 
-Create the worktree detached at the start commit (Step 0.2): `git worktree add --detach <path> <start commit>`.
+Create the worktree detached at the start commit (Step 0.2): `git worktree add --detach <path> <start commit>`. When the path exists, reuse it only when `git worktree list --porcelain` lists it as a worktree of this repository with a `detached` line, as an earlier run on this branch leaves it, and `git -C <path> status --porcelain` prints nothing: move it with `git -C <path> switch --detach <start commit>`. Any other path that exists ends the run `blocked`, naming it.
 
 Record two roots in `run.md`:
 
@@ -20,7 +20,7 @@ Record two roots in `run.md`:
 - Run every git command for the primary as `git -C <checkout>`.
 - Run every other command that acts on its tree (checks, `git add -N`, `gh` calls that read its branch) in one Bash call as `cd <checkout> && <command>`, with absolute paths. A bare `cd` that outlives the call is never used.
 - Install dependencies in the worktree before the baseline, with the install the repository names, under the `check` budget. When no install is known and a check fails for that reason, the check is "not run" in the worktree, not a baseline failure.
-- A continued branch checked out in the session's checkout cannot be checked out in the worktree. Step 0.2 detached the session in place; if the session is still on the branch, end the run `blocked`.
+- In a run that builds, a continued branch checked out in the session's checkout cannot be checked out in the worktree: Step 0.2 detached the session in place, and if the session is still on the branch, end the run `blocked`. A plan-only run plans in the worktree detached at the start commit and never checks out the branch.
 - The worktree switches to the branch at Step 3.7.2, after Step 0.2 fast-forwarded a behind local branch with `git fetch . refs/remotes/<remote>/<branch>:refs/heads/<branch>`.
 - Name `<checkout>` as the only checkout in every implementer brief.
 - Diff reviews read `<record>/diff.patch`, written from `git -C <checkout> diff <merge-base>` after `git -C <checkout> add -N`. Step 5 uses the `opus` stand-in, because `code-review` reviews only the session's checkout.
@@ -28,6 +28,6 @@ Record two roots in `run.md`:
 
 ## At the end
 
-Keep the worktree. The report names it and the command `git worktree remove <path>`. When a handoff names the worktree, it must stay until the audit has run.
+Keep the worktree; a later run on the branch reuses it as Creating it says. The report names it and the command `git worktree remove <path>`. When a handoff names the worktree, it must stay until the audit has run.
 
 Return to Step 0.3 in `steps/0-preflight.md`.

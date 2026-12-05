@@ -389,7 +389,7 @@ test('R406: more than 16 candidate directories make the text unresolved', () => 
     [shell(C, `${cds(16)}; git push`), UNRES],
     [shell(C, `${cds(16)}; git -C ${A} push`), APP],
     [shell(C, `${cds(16)}; git status`), null],
-  ]);
+  ], deps(MAIN, { now: () => 0 }));
 });
 
 test('R406: curl, wget and PowerShell write signs: clusters, prefixes, config files and defaults', () => {

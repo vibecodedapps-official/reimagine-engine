@@ -1,6 +1,6 @@
 # CI watch
 
-Read this file from Step 7.3 in `steps/7-publish.md`, after the pull request is open and the first push has returned. It holds items 1 to 4 of Step 7.3; item 5 (repair) is in `steps/7-publish.md`. `<host>` is the host recorded at Step 0, `github.com` included. `<n>` is the pull request number, `<base>` its base branch, `<sha>` a commit sha. `{owner}` and `{repo}` stay as written; `gh` fills them from the repository of the directory the call runs in, so with a named checkout write the owner and name of its repository in their place (Step 0, Primary checkout, item 2), as for an additional repository (`multi-repo.md`).
+Read this file from Step 7.3 in `steps/7-publish.md`, after the pull request is open and the first push has returned, or when `record.md`, An existing record, item 8, sends a run with no new work here. It holds items 1 to 4 of Step 7.3; item 5 (repair) is in `steps/7-publish.md`. `<host>` is the host recorded at Step 0, `github.com` included. `<n>` is the pull request number, `<base>` its base branch, `<sha>` a commit sha. `{owner}` and `{repo}` stay as written; `gh` fills them from the repository of the directory the call runs in, so with a named checkout write the owner and name of its repository in their place (Step 0, Primary checkout, item 2), as for an additional repository (`multi-repo.md`).
 
 ## 1. Reads
 
@@ -73,4 +73,4 @@ The result is green when all of these hold:
 
 A result still pending past the `ci` budget (45 minutes by default) ends the run `blocked`. The result is not applicable only when nothing is required, applicable or expected, and nothing was seen within two minutes.
 
-Return to Step 7.3 item 5 in `steps/7-publish.md`.
+Return to Step 7.3 item 5 in `steps/7-publish.md`, or to `record.md`, An existing record, item 8.

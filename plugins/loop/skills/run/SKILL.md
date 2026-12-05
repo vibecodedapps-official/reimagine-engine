@@ -223,7 +223,7 @@ Read each file at its point and not before. A sentence that only says where a la
 - `risk.md`: at Step 1.6, and whenever the floor is judged.
 - `record.md`: at Step 0.2 when the run's record directory exists, else at Step 0.5.
 - `tickets.md`: once per run, before any body or comment is written: in Step 7.2 after the first push has returned; or, on a run that ends `prepared`, before its body file is written (Step 7's opening, a denial before the first push, the end of Step 6 on `other`).
-- `ci-watch.md`: at Step 7.3.
+- `ci-watch.md`: at Step 7.3, and where `record.md`, An existing record, item 8, says.
 - `multi-repo.md`: at the start of Step 0 when the request says "also edit", or when Step 1.2 adopts a repository.
 - `worktree.md`: when the exception of Step 0.3 applies, before the worktree is created.
 - `pr-body.md`: when Step 7 writes a pull request body, a continued pull request comment or a ticket comment, or, on `other`, at the end of Step 6.

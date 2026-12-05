@@ -146,7 +146,9 @@ restate the finding schema or the output contract.
       `- <path> (<n> blocks not parsed)`, or `- <kind> <scope>: no file` for a record
       whose path is `-`. A well-formed finding of a failed file keeps its section with the
       state `no verdict: output failed` and no verdict credit.
-   3. Append to `tmp/ledger5.md`, after the script's output, always both sections and in
+   3. When `build5` exited nonzero, run `rm -f <run dir>/tmp/ledger5.md`, since the
+      redirect made it anyway, and go to sub-step 5. Otherwise append to
+      `tmp/ledger5.md`, after the script's output, always both sections and in
       this order: `## Map corrections applied` (each `.r2.md` file and its lines) and
       `## Map corrections not applied` (each rejected or one-round correction with its
       reason). An empty one has the body `none`. They are judged, so the script does not

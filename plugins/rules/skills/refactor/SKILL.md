@@ -66,7 +66,7 @@ When the report has at least one bundle, ask one question: write the ticket file
 
 On a yes, write one file per bundle in that directory. Name each ticket file `refactor-<time>-<n>.md`, where `<time>` is the output of `date -u +%Y%m%d-%H%M%S`, which may prompt once, and `<n>` is the bundle's number, so no earlier run's ticket has its path.
 
-A ticket is Markdown and self-contained, so the loop needs nothing else. It holds the bundle's goal; each finding with its location, the quoted rule, what the code does and the change; the done condition; the release it needs, when the bundle names one; and the repository's checks by command, taken from its instruction files or manifest.
+A ticket is Markdown and self-contained. It holds the bundle's goal; each finding with its location, the quoted rule, what the code does and the change; the done condition; the release it needs, when the bundle names one; and the repository's checks by command, taken from its instruction files or manifest. The loop runs only the checks it finds itself: the `checks` of `.reimagine.json`, else the manifests' commands and CI jobs. So a check named only in an instruction file goes in the ticket as a change: add it to the `checks` of `.reimagine.json`. Where that list is new, it names the other checks too, since a `checks` list replaces what the loop finds.
 
 Then print, one per bundle, the line `reimagine loop <absolute path of the ticket file>, thorough`. Say to run one bundle at a time, each on its own new branch, never continuing a branch that merged.
 

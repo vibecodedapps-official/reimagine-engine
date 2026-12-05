@@ -50,7 +50,9 @@ and the ledger files for duplicate checks only.
      `offset` and `limit`, each page from the line after the last one shown, also when
      the tool showed a page only in part. A page the tool refuses is read again from the
      same offset with half the limit, down to one line. Stop at the line count; an empty
-     last line may follow it.
+     last line may follow it. When the file ends before the count, or a page shows lines
+     past it, read to the real end and give the file with both counts on a line above
+     `consumed:`.
    - Never read whole a ledger file your prompt names "for duplicate checks only". To
      open a section of it, run Grep on that file alone, with content output and line
      numbers, for the section's first line, the pattern anchored to the whole line: in
@@ -69,7 +71,7 @@ and the ledger files for duplicate checks only.
      backticks: a hit with an odd number of those lines above it is inside a fence, and
      you read from the hit outside a fence.
    - Before you write, check that each file you read whole was read from line 1 through
-     its line count with no gap. When you cannot read a file to its end, or the tool
+     its last line with no gap. When you cannot read a file to its end, or the tool
      refuses a single line, the merge fails: write no items, write the reason, and end
      the file with `status: failed at <file>:<line>`, `<line>` the first line not read.
      An instruction source your prompt names is not one of these files: read what the tool

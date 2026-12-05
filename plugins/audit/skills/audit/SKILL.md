@@ -230,6 +230,7 @@ The ignored base prefix is `<run dir>/baseline/<name>` until a check passes afte
 
 Judge the exit status:
 
+- `4`: the call was mistyped, and the script printed its usage. Run it again once as written above; a second `4` ends the run `blocked`.
 - `2`: the boundary could not be checked. End the run `blocked`.
 - `1`: a `blocked` line, a change to tracked or untracked files, refs, index, stash or config. End the run `blocked`. The hash walk is fatal.
 - `3`: only `remote-ref`, `local-branch` or `ignored` lines. Judge each as below.

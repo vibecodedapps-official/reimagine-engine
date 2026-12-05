@@ -85,9 +85,10 @@
 # of a blocked line.
 #
 # Exit status, the first that holds:
-#   2  a collection or comparison step failed, or the arguments are wrong (one line on
-#      stderr; nothing is printed on stdout), except the optional `touched` walk,
-#      whose `find` errors are printed and ignored
+#   4  the arguments are wrong (the usage on stderr; nothing is printed on stdout)
+#   2  a collection or comparison step failed (one line on stderr; nothing is printed
+#      on stdout), except the optional `touched` walk, whose `find` errors are printed
+#      and ignored
 #   1  a `blocked` line was printed
 #   3  only `remote-ref`, `local-branch` or `ignored` lines were printed
 #   0  otherwise (`touched` lines may be printed)
@@ -127,7 +128,7 @@ die() {
 usage() {
 	echo "usage: readonly.sh snapshot <repo> <run dir> <out prefix>" >&2
 	echo "       readonly.sh check <repo> <run dir> <baseline prefix> <ignored base prefix> <out prefix>" >&2
-	exit 2
+	exit 4
 }
 
 # normprefix <prefix>: print the prefix as an absolute path whose directory part is

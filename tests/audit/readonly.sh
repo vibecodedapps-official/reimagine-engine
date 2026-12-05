@@ -48,6 +48,7 @@
 # 43 a second worktree whose folder is gone, its branch moved in the audited checkout
 # 44 a partial clone, as a submodule or at the top level, by a promisor remote or by
 #    extensions.partialclone; a promisor remote set to false is no partial clone
+# 45 a call with the wrong arguments
 #
 # Prints one line per mismatch, then `readonly test: ok` when there were none. Exit 0
 # when every case matches, otherwise 1.
@@ -738,6 +739,19 @@ expect "case 44, promisor false" 0 '' ''
 git -C "$A" config extensions.partialclone origin
 ro snapshot "$A" "$R" "$R/b2"
 expect "case 44, extensions.partialclone" 2 '' 'readonly: partial clones are not supported\n'
+
+# 45. a call with the wrong arguments: the usage on stderr and exit 4, not 2, so the run
+# can tell its own slip from a boundary that could not be checked.
+case_id="case 45"
+usage_err='usage: readonly.sh snapshot <repo> <run dir> <out prefix>\n       readonly.sh check <repo> <run dir> <baseline prefix> <ignored base prefix> <out prefix>\n'
+ro
+expect "case 45, no mode" 4 '' "$usage_err"
+ro snap "$R" "$R" "$R/b"
+expect "case 45, unknown mode" 4 '' "$usage_err"
+ro snapshot "$A" "$R"
+expect "case 45, snapshot with two arguments" 4 '' "$usage_err"
+ro check "$A" "$R" "$R/b" "$R/b"
+expect "case 45, check with four arguments" 4 '' "$usage_err"
 
 if [ "$bad" -gt 0 ]; then
 	exit 1

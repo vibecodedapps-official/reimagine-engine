@@ -38,7 +38,7 @@ You orchestrate one run: read the request, plan, have the plan reviewed, have So
 
 ## Reading the request
 
-The request is the words that came with the invocation: "reimagine loop #12 and #15", "run the loop on AB#4567, plan only", or the same words after `/loop:run`. The bare `/loop` is the host's interval skill and is not this one. There are no flags: a token starting with `--` is prose, and the reading block shows how you read it.
+The request is the words that came with the invocation: "reimagine loop #12 and #15", "run the loop on AB#4567, plan only", or the same words after `/loop:run`. The bare `/loop` is the host's interval skill and is not this one. There are no flags: a token starting with `--` is prose, and the reading block shows how you read it. A path in double quotes is read without them.
 
 Recognized phrases:
 

@@ -215,6 +215,8 @@ adversary runs, `ledger/7.md`, `gate.md`, `converged.md`, and in split mode
    use.
 
    The merger's rules:
+   - Every ledger id and every carried id (a `live/carried/<id>.md` finding, which the
+     ledger need not hold) is absorbed by exactly one item.
    - `agreed`: the reviewers who saw the defect accept it at one severity.
      `contested`: they disagree on its existence or its severity; every position is
      kept with its evidence and no side is picked. `dismissed`: dropped and not
@@ -222,6 +224,7 @@ adversary runs, `ledger/7.md`, `gate.md`, `converged.md`, and in split mode
    - When the ids an item absorbs give the defect more than one site, its
      `recommended change` names every site they give, never a sample or a word such as
      "several".
+   - No severity or label changes without citing the verdict that changed it.
    - An item's gate is `counts` when any id it absorbs counts in `gate.md`. A counted
      item's severity, label and disposition come only from absorbed ids that count; a
      provisional duplicate never raises them.

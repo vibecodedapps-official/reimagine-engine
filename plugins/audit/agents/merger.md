@@ -104,8 +104,8 @@ and the ledger files for duplicate checks only.
      "live result, approved by <who> at <time>".
    - A counted item's severity, label and disposition come only from absorbed ids whose
      `gate.md` line counts; a provisional duplicate in the same item never raises them.
-7. Ids are `C<n>`. When your prompt names an existing `converged.md`, each item it already
-   holds keeps its id. Write every item of `converged.md` in this shape:
+7. Ids are `C<n>` and run in ledger order. When your prompt names an existing
+   `converged.md`, each item it already holds keeps its id. Write every item of `converged.md` in this shape:
 
 ```
 ## C<n>: <title>

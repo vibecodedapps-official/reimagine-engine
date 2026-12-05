@@ -26,7 +26,7 @@ this run will prompt at: the reads of the remote's refs, the record, the child s
 
 1. On GitHub, a `gh` that is not authenticated, tested with the `gh repo view` above, ends the run `blocked`. A branch or a bundle on another host needs no `gh`.
 2. Read a pull request with `gh pr view <n> --json number,url,state,headRefName,baseRefName,isCrossRepository`. One that is merged or closed ends the run `blocked`. One from a fork is an unresolved target: skip it.
-3. A branch target's head is the branch `git rev-parse --abbrev-ref HEAD` prints. `HEAD`, a detached head, ends the run `blocked`.
+3. A bundle's head is its `branch`. Another branch target's head is the branch `git rev-parse --abbrev-ref HEAD` prints; `HEAD`, a detached head, ends the run `blocked`.
 
 ## Clean tree
 
@@ -43,7 +43,7 @@ Where `git status --porcelain -- .reimagine.json` prints an untracked file, firs
 1. Fetch a pull request's head branch with `git fetch <r> +refs/heads/<head>:refs/remotes/<r>/<head>`; a fetch that fails ends the run `blocked`, naming the branch. Fetch a branch target's head the same way when it exists on the remote.
 2. Keep `git rev-parse refs/remotes/<r>/<head>` as the fetched remote head, but only when that fetch found the branch, since a tracking ref can outlive a branch deleted on the remote. Step 2 compares it before every push.
 3. With a fetched remote head and a local branch `<head>`, the local tip must be at or behind it: `git merge-base --is-ancestor refs/heads/<head> refs/remotes/<r>/<head>`. Behind, fast-forward it with `git merge --ff-only --no-overwrite-ignore refs/remotes/<r>/<head>` after the checkout; a fast-forward to its own remote head is not a merge of the always-ask list. Ahead or diverged ends the run `blocked`, naming the branch, with one exception: a tip one commit ahead whose parent is the remote head, when `node "<scripts>/resume.mjs" <absolute passes.json> <tip>`, run on the `passes.json` of this branch's record (The record, item 1) with the tip's full sha, prints `{"unpushed": true}`. That is a commit an earlier run made and did not push, and Resume pushes it. A non-zero exit, as when the branch has no record, gives no exception.
-4. Once the tree is clean, check out the head: `git checkout --no-overwrite-ignore <head>`, or `git checkout --no-overwrite-ignore -b <head> refs/remotes/<r>/<head>` when no local branch exists. A checkout or fast-forward that fails ends the run `blocked`, naming the branch and any file git would overwrite. A branch target is already on its branch.
+4. Once the tree is clean, check out the head: `git checkout --no-overwrite-ignore <head>`, or `git checkout --no-overwrite-ignore -b <head> refs/remotes/<r>/<head>` when no local branch exists. A checkout or fast-forward that fails ends the run `blocked`, naming the branch and any file git would overwrite. Another branch target is already on its branch.
 
 ## The record
 

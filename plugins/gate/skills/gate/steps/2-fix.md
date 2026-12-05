@@ -18,7 +18,7 @@ The brief is the implementer's whole prompt:
 - The group's findings, each with its file, line, summary, failure scenario, `also` and triage reason. The failure scenarios come from the saved review output, the rest from the record and Step 1's summary.
 - The instruction files to read first and the conventions of SKILL.md, Approval scope, rule 1. A rule the host loaded for those files binds too.
 - The checkout path. Every path in the brief is absolute.
-- The line endings to keep, from `git ls-files --eol` on the group's files: an `eol=` attribute is matched; `text` or `text=auto` with no `eol=` allows any ending; otherwise the majority ending of the file's directory, else of the repository. An implementer never changes the endings of a file it edits.
+- The line endings to keep, from `git ls-files --eol -- ":(literal)<path>"...` for the group's files: an `eol=` attribute is matched; `text` or `text=auto` with no `eol=` allows any ending; otherwise the majority ending of the file's directory, else of the repository. An implementer never changes the endings of a file it edits.
 - The scope: change nothing outside the group's files but a test file named for one of them, add nothing the findings do not ask for but, where the repository has tests, a test of each fix that fails without it, and report anything else instead of editing it. No git command that writes, no install, no `gh`, and no background command, since one that ends later wakes the call again.
 - The subagent budget in minutes, and the reply wanted: the files changed, the tests added and anything it could not do.
 
@@ -28,13 +28,13 @@ Take a snapshot before every implementer call, a check fix included, and for a p
 
 When a call returns, write `post-<k>.status`, the same status output, and `post-<k>.hashes`, one line per path the status lists outside `.reimagine/`: the output of `git hash-object --no-filters -- <path>` and then the path, or `deleted` for a path that is gone. For a batch, write them once every call has returned.
 
-After a failed call, compare the tree with the snapshot, for a batch once every call has returned. Restore every path that was clean before the call and is now new or changed, the group's own files included: a tracked file with `git checkout -- <path>`, an untracked non-ignored file by deleting it. Never touch an ignored path or anything under `.reimagine/`. A path that was already dirty and now differs, or an untracked file whose hash changed, stays and is named in the report. Then end the run `blocked`, naming the call and, when it ran past it, the subagent budget. A failed call is never retried or swapped.
+After a failed call, compare the tree with the snapshot, for a batch once every call has returned. Restore every path that was clean before the call and is now new or changed, the group's own files included: a tracked file with `git checkout -- ":(literal)<path>"`, an untracked non-ignored file by deleting it. Never touch an ignored path or anything under `.reimagine/`. A path that was already dirty and now differs, or an untracked file whose hash changed, stays and is named in the report. Then end the run `blocked`, naming the call and, when it ran past it, the subagent budget. A failed call is never retried or swapped.
 
 A notice for an implementer call that already returned, its own completion notice included, is not a new call. Log it. Where that call's `post-<k>` files exist, compare the checkout with them, hashing as they were hashed. A group's file that differs, and that no later call, check fix or commit of the run changed, ends the run `blocked`, naming the path, with the tree left as it is. Any other late notice, or one for an agent not launched here, is only logged.
 
 ## Reading the fix
 
-After every call has returned, list the changed paths with `git status --porcelain --untracked-files=all` and read them: `git diff -- <paths>` for tracked files, the file itself for a new one, then `git ls-files --eol -- <paths>`. A new file with the wrong line ending goes back to its implementer once, after a snapshot. A test file a reply names is in its group's files, and a new one in the diff the pass reviewed. A changed file outside every group's files is restored as Snapshots restores a path, and named in the report.
+After every call has returned, list the changed paths with `git status --porcelain --untracked-files=all` and read them: `git diff -- ":(literal)<path>"...` for tracked files, the file itself for a new one, then `git ls-files --eol -c -o -- ":(literal)<path>"...`. A new file with the wrong line ending goes back to its implementer once, after a snapshot. A test file a reply names is in its group's files, and a new one in the diff the pass reviewed. A changed file outside every group's files is restored as Snapshots restores a path, and named in the report.
 
 Then work out the round's `files`, the changed paths, repository-relative with forward slashes, and its `changes`, every kind that applies, in these words only. The diff the pass reviewed is the files of `git diff --name-only <merge-base>...HEAD`, read before the commit. A round that changed nothing has `[]` for both.
 
@@ -58,7 +58,7 @@ A round that changed nothing commits nothing: go to the last section. Where the 
 
 1. The message follows the commit convention of the instruction files and of `git log -n 10 --format=%s`. It names no model, agent, tool, review pass or level, and no term the suite or a run coined. Type no attribution trailer, and keep one the host's attribution setting adds.
 2. An ask-first rule recorded at preflight still prompts before the commit.
-3. Run `git status --porcelain --untracked-files=all` again. A path outside every group's files, such as a file a check regenerated, is restored and named in the report. Stage each path the round changed by name, `git add -- <path>`, one call per path, and confirm that `git diff --cached --name-only` lists exactly those paths.
+3. Run `git status --porcelain --untracked-files=all` again. A path outside every group's files, such as a file a check regenerated, is restored and named in the report. Stage each path the round changed by name, `git add -- ":(literal)<path>"`, one call per path, and confirm that `git diff --cached --name-only` lists exactly those paths.
 4. Make one commit for the pass, `git commit -m <subject>`, with a second `-m <body>` when the convention has a body. A commit that is denied or fails ends the run `blocked`, with the tree left as it is.
 5. Read the sha with `git rev-parse HEAD` and, before anything else, write the pass's `changes`, `files`, `checks` and `commit` in one write, the pass still `running`. Then set each fix-bucket entry of the pass to `fixed` in `findings.json`.
 

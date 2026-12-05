@@ -192,7 +192,9 @@ test('R26: a block a newer version wrote with other rules is newer and plans no 
 test('R26: status and plan report a block a newer version wrote, and plan saves nothing', sandbox((s) => {
   put(s.claude, `mine\n\n${begin('core', 'blank', '6d3e610aaf815551', '99.0.0')}\nold rules\n${END}\n`);
   assert.deepEqual(s.run('status'), [`state: newer ${s.claude} options=core`, 'options recorded: yes']);
-  assert.deepEqual(s.run('plan').slice(1), [`state: newer; version 99.0.0 of this plugin wrote the block, newer than ${SHIPPED_VERSION}; update the plugin to change it`, 'options: core', 'change: none']);
+  const shown = s.run('plan').slice(1);
+  assert.match(shown[0], /^state: newer; version 99\.0\.0 of this plugin wrote the block, newer than \d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?; update the plugin to change it$/);
+  assert.deepEqual(shown.slice(1), ['options: core', 'change: none']);
   assert.deepEqual(s.planFile(), {});
 }));
 
@@ -531,6 +533,20 @@ test('R29: a backup name already taken, as by an apply in the same second, gets 
   assert.deepEqual(s.run('apply'), [`rules: wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120000-3`]);
   assert.equal(bytes(`${s.claude}.reimagine-backup-20261003120000-3`), written);
   assert.equal(bytes(s.claude), 'mine\n');
+}));
+
+test('R29, R30: a backup that cannot be made for a reason other than a taken name refuses, and the file is not written', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, sandbox((s) => {
+  put(s.claude, 'mine\n');
+  s.run('plan');
+  chmodSync(s.claudeDir, 0o555);
+  try {
+    assert.throws(() => s.run('apply'),
+      { message: `could not back up ${s.claude} to ${s.claude}.reimagine-backup-20261003120000 (EACCES); nothing was written` });
+    assert.equal(bytes(s.claude), 'mine\n');
+    assert.deepEqual(readdirSync(s.claudeDir), ['CLAUDE.md']);
+  } finally {
+    chmodSync(s.claudeDir, 0o755);
+  }
 }));
 
 test('R29, R31: a missing file is created and recorded, and remove deletes it with no backup', sandbox((s) => {

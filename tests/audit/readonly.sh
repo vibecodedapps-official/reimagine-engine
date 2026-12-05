@@ -21,7 +21,7 @@
 #  3 tracked file restored             9 a local config key
 #  4 ignored file appended            10 run directory inside an ignored directory
 #  5 ignored file deleted             11 second check, ignored base moved
-#  6 same-size rewrite, same second   12 usage and baseline errors
+#  6 same-size rewrite, same second   12 baseline errors
 # 13 submodule: ignored file added    17 nested repo: HEAD moves
 # 14 submodule: tracked file edited   18 upstream ref moves
 # 15 dirty submodule edited again     19 run directory in other letters

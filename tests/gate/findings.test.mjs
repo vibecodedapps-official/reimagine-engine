@@ -376,7 +376,7 @@ describe('review outputs', { concurrency }, () => {
   });
 
   test('a fenced block that does not qualify is skipped and the scan goes on', async () => {
-    const missingKey = '[{"file": "a.mjs", "line": 1, "summary": "no scenario"}]';
+    const missingKey = '[{"file": "a.mjs", "line": 1, "failure_scenario": "it breaks"}]';
     const second = REPLY(`\`\`\`json\n{"file": "a.mjs"}\n\`\`\`\n\n\`\`\`json\n${missingKey}\n\`\`\`\n\n\`\`\`json\n[${FINDING_JSON('b.mjs', 'It breaks')}]\n\`\`\``);
     const dir = kase([], { 'reply.md': second });
     const summary = succeeded(await run(dir, '1', 'findings.json', 'reply.md'));
@@ -389,13 +389,42 @@ describe('review outputs', { concurrency }, () => {
   });
 
   test('an array that holds a finding keeps its findings and drops each other element with a line on stderr', async () => {
-    const reply = REPLY(`\`\`\`json\n[${FINDING_JSON('a.mjs', 'One')}, {"file": 123, "summary": "s", "failure_scenario": "f"}, ${FINDING_JSON('b.mjs', 'Two')}, {"file": "c.mjs", "summary": "no scenario"}]\n\`\`\``);
+    const reply = REPLY(`\`\`\`json\n[${FINDING_JSON('a.mjs', 'One')}, {"file": 123, "summary": "s", "failure_scenario": "f"}, ${FINDING_JSON('b.mjs', 'Two')}, {"file": "c.mjs", "failure_scenario": "f"}]\n\`\`\``);
     const dir = kase([], { 'reply.md': reply });
     const r = await run(dir, '1', 'findings.json', 'reply.md');
-    assert.equal(r.stderr, 'findings: warning: reply.md: element 2 is not a finding and is dropped\nfindings: warning: reply.md: element 4 is not a finding and is dropped\n');
+    assert.equal(r.stderr, 'findings: warning: reply.md: element 2 is not a finding and is dropped: {"file":123,"summary":"s","failure_scenario":"f"}\nfindings: warning: reply.md: element 4 is not a finding and is dropped: {"file":"c.mjs","failure_scenario":"f"}\n');
     assert.equal(r.status, 0);
     assert.deepEqual(JSON.parse(r.stdout).findings.map((f) => f.id), ['a.mjs|one', 'b.mjs|two']);
     assert.deepEqual(Object.keys(JSON.parse(ledgerText(dir)).findings), ['a.mjs|one', 'b.mjs|two']);
+  });
+
+  test('the line of a dropped element ends with its JSON text cut to 200 characters', async () => {
+    const reply = REPLY(`\`\`\`json\n[${FINDING_JSON('a.mjs', 'One')}, {"file": 5, "summary": "${'a'.repeat(300)}"}]\n\`\`\``);
+    const dir = kase([], { 'reply.md': reply });
+    const r = await run(dir, '1', 'findings.json', 'reply.md');
+    assert.equal(r.status, 0);
+    assert.equal(r.stderr, 'findings: warning: reply.md: element 2 is not a finding and is dropped: {"file":5,"summary":"' + 'a'.repeat(179) + '\n');
+  });
+
+  test('an element with a file and a summary and no failure_scenario is a finding with a null one', async () => {
+    const reply = '```json\n[{"file": "src/a.js", "line": 3, "summary": "null deref when x is empty"}, {"file": "README.md", "summary": "typo", "failure_scenario": "it reads wrong"}]\n```\n';
+    const dir = kase([], { 'reply.md': reply });
+    const r = await run(dir, '1', 'findings.json', 'reply.md');
+    assert.equal(r.stderr, '');
+    assert.deepEqual(JSON.parse(r.stdout).findings.map((f) => [f.id, f.line, f.failure_scenario]), [
+      ['src/a.js|null deref when x is empty', 3, null],
+      ['README.md|typo', null, 'it reads wrong'],
+    ]);
+    assert.deepEqual(Object.keys(JSON.parse(ledgerText(dir)).findings), ['src/a.js|null deref when x is empty', 'README.md|typo']);
+  });
+
+  test('a repeat without a failure_scenario at the same line adds nothing, and one with a scenario is listed', async () => {
+    const bare = '```json\n[{"file": "a.mjs", "line": 3, "summary": "Same"}]\n```\n';
+    const withScenario = '```json\n[{"file": "a.mjs", "line": 3, "summary": "Same", "failure_scenario": "it breaks"}]\n```\n';
+    const dir = kase([], { 'one.md': bare, 'two.md': bare, 'three.md': withScenario });
+    const [finding] = succeeded(await run(dir, '1', 'findings.json', 'one.md', 'two.md', 'three.md')).findings;
+    assert.equal(finding.failure_scenario, null);
+    assert.deepEqual(finding.also, [{ output: 'three.md', line: 3, failure_scenario: 'it breaks' }]);
   });
 
   test('a dropped element is not reported when another output fails the pass', async () => {
@@ -1100,7 +1129,7 @@ describe('validation errors', { concurrency }, () => {
     ['a plain fence', '```\n[]\n```\n'],
     ['an array of strings', '```json\n["a", "b"]\n```\n'],
     ['an object', '```json\n{"findings": []}\n```\n'],
-    ['an element missing a key', '```json\n[{"file": "a.mjs", "line": 1, "summary": "s"}]\n```\n'],
+    ['an element missing a key', '```json\n[{"file": "a.mjs", "line": 1, "failure_scenario": "f"}]\n```\n'],
     ['a block that does not parse', '```json\n[{"file": \n```\n'],
   ]) {
     test(`a stand-in reply with ${name} has no array`, async () => {

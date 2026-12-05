@@ -206,7 +206,7 @@ The skill is named `run`, so it answers as `/loop:run`; the bare `/loop` is the 
 
 ### Reading the request
 
-No flags. The skill makes only the read-only calls that resolve ids (`git remote`, `gh`, `az`, an MCP read, a file read), then prints one block before any other tool call:
+No flags. The skill makes only the read-only calls that resolve ids (`git remote`, `gh`, `az`, an MCP read, a file read), on the checkout "primary <path>" names when there is one, then prints one block before any other tool call:
 
 ```
 Tickets: #68 (gh), AB#4567 (mcp:ado_get_work_item), AB#4580 (unresolved: the work item read failed; paste its text or name a file that holds it; continuing without it)

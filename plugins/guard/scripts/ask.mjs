@@ -489,7 +489,7 @@ export function decide(input, deps = {}) {
   }
 }
 
-export function main({ env = process.env, home = homedir(), platform = process.platform, stdin = () => readFileSync(0, 'utf8') } = {}) {
+function main({ env = process.env, home = homedir(), platform = process.platform, stdin = () => readFileSync(0, 'utf8') } = {}) {
   let reason;
   try {
     const text = stdin();

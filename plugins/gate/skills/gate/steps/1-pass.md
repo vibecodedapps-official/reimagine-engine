@@ -30,7 +30,7 @@ cd <root> && env -u CLAUDECODE MSYS_NO_PATHCONV=1 claude -p "/code-review <level
 ```
 
 - `[ <path>]` is the group's paths and is absent for the group `all`. `[,Bash(<check>*),PowerShell(<check>*)...]` adds the two entries per command of the run's checks.
-- `<reviewer>` is `gate.models.reviewer` of the target's configuration. Always pass it, since a child session without `--model` takes the model of its settings files, not the session's.
+- `<reviewer>` is `gate.models.reviewer` of the target's configuration. Always pass it: without `--model` a child session takes the model of its settings files.
 - `MSYS_NO_PATHCONV=1` keeps Git Bash on Windows from rewriting the prompt's leading `/` into a path.
 - Never add `--comment`, `--fix` or `--max-findings`.
 - At most `parallel` reviews run at once. The first ones, in byte order of slug, start in one message; each later one starts in its own call when one ends.
@@ -71,7 +71,7 @@ Before any fix, sort every finding of the pass into one bucket with a one-line r
 1. A finding the script printed with a bucket keeps it and its reason: a regression arrives as `fix`, a carried rejection as `reject`, a returning deferral as `defer`. Sort the rest.
 2. A finding the script marked `new` may be a defect an earlier review worded differently. The summary prints its `candidates`: earlier entries of the same file that no review of this pass reported, nearest line first, then entries of other files that share an identifier with it. When the finding is the same defect as a candidate, it takes what the script gives a returning entry of the candidate's state: `fix` and `regressed` for a fixed one, `reject` and `carried` for a rejected or carried one, `defer` and `deferred` for a deferred one. A match to a regressed entry gives no bucket: sort it with the rest, its state staying `regressed`.
 3. Write each ledger entry's bucket and reason in its `passes.<n>` and set its state: `open` for `fix`, with a regression staying `regressed`, `deferred` for `defer`, `rejected` for `reject`. A matched finding's `match`, `{"of": "<earlier id>", "reason": "<why>"}`, goes in this same write, never a later one.
-4. Write `findings` in the pass entry, `{"<id>": {"bucket": "<bucket>", "reason": "<reason>"}}` for every finding of the pass, a matched one under the earlier id, and write `findings.json`, both before the fix round. Then run `node "<scripts>/findings.mjs" --check <n> <record>/findings.json`, and repair each entry a `findings: warning:` line names, as above.
+4. Write `findings` in the pass entry, `{"<id>": {"bucket": "<bucket>", "reason": "<reason>", "file": "<the summary's file>"}}` for every finding of the pass, a matched one under the earlier id, and write `findings.json`, both before the fix round. Then run `node "<scripts>/findings.mjs" --check <n> <record>/findings.json`, and repair each entry a `findings: warning:` line names, as above.
 
 With more than 30 findings to sort, readers do the reading: read-only Agents at `models.reader`, one per batch of at most 40 findings, all calls in one message, each named in the Log. A reader gets its findings with file, line, summary and failure scenario, each `new` finding's `candidates`, the merge-base, the checkout path, and the instruction files and conventions of SKILL.md, Approval scope, rule 1, and is told to edit nothing, run no git command that writes and start no background command. Per finding it returns:
 

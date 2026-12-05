@@ -1,6 +1,6 @@
 # The record
 
-Nothing under `.reimagine/` is ever staged, and no commit contains a record file. Times in every file are copied from the output of `date -u +%Y-%m-%dT%H:%M:%SZ`.
+Nothing under `.reimagine/` is ever staged, and no commit contains a record file. Times in every file are the output of `date -u +%Y-%m-%dT%H:%M:%SZ`.
 
 ## Files
 
@@ -30,7 +30,7 @@ Pass numbers and the `pre-<k>` counter run across runs, so no run rewrites a fil
   "passes": [
     { "n": 1, "run": 1, "level": "xhigh", "status": "complete", "started": "...", "ended": "...", "reviewed": "<sha>",
       "reviews": [{ "slug": "all", "target": "<sha>...HEAD", "output": "review-1.json", "duration_ms": 119636, "total_cost_usd": 1.23, "denials": 2, "denied": ["Bash: npm --prefix . test", "Bash: node --test tests/"], "models": ["<model id>"], "notes": "The suite could not be run here." }],
-      "findings": { "src/stats.mjs|percentile indexes sorted rank ...": { "bucket": "fix", "reason": "off-by-one inside the change" } },
+      "findings": { "src/stats.mjs|percentile indexes sorted rank ...": { "bucket": "fix", "reason": "off-by-one inside the change", "file": "src/stats.mjs" } },
       "changes": ["inside-diff"], "files": ["src/stats.mjs"], "commit": "<sha>", "head": "<sha>",
       "checks": [{ "command": "npm test", "result": "pass" }],
       "next": { "level": "high", "rule": "otherwise" } }

@@ -32,6 +32,8 @@ Then judge:
 - `gh api --hostname <host> "repos/{owner}/{repo}/commits/<sha>/check-runs?filter=latest&per_page=100"`. Page it when `total_count` exceeds 100.
 - `gh api --hostname <host> "repos/{owner}/{repo}/commits/<sha>/status?per_page=100" --paginate`
 
+A `merge_commit_sha` read that prints `null` or nothing is not a failed read: GitHub has not made the test merge commit yet. At that poll read the head commit's results alone.
+
 For each required workflow: `gh api --hostname <host> "repos/{owner}/{repo}/actions/runs?head_sha=<sha>&per_page=100" --paginate`, matching a run to the required workflow by its workflow path and its repository.
 
 Use only the latest result per context and per check suite.

@@ -137,8 +137,8 @@ from 2, `ledger/mandatory.txt`, and `ledger/6.md`.
      section like any other.
    - `## Additions`: each `### X<n>: <title>` block from `second-opinion/response.md`,
      with `- origin: second-opinion`, copied by shell (awk from the heading to the next
-     `## ` or `### ` line, or a line that is exactly `runs:`, `consumed:`, `opened:` or
-     `status: complete`), never retyped. Their numbers are the
+     line that ends a block (`audit-evidence.md`, Ledger parse rules) or that starts
+     `refused:` or is `none refused`, trailing blanks ignored), never retyped. Their numbers are the
      ones the answer used, after the highest carried `X<n>`. Only the first batch has
      additions.
    - `## Merge verdict (non-binding)`: the answer's verdict per bundle, marked

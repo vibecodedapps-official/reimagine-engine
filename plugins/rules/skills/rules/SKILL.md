@@ -27,7 +27,7 @@ $ARGUMENTS
 
 Anything else: tell the user these are the accepted forms, and stop. Do not run anything.
 
-Put no text from the user into a command except the options list, written with no spaces. In `apply` and `decline`, `<id>` is the twelve characters on the `plan:` line of the last plan output you showed, so the script acts on that plan and no other.
+Put no text from the user into a command except the options list, written with no spaces. In `apply` and `decline`, `<id>` is the twelve characters on the `plan:` line of the last output you showed that holds one, so the script acts on that plan and no other.
 
 Run each command with the Bash tool, which the `allowed-tools` line pre-approves.
 

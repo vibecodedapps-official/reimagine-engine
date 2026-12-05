@@ -899,6 +899,11 @@ bgstart "$R" 'command\tsh\nrun\ttests/test_slow.sh\ntimeout\t60\n'
 unset REVERT_TESTS_DEADLINE
 waitrun
 bgdone 0
+# A work dir still here is reported by checkleft; name first what may hold it.
+if [ -e "$wd" ]; then
+	if [ -n "$win_t" ]; then c_ps=$(ps -W 2> /dev/null); else c_ps=$(ps -eo pid,pgid,ppid,stat,args 2> /dev/null); fi
+	echo "revert-tests test: $case_id: the work dir is there after the run; .err [$(tr '\n' '|' < "$tmp/res.err" 2> /dev/null)], processes [$(printf '%s' "$c_ps" | tr '\n' '|')]"
+fi
 checkleft
 fails 'revert-tests: stopped at the deadline of 2 seconds'
 nosides

@@ -50,10 +50,10 @@ test('R82: Step 0.5 asks git about .reimagine/ with its trailing slash, so an ex
   assert.ok(!text.includes('`git check-ignore -q .reimagine`'));
 });
 
-test('R80: Step 0.3 lists the flagged paths with -z, so a path git would quote is read as it is', () => {
+test('R80: Step 0.3 lists the flagged paths one per line, as the snapshots read git status, so the session can split the list', () => {
   const text = section(PREFLIGHT, '0.3 Clean tree, flagged files, worktree');
   const lists = ticks(text).filter((span) => span.startsWith('git ls-files -v'));
-  assert.deepEqual(lists, ['git ls-files -v -z']);
+  assert.deepEqual(lists, ['git ls-files -v']);
 });
 
 test('R82: every switch and fast-forward of a checkout refuses to overwrite an ignored file the branch tracks', () => {

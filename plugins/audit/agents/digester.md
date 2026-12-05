@@ -50,17 +50,20 @@ and the scope's questions.
    in a directly read tree, or `cat <export path>/<path>` in an export.
    - `<s>` is the 1-based byte where the slice starts, first `<start>+1`; `<line>` is the
      number of its first line, first the line number the chunk file gives.
-   - When the bytes left, `<end>+1-<s>`, are 24,000 or fewer, `<len>` is that count.
-     Otherwise `<len>` is what `<src> | tail -c +<s> | head -c 24000 | sed '$d' | wc -c`
-     prints, so the slice ends at the last LF of the window and splits no line or UTF-8
-     sequence. When it prints 0 the window holds no LF: take the window whole and note in
-     the digest that a line is split there.
+   - A slice holds at most 18,000 bytes and 1,000 lines, so its numbered lines stay under
+     the cut. When the bytes left, `<end>+1-<s>`, are 18,000 or fewer, `<len>` is what
+     `<src> | tail -c +<s> | head -c <bytes left> | head -n 1000 | wc -c` prints.
+     Otherwise `<len>` is what
+     `<src> | tail -c +<s> | head -c 18001 | head -n 1001 | sed '$d' | wc -c` prints, so
+     the slice ends at the last LF within its caps and splits no line or UTF-8 sequence.
+     When it prints 0 the first 18,000 bytes hold no LF: take those 18,000 bytes whole and
+     note in the digest that a line is split there.
    - Read the slice with
      `<src> | tail -c +<s> | head -c <len> | awk -v n=<line> '{print n+NR-1 ":" $0}'`.
      Each line comes back with its number in the file; cite those numbers and never count
      lines yourself. The `<number>:` prefix is not part of the text you quote.
    - Advance `<s>` by `<len>`, and set `<line>` to the last number printed, plus 1 when the
-     slice ended at an LF (a window taken whole continues the same line). A result that
+     slice ended at an LF (18,000 bytes taken whole continue the same line). A result that
      comes back cut is read again with a smaller window. Stop at `<s>` = `<end>+1`.
    Start the digest of a range with one line naming the path, `bytes <start>-<end>`, and
    its first and last line numbers.
@@ -84,9 +87,9 @@ and the scope's questions.
    else, as `## Output contract` allows. Rewriting means writing the whole file again.
 2. Of the commands of `common.md` hard rule 2, Bash runs only the git commands, `rg` and
    `ls`. For a byte range you may also pipe `git show` output, or `cat` of the one file
-   under the export path, through `tail -c +<n>` and `head -c <n>` with at most 24,000
-   bytes, measure with `sed '$d'` and `wc -c`, and number lines with the one `awk`
-   program of step 4. No other pipe stage, no other `sed` or `awk` use, and no test or
+   under the export path, through `tail -c +<n>`, `head -c <n>` with at most 18,001
+   bytes and `head -n <n>` with at most 1,001 lines, measure with `sed '$d'` and `wc -c`,
+   and number lines with the one `awk` program of step 4. No other pipe stage, no other `sed` or `awk` use, and no test or
    lint run.
 3. The Grep and Glob tools run only in an export or in the run directory.
 4. You never ask for or use a live system or a credential. A rule that only a live system

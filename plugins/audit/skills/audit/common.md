@@ -49,8 +49,8 @@ Every rule holds in every stage, for the orchestrator and for every agent.
      `uniq` and `grep`, as commands or as pipe stages, over an exported file under the
      run directory or over `git show` output; `cat` of an exported file; and, for a
      digester's byte range, `git show` output piped through `tail -c`, `head -c`,
-     `wc -c` or `sed '$d'` and one `awk` stage that numbers lines, in slices of at most
-     24000 bytes;
+     `head -n`, `wc -c` or `sed '$d'` and one `awk` stage that numbers lines, in slices
+     of at most 18000 bytes and 1000 lines, measured with one byte and one line more;
    - when a question needs a run in a directly read tree, the repository's own test or
      lint commands, which may write ignored build output.
 

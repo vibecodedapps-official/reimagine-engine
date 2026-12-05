@@ -192,7 +192,7 @@ Numbers are never reused, and 19, 20, 70, 119, 197 to 212, 232 to 236, 269, 280,
 104. **Slice brief.** Each implementer receives its slice from `plan.md`, the files it owns, the acceptance criteria, the checks, the repository's line-ending convention, the subagent budget in force, and the instruction to change nothing outside its files, add nothing the brief does not ask for, and start no background command. The brief says that a test the slice adds must fail with the change it guards undone, and the reply says for each such test whether a run showed that (decision 324). Check: review.
 105. **Slice review.** The orchestrator reviews each slice diff with `git add -N` then `git diff <merge-base> -- <slice files>`, checks line endings with `git ls-files --eol`, and sends findings back; three rounds per slice, then one orchestrator fix; a still-blocking finding ends `blocked`. Check: review.
 106. **Re-evaluation.** After step 4 the risk floor is judged on the actual diff. Check: review.
-107. **Baseline failures.** A check failing on the base is matched by test names, not counts, since some failures are timing-dependent. Check: review.
+107. **Baseline failures.** A check failing at the baseline, taken at the start commit (requirement 102), is matched by test names, not counts, since some failures are timing-dependent. Check: review.
 
 ### Final review (step 5)
 

@@ -52,7 +52,7 @@ and the ledger files for duplicate checks only.
      same offset with half the limit, down to one line. Stop at the line count; an empty
      last line may follow it. When the file ends before the count, or a page shows lines
      past it, read to the real end and give the file with both counts on a line above
-     `consumed:`.
+     your first item.
    - Never read whole a ledger file your prompt names "for duplicate checks only". To
      open a section of it, run Grep on that file alone, with content output and line
      numbers, for the section's first line, the pattern anchored to the whole line: in

@@ -45,6 +45,13 @@ test('R116, R118: every gh command that posts a body passes it with --body-file 
   }
 });
 
+test('R101: the remote head that Step 3.6 reads again names the remote and the branch ref, as Step 7.2 reads it', () => {
+  const text = section(read('steps/4-build.md'), 'Step 3.6 Plan confirmation');
+  const reads = [...text.matchAll(/`([^`]*ls-remote[^`]*)`/g)].map((m) => m[1]);
+  assert.ok(reads.length > 0, 'Step 3.6 reads no remote head');
+  for (const command of reads) assert.equal(command, 'git ls-remote --heads <remote> refs/heads/<branch>');
+});
+
 test('R56: the workflow files Step 7.2 lists for the deploy judgment come from ls-tree with --full-tree, one folder deep, a listing the skill pre-approves', () => {
   const text = section(PUBLISH, '7.2 Push and pull request');
   const lists = [...text.matchAll(/`(git -C <checkout> ls-tree [^`]+)`/g)].map((m) => m[1]);

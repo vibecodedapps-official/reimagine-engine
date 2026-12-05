@@ -34,6 +34,7 @@
 # 27 a linked worktree in an ignored directory of the repo
 # 28 a configured core.fsmonitor hook is not run
 # 29 touched b.txt next to a blocked `a b.txt`  30 one of two identical config lines removed
+# 31 a relative prefix that awk would read as an assignment (k=v/...)
 # 32 an unreadable ignored directory
 # 33 a new branch with its remote and merge config
 # 34 a new branch next to an unrelated config key

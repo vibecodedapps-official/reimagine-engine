@@ -26,6 +26,10 @@
 #   description names the phrase "reimagine audit"; it names each of the nine stage
 #   files and skills/audit/resume.md by path, and every stages/*.md path it mentions
 #   exists under skills/audit/.
+# - No file under skills/, agents/ or commands/ runs a script by an unquoted
+#   ${CLAUDE_PLUGIN_ROOT}/scripts/ path or names GIT_NO_LAZY_FETCH: a shell step is one
+#   command a permission rule can match, so a script runs by a quoted path and nothing
+#   sets a variable before a git command.
 # - skills/audit/handoff.md, skills/audit/live.md, skills/audit/work-items.md, and
 #   skills/audit/resume.md exist.
 # - Every scripts/<name>.sh path that a file under skills/, commands/, or agents/

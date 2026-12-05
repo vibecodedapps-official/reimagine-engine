@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## primer 0.1.39 - 2026-12-04
+
+- `ledger.mjs`, `park.mjs` and `transcripts.mjs` take `refuse`, `slash` and `keyOf` from `primer.mjs` in place of copies of their own, and the comment on the commands of a shell text in `staged.mjs` stands above the function it describes. What primer does is as before.
+
 ## review 0.1.9 - 2026-12-04
 
 - `posts.mjs compare` prints `differs` when the comment a draft's posted id names now holds another text, whatever other comment equals the draft. It printed `posted` with the other comment's id, so the posting step skipped a draft whose own post had been edited.

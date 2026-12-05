@@ -468,7 +468,8 @@ branch to it in the manifest."
       source of truth at its pinned sha:
       - **Direct** when `git -C <repo> rev-parse HEAD` is that sha,
         `git -C <repo> --no-optional-locks status --porcelain --untracked-files=no` is
-        empty, and `git -C <repo> ls-files -v` shows no path tagged `S`, `h` or `s`.
+        empty, and `git -C <repo> ls-files -v | grep -c '^[Shs] '`, the count of paths
+        tagged `S`, `h` or `s`, prints `0`.
         Agents read the checkout (`common.md`, Reading trees and searching). A
         `working-tree` bundle is `direct (working tree)` when `HEAD` is the `parent` of
         step 1c and no `flagged` line was printed; agents search it with

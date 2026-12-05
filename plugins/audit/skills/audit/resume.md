@@ -181,7 +181,8 @@ when the invocation block says `command: resume`; the rules of
    - stage 1, when a tree the brief maps as `direct` fails a direct-read condition now:
      `git -C <repo> rev-parse HEAD` is not the pinned sha,
      `git -C <repo> --no-optional-locks status --porcelain --untracked-files=no` is not
-     empty, or `git -C <repo> ls-files -v` shows a path flagged `S`, `h` or `s`. For a
+     empty, or `git -C <repo> ls-files -v | grep -c '^[Shs] '`, the count of paths
+     flagged `S`, `h` or `s`, prints anything but `0`. For a
      tree mapped `direct (working tree)` the condition is that
      `git -C <repo> rev-parse HEAD` is the recorded `head_parent` and the step 3 build
      printed no `flagged` line, so a path flagged since, in a checked-out submodule too,

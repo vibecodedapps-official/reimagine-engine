@@ -69,7 +69,9 @@ when the invocation block says `command: resume`; the rules of
      `working-tree.sh build <repo>` as stage 1 does, keeping its `flagged` lines for
      step 6; then run
      `readonly.sh check <repo> <run dir> <run dir>/tmp/wt-<name> <run dir>/tmp/wt-<name> <run dir>/tmp/wt-<name>-check`.
-     A refusal from the build, a `blocked` line (exit 1) or exit 2 from either script
+     A refusal from the build, a `blocked` line (exit 1) or exit 2 from either script,
+     an exit 4 of `readonly.sh` counting as exit 2 after its one retry (`SKILL.md`,
+     Read-only check),
      stops resume with the script's lines, so the build never leaves a change that a new
      baseline would absorb. An unchanged working tree and `HEAD` give the recorded sha
      and write back any pruned objects before an agent launches.

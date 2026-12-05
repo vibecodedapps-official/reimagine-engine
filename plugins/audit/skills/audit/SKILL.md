@@ -222,6 +222,8 @@ Stage 1 takes the baseline per audited repository `<name>` in its step 1b, once 
 
 It writes `.marker`, `.status`, `.refs`, `.stash`, `.config`, `.hashes` and `.ignored` under that prefix, walking nested repositories and submodules with `GIT_OPTIONAL_LOCKS=0`. A path git prints quoted, or a partial clone at the top level or nested, a checked-out submodule included, is unsupported and exits 2.
 
+Either call that exits 4 was mistyped, and the script printed its usage: run it again once as written here. A second exit 4 counts as exit 2.
+
 After every stage, stages 1 and 8 included, and before that stage's final entry, create `<run dir>/baseline/<stage>/` and run for each repository:
 
 `sh "${CLAUDE_PLUGIN_ROOT}/scripts/readonly.sh" check <repo> <run dir> <run dir>/baseline/<name> <ignored base prefix> <run dir>/baseline/<stage>/<name>`
@@ -230,7 +232,6 @@ The ignored base prefix is `<run dir>/baseline/<name>` until a check passes afte
 
 Judge the exit status:
 
-- `4`: the call was mistyped, and the script printed its usage. Run it again once as written above; a second `4` ends the run `blocked`.
 - `2`: the boundary could not be checked. End the run `blocked`.
 - `1`: a `blocked` line, a change to tracked or untracked files, refs, index, stash or config. End the run `blocked`. The hash walk is fatal.
 - `3`: only `remote-ref`, `local-branch` or `ignored` lines. Judge each as below.

@@ -355,8 +355,9 @@ branch to it in the manifest."
    b. **Baseline.** Create `baseline/` in the run directory. For each audited repository
       `<name>`, once even when it has several roles, under its first name, run
       `sh "${CLAUDE_PLUGIN_ROOT}/scripts/readonly.sh" snapshot <repo> <run dir> <run dir>/baseline/<name>`
-      (SKILL.md, Read-only check). A non-zero exit ends the run `blocked` with the
-      script's message, since the boundary cannot be checked.
+      (SKILL.md, Read-only check). A non-zero exit, after the one retry of an exit 4 that
+      section gives, ends the run `blocked` with the script's message, since the boundary
+      cannot be checked.
 
    c. **Working-tree head.** For each bundle with `head: working-tree`, run
       `sh "${CLAUDE_PLUGIN_ROOT}/scripts/working-tree.sh" build <repo>`. It builds a commit

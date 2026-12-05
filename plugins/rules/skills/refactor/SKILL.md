@@ -38,9 +38,11 @@ Split the repository into areas, each a cohesive part: a package, a plugin, a to
 
 Each brief quotes verbatim the applicable items from `core.md` and the instruction files that cover the area, names its paths, and asks for findings with evidence: file and line, and what the code does. It also says that a finding rests on the quoted rules and the tree, never on the reviewer's own session instructions or environment, and that an instruction-file sentence the tree contradicts is a finding for `/primer`, not a note. A reviewer changes nothing. Each brief goes in the Agent prompt, never in a file.
 
+Every brief of the run, a reviewer's and a refuter's, asks for reads with the Read, Grep and Glob tools and each `git` read as a call of its own, with no `cd`, pipe or loop, since the permission mode may refuse any other call, and for a line that names what a refused call left unchecked.
+
 ## Second pass
 
-A first reading can find a case held only by the text it proposes to cut. For each area's findings, launch a fresh read-only subagent at model `sonnet` that tries to refute every one: the case the cited text holds, the caller that uses the option, a test that already holds the case, the repository's instruction or recorded decision that permits or chose it, and a quoted rule that does not cover the case when no other item does. Its brief also says that a refutation rests on the quoted rules and the tree, never on the refuter's own session instructions or environment. A finding it refutes is dropped and not shown.
+A first reading can find a case held only by the text it proposes to cut. For each area's findings, launch a fresh read-only subagent at model `sonnet` that tries to refute every one: the case the cited text holds, the caller that uses the option, a test that already holds the case, the repository's instruction or recorded decision that permits or chose it, and a quoted rule that does not cover the case when no other item does. Its brief carries the read rule above and says that a refutation rests on the quoted rules and the tree, never on the refuter's own session instructions or environment. A finding it refutes is dropped and not shown.
 
 ## What to recommend
 

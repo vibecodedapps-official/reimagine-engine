@@ -2,7 +2,7 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
-## audit 0.1.38 - 2026-12-04
+## audit 0.1.38 - 2026-12-05
 
 - A pull request merged by a merge commit is audited against its base as it was just before the merge: stage 1 reads `mergeCommit` with the other pull request fields and pins the base at the merge commit's first parent, and resume resolves the base the same way. The base ref's tip already held the head, so every three-dot diff and list of changed files was empty and the run audited nothing. Any other bundle whose base already holds its head ends the run `blocked` with `bundle <name>: the base already holds the head`. A pull request merged by a squash or a rebase keeps the base ref's tip, as before.
 - `readonly.sh` exits 4 for a call with the wrong arguments, and the session runs such a call again once as the skill writes it before it ends the run `blocked`, at the check, at the stage 1 baseline and in resume. A usage error exited 2, the code for a repository that could not be checked, so a slip in the session's own call ended the run.
@@ -33,7 +33,7 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 - For an item found by reading, `/audit:act` writes the test the item describes when it does not exist yet, runs it before the change and commits it with the group's change; an item skipped at that point, or a group declined, leaves the test in the checkout and act names its path. The step did not say whether act could write that test, and a finding made by reading usually describes one nobody has written.
 - The text is corrected in eight places: the README names `gh`, signed in, for a GitHub pull request or ticket, where it said no tool beyond Git for Windows and `jq` was required; the resume command takes a relative path from the session's directory; both act lines of the report separate their ids by single spaces; a group merger takes each gate from its slice's `gate.md` line; a resume appends its invocation block once, where it was asked to append it a second time; a malformed `live/retired.md` line is repaired by hand, since a resume from stage 5 or lower stops on it; the output contract gives the digester's failed line; and `live.md` names the copy of the Live checks block in `report.md`.
 
-## gate 0.1.29 - 2026-12-04
+## gate 0.1.29 - 2026-12-05
 
 - The checks run once on the reviewed head before the fixes, and a check that fails there is recorded with the names or messages of the tests that failed. After the fixes, a check that failed there and fails again is compared with them: a failure not among them is fixed as any failing check, counting toward the three check fixes, and with none new it is only reported and blocks nothing. One `denied` or `not run` there keeps that result and is not run again. A check that failed before any fix took the three check fixes and ended the run `blocked` with the fixes uncommitted.
 - After a check fix, a check recorded `denied` or `not run` keeps that result and is not run again. The rerun ran the whole list, so a refused check was asked again.
@@ -57,11 +57,11 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 - The minimal manifest writes a branch target's base as `<remote>/<branch>`, as the loop's manifest does. A bare `main` let the audit use a local `main` that could be behind the remote, so it audited upstream commits as part of the change.
 - The skill no longer pre-approves `git config --get`, `gh pr checks` and `gh run list`, which no step runs, and the skill and the README say that `blocked` ends its own target and the next target still runs, and that the audit does not read the verdict a manifest keeps. They said that nothing more is pushed after `blocked` without saying for what, and that the audit reads the verdict.
 
-## guard 0.1.9 - 2026-12-04
+## guard 0.1.9 - 2026-12-05
 
 - `guard.mjs` no longer exports `MARK`, `labelOf` and `check`, nor `ask.mjs` its `main`, which nothing imports, and the comment above `remotesFrom` says it reads the output of `git remote -v`. What guard does is as before. Its tests leave the line caps and ASCII of the two scripts to lint, and the test of more than 16 candidate directories holds the clock still, since its 32 git calls ran past the budget of one decision in a whole run of the suite and the test failed there while it passed alone.
 
-## loop 0.1.41 - 2026-12-04
+## loop 0.1.41 - 2026-12-05
 
 - The loop redacts credentials from every text that leaves a run, whatever the answer to the credentials question: the pull request title, every commit message, the bodies, comments, ticket records, the committed plan snapshot, the handoff and the manifest. `keep` now covers the local record and the subagent briefs alone, and the question says that the texts the run writes for others are redacted either way and that the code it commits is not scanned. After `keep` nothing was redacted, so a credential in ticket text could reach the pull request, a commit message, a ticket comment, an attached record and the committed copy of the plan.
 - A quoted credential value is redacted up to its closing quote. The value ran to the next space, comma or quote, so the part of a quoted value after a space or a comma stayed in the echo and, after `drop`, in every record file.
@@ -103,11 +103,11 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 - The skill and the README say that a wait on a permission prompt counts against the run budget. Nothing said so, and a prompt left unanswered for hours ended a run `blocked` on its budget.
 - The skill, its record file and the README are corrected in five places: the record lives in the record root, not always the main checkout; the README puts the record in the main checkout when `primary <path>` names a linked worktree; `inputs.md` and `run.md` are among the files a later run appends to; the permission statement prints before any fetch and any write but the exclude line of an untracked `.reimagine.json`; and the README says that a plan editing a flagged file outside a worktree ends `blocked`.
 
-## primer 0.1.39 - 2026-12-04
+## primer 0.1.39 - 2026-12-05
 
 - `ledger.mjs`, `park.mjs` and `transcripts.mjs` take `refuse`, `slash` and `keyOf` from `primer.mjs` in place of copies of their own, and the comment on the commands of a shell text in `staged.mjs` stands above the function it describes. What primer does is as before.
 
-## review 0.1.9 - 2026-12-04
+## review 0.1.9 - 2026-12-05
 
 - `posts.mjs compare` prints `differs` when the comment a draft's posted id names now holds another text, whatever other comment equals the draft. It printed `posted` with the other comment's id, so the posting step skipped a draft whose own post had been edited.
 - `posts.mjs leak` and `compare` refuse a draft or a threads file that holds a NUL, naming the file and that it is not UTF-8. A draft written as UTF-16, as a redirect in Windows PowerShell 5.1 writes it, printed `clean` with exit 0 while it held the home path and the user name.
@@ -115,7 +115,7 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 - The skill says a path placeholder stands for the absolute path and each command shows it in double quotes, and the four commands of the posting step that left one bare now quote it. It said the placeholder stands for the path in double quotes, which read literally doubles the quotes most commands put around one. The posting step names the `<worktree>` and `<scripts>` placeholders it takes, and the skill says `<worktree>` is the record's `worktree/`.
 - `posts.mjs` exports nothing, since its tests run it as a process, and `leak` no longer takes a read function its one caller never passed. What the script does is as before.
 
-## rules 0.1.66 - 2026-12-04
+## rules 0.1.66 - 2026-12-05
 
 - `/rules` writes only the change it showed you. `plan` and `remove` print the plan's id on a `plan:` line, and `apply` and `decline` take that id and refuse a saved plan with another, as when another session planned since, so you run `/rules` again; a plan saved by an earlier version has no id and is refused the same way. Each data folder holds one saved plan, so where another session planned a change after yours was shown, your yes applied that other change.
 - `/rules` leaves a block that a newer version of the plugin wrote as it is: its state is `newer`, nothing is written, the note says to update the plugin, and the session start gives no notice. Such a block was called older than the plugin, the session start said to run `/rules`, and `/rules` offered to write this version's text over it.

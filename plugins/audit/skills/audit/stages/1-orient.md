@@ -71,8 +71,11 @@ branch to it in the manifest."
         clone nested in a repository is refused at the baseline (1b).
       - A slug is the text lowercased, with each run of characters outside `a-z0-9`
         turned into one `-`. Bundle names are the repository directory's base name,
-        slugged, with `-2`, `-3` when two bundles share it; `<bundle>` in file names is
-        this name. References and sources of truth keep their `name`, slugged.
+        slugged; references and sources of truth take their `name`, slugged. These
+        names share one name space, since each keys `baseline/<name>` and
+        `trees/<name>/`: taken in manifest order, bundles first, then references, then
+        sources of truth, a name already used gets `-2`, `-3`, the first free one.
+        `<bundle>` in file names is this name.
       - Group names: each `groups[].name` is slugged, with no length cap. Stop with
         `groups: <name> slugs to nothing` when the slug is empty; with
         `groups: <name> is a reserved scope name` when it is `tests`, `hygiene`,
@@ -93,7 +96,9 @@ branch to it in the manifest."
         id slugged, except for a `file:` ticket, whose `<ticket>` is the export's `id`
         slugged, else the file's base name without its extension slugged; the
         normalized id `file:<path>` stays the ticket's identity everywhere else. For
-        example, `file:./exports/APP-1.md` with `id: APP-1` gives `app-1`.
+        example, `file:./exports/APP-1.md` with `id: APP-1` gives `app-1`. Within a bundle,
+        a `<ticket>` already used gets `-2`, `-3` the same way, the bundle's tickets
+        in manifest order first, then those step 2 adds from `closingIssuesReferences`.
       - `<host>` of each GitHub id, the pull request first, then its tickets: the host
         of its URL when it was given as one; else the host of the bundle repository's
         fetch remote that names that owner and repository (`origin`'s when such remotes
@@ -347,7 +352,7 @@ branch to it in the manifest."
       once and recorded as a new entry.
 
    b. **Baseline.** Create `baseline/` in the run directory. For each audited repository
-      `<name>`, once even when it has several roles, run
+      `<name>`, once even when it has several roles, under its first name, run
       `sh "${CLAUDE_PLUGIN_ROOT}/scripts/readonly.sh" snapshot <repo> <run dir> <run dir>/baseline/<name>`
       (SKILL.md, Read-only check). A non-zero exit ends the run `blocked` with the
       script's message, since the boundary cannot be checked.

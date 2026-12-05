@@ -1,6 +1,6 @@
 # The report
 
-Fill every section from the record, `passes.json`, `findings.json` and the saved reviews, never from memory. A run's passes are those whose `run` is its number. Every section is present, and an empty one says `none`.
+Fill every section from `passes.json`, `findings.json` and the saved reviews, never from memory. A run's passes are those whose `run` is its number. Every section is present, and an empty one says `none`.
 
 With a record, write the report to `report.md` in it, as `record.md`, Write discipline, says. With no record, the report names the preflight item that failed and its fix, or each target that did not resolve and why. A headless caller sees only the last message, so the header alone must let a reader find the record.
 
@@ -49,7 +49,7 @@ The report may name models, agents and tools: it stays in the record.
 
 Findings. Per pass of the run, each finding by bucket with its file, summary and triage reason.
 
-- One defect is one finding that lists every location its reviews gave for it, whether in a finding's text or as findings whose summaries match apart from the file; never a sample or a word such as "several". Open findings are grouped the same way. A location whose bucket or state differs from the others' is given with its own, and a location of a fixed finding in a file the fix round did not change is marked `not changed`.
+- One defect is one finding that lists every location its reviews gave for it, whether in a finding's text, its `also`, or as findings whose summaries match apart from the file; never a sample or a word such as "several". Open findings are grouped the same way. A location whose bucket or state differs from the others' is given with its own, and a location of a fixed finding in a file the fix round did not change is marked `not changed`.
 
 - A fixed finding is marked `fixed`. When the last pass's `next` has the rule `fix-of-fix`, its fixed findings are marked `fixed, no review after`, and one line names the checks that passed on them.
 - A finding carried, regressed or matched to an earlier one says so, with the match's reason.

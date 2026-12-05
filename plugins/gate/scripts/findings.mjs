@@ -31,12 +31,13 @@ class Fail extends Error {
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-// Lowercase; drop backticks and quotes; every run outside [a-z0-9] becomes one space; trim; cut at 120 with no trim after.
+// Lowercase; drop backticks and quotes; every run of characters other than letters, digits, <, > and = becomes one space;
+// trim; cut at 120 with no trim after.
 export const normalize = (summary) =>
   summary
     .toLowerCase()
     .replace(/[`'"\u2018\u2019\u201c\u201d]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}<>=]+/gu, ' ')
     .trim()
     .slice(0, 120);
 
@@ -283,8 +284,15 @@ function ingest(argv) {
     for (const f of findings) {
       const id = identity(f.file, f.summary);
       const seen = found.get(id);
-      if (!seen) found.set(id, { id, file: repoPath(f.file), line: f.line ?? null, summary: f.summary, failure_scenario: f.failure_scenario, outputs: [name] });
-      else if (!seen.outputs.includes(name)) seen.outputs.push(name);
+      const line = f.line ?? null;
+      if (!seen) {
+        found.set(id, { id, file: repoPath(f.file), line, summary: f.summary, failure_scenario: f.failure_scenario, outputs: [name], also: [] });
+        continue;
+      }
+      if (!seen.outputs.includes(name)) seen.outputs.push(name);
+      // Another finding under the same identity keeps its location unless one already given matches it.
+      const same = (l) => l.line === line && JSON.stringify(l.failure_scenario) === JSON.stringify(f.failure_scenario);
+      if (!same(seen) && !seen.also.some(same)) seen.also.push({ output: name, line, failure_scenario: f.failure_scenario });
     }
   }
 
@@ -312,7 +320,8 @@ function ingest(argv) {
       entry.passes[n] = reseen(entry, n, f.line);
     }
     const { bucket, reason } = entry.passes[n];
-    findings.push({ id: f.id, file: f.file, line: f.line, summary: f.summary, failure_scenario: f.failure_scenario, outputs: f.outputs, state: entry.state, bucket, reason });
+    const also = f.also.length > 0 ? { also: f.also } : {};
+    findings.push({ id: f.id, file: f.file, line: f.line, summary: f.summary, failure_scenario: f.failure_scenario, outputs: f.outputs, ...also, state: entry.state, bucket, reason });
   }
   for (const finding of findings) {
     if (finding.state === 'new') finding.candidates = candidatesFor(ledger, n, finding.file, finding.line, finding.summary);

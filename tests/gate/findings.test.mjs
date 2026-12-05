@@ -262,7 +262,7 @@ describe('review outputs', { concurrency }, () => {
       { output: 'group-2.json', duration_ms: 101753, total_cost_usd: 0.9521445, denials: 2, denied: DENIED.group2, models: ['claude-fable-5-1'], notes: { before: '', after: '', text: '' } },
     ]);
     assert.deepEqual(summary.findings, [
-      { id: IDS.guard4b, file: 'src/stats.mjs', line: 26, summary: SUMMARIES.guard4b, failure_scenario: SCENARIOS.guard4b, outputs: ['spike4b.json', 'group-2.json'], state: 'new', bucket: null, reason: null, candidates: [] },
+      { id: IDS.guard4b, file: 'src/stats.mjs', line: 26, summary: SUMMARIES.guard4b, failure_scenario: SCENARIOS.guard4b, outputs: ['spike4b.json', 'group-2.json'], also: [{ output: 'group-2.json', line: 26, failure_scenario: SCENARIOS.guard2 }], state: 'new', bucket: null, reason: null, candidates: [] },
       { id: IDS.test4b, file: 'tests/stats.test.mjs', line: 3, summary: SUMMARIES.test4b, failure_scenario: SCENARIOS.test4b, outputs: ['spike4b.json'], state: 'new', bucket: null, reason: null, candidates: [] },
       { id: IDS.testGroup2, file: 'src/stats.mjs', line: 22, summary: SUMMARIES.testGroup2, failure_scenario: SCENARIOS.testGroup2, outputs: ['group-2.json'], state: 'new', bucket: null, reason: null, candidates: [] },
     ]);
@@ -469,13 +469,34 @@ describe('identity', { concurrency }, () => {
     assert.equal(normalize('\u2018a\u2019 \u201cb\u201d it\u2019s'), 'a b its');
     assert.equal(normalize('a---b...c,,  d'), 'a b c d');
     assert.equal(normalize('  --Leading and trailing!!  '), 'leading and trailing');
-    assert.equal(normalize('Caf\u00e9 au lait'), 'caf au lait');
+    assert.equal(normalize('Caf\u00e9 au lait'), 'caf\u00e9 au lait');
+    assert.equal(normalize('`a < b` should be `a <= b`'), 'a < b should be a <= b');
+    assert.equal(normalize('`a <= b` should be `a < b`'), 'a <= b should be a < b');
+    assert.equal(normalize('x != y, not x == y'), 'x = y not x == y');
+    assert.equal(normalize('\u914d\u5217\u304c\u7a7a\u306e\u3068\u304d\u306b\u843d\u3061\u308b'), '\u914d\u5217\u304c\u7a7a\u306e\u3068\u304d\u306b\u843d\u3061\u308b');
+    assert.equal(normalize('\u0417\u043d\u0430\u0447\u0435\u043d\u0438\u0435 \u2116 2'), '\u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435 2');
     assert.equal(normalize('n-1 vs n\'1'), 'n 1 vs n1');
     assert.equal(normalize(''), '');
     assert.equal(normalize('a'.repeat(150)), 'a'.repeat(120));
     assert.equal(normalize('word '.repeat(30)), 'word '.repeat(24));
     assert.equal(normalize('a'.repeat(119) + ' b'), 'a'.repeat(119) + ' ');
     assert.equal(identity('Src/A.mjs', 'The Result IS wrong.'), 'Src/A.mjs|the result is wrong');
+  });
+
+  test('a finding of the pass that shares an identity with another keeps its line and failure scenario in also', async () => {
+    const f = (line, scenario) => JSON.stringify({ file: 'a.mjs', line, summary: 'Off by one', failure_scenario: scenario });
+    const dir = kase([], {
+      'one.md': `\`\`\`json\n[${f(3, 'first')}, ${f(9, 'second')}, ${f(3, 'first')}]\n\`\`\`\n`,
+      'two.md': `\`\`\`json\n[${f(9, 'second')}, ${f(12, 'third')}]\n\`\`\`\n`,
+    });
+    const summary = succeeded(await run(dir, '1', 'findings.json', 'one.md', 'two.md'));
+    assert.deepEqual(summary.findings, [
+      {
+        id: 'a.mjs|off by one', file: 'a.mjs', line: 3, summary: 'Off by one', failure_scenario: 'first', outputs: ['one.md', 'two.md'],
+        also: [{ output: 'one.md', line: 9, failure_scenario: 'second' }, { output: 'two.md', line: 12, failure_scenario: 'third' }],
+        state: 'new', bucket: null, reason: null, candidates: [],
+      },
+    ]);
   });
 });
 

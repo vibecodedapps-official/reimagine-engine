@@ -2,6 +2,14 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## review 0.1.9 - 2026-12-04
+
+- `posts.mjs compare` prints `differs` when the comment a draft's posted id names now holds another text, whatever other comment equals the draft. It printed `posted` with the other comment's id, so the posting step skipped a draft whose own post had been edited.
+- `posts.mjs leak` and `compare` refuse a draft or a threads file that holds a NUL, naming the file and that it is not UTF-8. A draft written as UTF-16, as a redirect in Windows PowerShell 5.1 writes it, printed `clean` with exit 0 while it held the home path and the user name.
+- A review writes its status files and `change.patch` with the shell's `>` redirect or the Write tool, so a command that prints nothing still makes the file, and the end of a run saves its status as `status-after.txt` and stops the compare, and says so, where either status file is missing. In PowerShell 7 a command with no output piped to `Set-Content` or `Tee-Object` made no file, and the compare read two missing files as an unchanged status.
+- The skill says a path placeholder stands for the absolute path and each command shows it in double quotes, and the four commands of the posting step that left one bare now quote it. It said the placeholder stands for the path in double quotes, which read literally doubles the quotes most commands put around one. The posting step names the `<worktree>` and `<scripts>` placeholders it takes, and the skill says `<worktree>` is the record's `worktree/`.
+- `posts.mjs` exports nothing, since its tests run it as a process, and `leak` no longer takes a read function its one caller never passed. What the script does is as before.
+
 ## rules 0.1.66 - 2026-12-04
 
 - `/rules` writes only the change it showed you. `plan` and `remove` print the plan's id on a `plan:` line, and `apply` and `decline` take that id and refuse a saved plan with another, as when another session planned since, so you run `/rules` again; a plan saved by an earlier version has no id and is refused the same way. Each data folder holds one saved plan, so where another session planned a change after yours was shown, your yes applied that other change.

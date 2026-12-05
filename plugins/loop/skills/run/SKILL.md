@@ -98,7 +98,7 @@ Invoking by name is the user's opt-in to parallel Agent calls.
 
 ## Compaction recovery
 
-After a compaction, or whenever you cannot account for your state, stop. Before any other action read `SKILL.md` again, since the host keeps only the first part of it across a compaction. Then read `record.md` beside `SKILL.md`, and in the record `steps.json` and this run's section of `run.md`: the current step is the one whose entry reads `running`, else the step after the last `complete` one. Then read each file that Supporting files names for that step. Before Step 0.5 there is no record, so read `steps/0-preflight.md` again.
+After a compaction, or whenever you cannot account for your state, stop. Before any other action read `SKILL.md` again, since the host keeps only the first part of it across a compaction. Then read `record.md` beside `SKILL.md`, and in the record `steps.json` and this run's section of `run.md`: the current step is the one whose entry reads `running` with this run's number, else the step after the last `complete` one. Then read each file that Supporting files names for that step. Before Step 0.5 there is no record, so read `steps/0-preflight.md` again.
 
 ## What leaves the run
 

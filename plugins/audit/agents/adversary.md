@@ -93,8 +93,11 @@ and your scratch folder.
      `ledger/6.md` also `^### <id>: `. Read pages of at most 600 lines with the Read
      tool's `offset` and `limit` from that line to the section's end: the next `## `
      line, in `ledger/6.md` also the next `### <word>: ` line, or the end of the file. A
-     page the tool refuses is read again from the same offset with half the limit, down
-     to one line.
+     line whose text, after leading spaces and tabs, starts with three backticks opens or
+     closes a code fence, and a line inside a fence never starts or ends a section: Grep
+     the same file for those lines, and a hit with an odd number of them above it is
+     inside a fence. A page the tool refuses is read again from the same offset with half
+     the limit, down to one line.
    - When a section cannot be read to its end, write no verdicts, write the reason, and
      end the file with `status: failed at <file>:<line>`, `<line>` the first line not
      read.

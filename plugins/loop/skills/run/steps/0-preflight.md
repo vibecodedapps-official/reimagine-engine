@@ -59,9 +59,9 @@ this run will prompt at: the credentials question, the checks, the push, the pul
 ## 0.1a Credentials question (only when the scan matched)
 
 1. List each match by key name and line number, never the value.
-2. Ask, under the Questions mechanic: "The inputs contain credentials. Reply `keep` to write them to the record and pass them to subagents, or `drop` to replace each value with `<redacted: key>` everywhere the run writes or sends them."
+2. Ask, under the Questions mechanic: "The inputs contain credentials. Reply `keep` to write them to the local record and pass them to subagents, or `drop` to replace each value with `<redacted: key>` everywhere the run writes or sends them. What the run publishes is redacted either way."
 3. `keep` or `drop` continues. Anything else ends the run `stopped` with the question in the report.
-4. With `drop`, every record file, every subagent prompt and every patch file carries the redacted form (`record.md`, Redaction). The original values stay in the session only for a read-only probe the inputs ask for.
+4. With `drop`, every record file, every subagent prompt and every patch file carries the redacted form; with `keep`, the values reach the local record and the briefs alone (`record.md`, Redaction). The original values stay in the session only for a read-only probe the inputs ask for.
 
 ## 0.2 Base branch, base commit, continued branch, open pull requests
 

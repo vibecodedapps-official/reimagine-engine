@@ -25,8 +25,7 @@ The audit reads the verdict from a manifest. This run's value is:
 
   `repo` is the target's root. A branch target has `"branch":"<name>","base":"<base>"` in place of `"pr"`. `tickets` is empty.
 
-Either file is written whole to a temporary file beside it and moved over with `mv <tmp> <file>`, no flags. The report's Audit line names the manifest the run came from, else the one written here.
-
+Either file is written whole to a temporary file beside it and moved over with `mv <tmp> <file>`, no flags.
 ## The report
 
 Read `report.md` and write the report from the record to `<record>/report.md`. Then print its whole text, unchanged, as the last text of this target, with no summary, note or offer, since a headless caller sees only the last message. Where a recorded run is one step of a larger request, give the report's path instead, and the session's instructions end that reply.

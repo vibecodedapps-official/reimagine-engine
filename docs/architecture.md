@@ -428,7 +428,7 @@ The child session is the engine (decision 124). It runs at `gate.models.reviewer
 
 ### What leaves a run
 
-The gate posts nothing to a pull request or a ticket (requirement 350, decision 222). `SKILL.md` carries the house-rules item on what leaves a session, held to `core.md` by lint (requirement 349). The only text the gate sends out is its fix commits' messages. The manifest the run came from gains a top-level `gate` key per bundle, and a run without one writes a minimal manifest in the record, so the report can suggest `/audit:run` on it.
+The gate posts nothing to a pull request or a ticket (requirement 350, decision 222). `SKILL.md` carries the house-rules item on what leaves a session, held to `core.md` by lint (requirement 349). The only text the gate sends out is its fix commits' messages. The manifest the run came from gains a top-level `gate` key per bundle, and a run without one writes a minimal manifest in the record; the report suggests `/audit:run` on it after `pass` or `pass-with-deferred`.
 
 ## The `review` plugin
 

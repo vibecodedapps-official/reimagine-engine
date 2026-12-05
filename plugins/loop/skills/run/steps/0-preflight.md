@@ -18,7 +18,7 @@ Read this file at the start of Step 0, after `multi-repo.md` when the request sa
 
 ## Host detection
 
-1. List the remotes with `git remote -v`. Run `gh repo view --json nameWithOwner,url`. The remote is the one whose fetch URL matches the returned `url` (same host, owner and repository, ignoring a `.git` suffix and the scheme). When the request names a repository (an issue or pull request URL), the matched remote's repository must be that one.
+1. List the remotes with `git remote -v`. Run `gh repo view --json nameWithOwner,url`. The remote is the one whose fetch URL matches the returned `url` (same host, owner and repository, ignoring a `.git` suffix and the scheme). When the request names a repository (an issue or pull request URL), the matched remote's repository must be that one, except for an issue that Input guard, item 5, lets belong to a listed repository.
 2. When `gh repo view` resolves no remote, the remote is `origin`; when there is no `origin`, the only remote. Several remotes and no `origin` is a preflight failure that names them.
 3. Classify the remote. Run `gh repo view <host>/<owner>/<repo> --json nameWithOwner,url,defaultBranchRef` for it.
    - It succeeds: the class is `github`. A GitHub Enterprise host is `github` only when `gh` is authenticated for that host.

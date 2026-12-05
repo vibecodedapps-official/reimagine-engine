@@ -58,7 +58,7 @@ An item from a file, a text or a Salesforce case is filed on the primary reposit
 
 Each run keeps its files in `.reimagine/loop/<branch-slug>/` in your checkout: the inputs as fetched, the plan, a log, a completion record, and the report. The directory is excluded through `.git/info/exclude`, never `.gitignore`, and is never committed. Run the loop again on that branch and it reads the record and continues.
 
-When a file marked skip-worktree or assume-unchanged differs from its committed copy in a clean main checkout, the run works in a detached worktree beside the checkout, `<checkout-name>-reimagine-<branch-slug>`, and keeps it. The report names it with the command that removes it.
+When a file marked skip-worktree or assume-unchanged differs from its committed copy in a clean main checkout, the run works in a detached worktree beside the checkout, `<checkout-name>-reimagine-<branch-slug>`, and keeps it. The report names it with the command that removes it. Outside such a worktree, a plan that would edit a file marked that way ends the run `blocked`, since git does not show the edit.
 
 ## The handoff and the manifest
 

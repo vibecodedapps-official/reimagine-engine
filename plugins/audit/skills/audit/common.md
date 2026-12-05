@@ -37,7 +37,9 @@ Every rule holds in every stage, for the orchestrator and for every agent.
    allowed and reported, never passed over in silence.
 2. **Prevention and detection.** No agent has Edit or NotebookEdit. An agent with Bash
    runs only these commands:
-   - `git show`, `git log`, `git grep`, `git ls-files`, `git rev-parse`,
+   - `git show` and `git log` with `--no-textconv`, since a diff they print runs any
+     filter the repository's configuration names (a `git show <sha>:<path>` blob read
+     runs none and needs no flag), `git grep`, `git ls-files`, `git rev-parse`,
      `git merge-base`, `git ls-tree`, `git cat-file` with `-t`, `-s` or `-p`,
      `git branch --list`, and
      `git diff --no-ext-diff --no-textconv --no-color <base>...<head>`, each also as

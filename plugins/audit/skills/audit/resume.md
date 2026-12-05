@@ -220,9 +220,10 @@ when the invocation block says `command: resume`; the rules of
    - Keep a finished scope's output. When the first rerun stage is 4 or 5 because its
      entry is missing or `running`, and none of its recorded inputs changed, a
      `pass1/<scope>.md` (stage 4) or `pass2/<scope>.md` (stage 5) whose last line is
-     `status: complete` and whose `consumed:` hashes each equal the hash of that file now
-     is kept where it is, from `git hash-object --no-filters <file>`: it is not moved and
-     gets no record in the `superseded` list. A file that fails either test, or is a
+     `status: complete` and whose `consumed:` hashes each equal the hash of that file now,
+     from `git hash-object --no-filters <file>`, per file the hash in the last
+     `consumed:` list that names it, is kept where it is: it is not moved and gets no
+     record in the `superseded` list. A file that fails either test, or is a
      failed output (`common.md`, "Output contract"), moves as above, and so does every
      `pass2/<scope>-topup.md`. The rerun stage launches only the scopes with no kept file and lists the kept
      files among its outputs.

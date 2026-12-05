@@ -110,8 +110,9 @@ barrier miss. SKILL.md and `common.md` apply throughout and are not restated her
       entries, with those hashes. Confirm each with `git hash-object --no-filters <file>`;
       a file whose hash differs from its entry counts at its current hash. A
       `not_applicable` stage adds nothing; a `failed` stage adds the outputs it completed.
-   2. Compare the set with the report's `consumed:` list. A final file the list lacks, or
-      lists with another hash, is a miss.
+   2. Compare the set with the report's `consumed:` lists. A top-up appends a list, so
+      per file the hash in the last list that names it is the report's hash. A final
+      file no list names, or named with another hash, is a miss.
    3. No miss: the scope clears the barrier. Start its pass two at once, per
       `${CLAUDE_PLUGIN_ROOT}/skills/audit/stages/5-pass-two.md`, without waiting for other
       scopes.

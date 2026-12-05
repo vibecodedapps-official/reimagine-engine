@@ -64,7 +64,7 @@ Prose carries three kinds of phrase. A phrase is the text between commas, semico
 
 - Effort: `effort low`, `effort medium` or `effort high`, or `low`, `medium` or `high` standing as a phrase by itself. "reimagine audit PR 12, high" gives `high`; "audit the high-traffic path" gives nothing.
 - `budget <n> minutes`: the soft budget for this invocation.
-- `<role> on <model>`: the role is one of digester, mapper, auditor, adversary, merger, second opinion; the model is one of opus, sonnet, haiku, fable. Any other role or model stops the run with a line that quotes the phrase.
+- `<role> on <model>`: the role is one of digester, mapper, auditor, adversary, merger, second opinion; the model is one of opus, sonnet, haiku, fable. A phrase is an override only when the text before `on` is a listed role or the text after it is a listed model; then an unlisted other half stops the run with a line that quotes the phrase. "focus on the retry path" is request text.
 
 Bundle forms in prose:
 

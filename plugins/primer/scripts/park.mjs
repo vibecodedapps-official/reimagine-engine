@@ -13,7 +13,7 @@ import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, w
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { Refusal, git, homed, keyOf, ownOf, places, readText, tilde, writeAtomic } from './primer.mjs';
+import { Refusal, git, homed, keyOf, ownOf, places, readText, refuse, tilde, writeAtomic } from './primer.mjs';
 
 const FORMS = 'park takes add --what <text> --when <text>, list, or done [<n>]';
 // The file's first line. A session that finds the file reads it, so it says which command writes the file.
@@ -25,7 +25,6 @@ const COMMAND = /^claude --resume ([0-9a-f-]{36})(?= |$)/i;
 const RECORD = /^record: under (.+), (last written|not found on) \d{4}-\d{2}-\d{2}$/;
 const CAP = 120;
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
-const refuse = (message) => { throw new Refusal(message); };
 const ago = (n) => (n === 0 ? 'today' : n === 1 ? '1 day ago' : n + ' days ago'), points = (n) => (n === 1 ? '1 save point' : n + ' save points');
 // A day as the machine's own clock has it.
 const day = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');

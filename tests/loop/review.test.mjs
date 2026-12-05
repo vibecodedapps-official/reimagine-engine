@@ -96,3 +96,9 @@ test('R110: Step 5.3 sorts findings into three buckets', () => {
   const buckets = [...triage.matchAll(/`([a-z]+)` \(/g)].map((m) => m[1]);
   assert.deepEqual(buckets, ['fix', 'defer', 'reject']);
 });
+
+test('R95: a restore in the checkout reads its path literally, so a path holding a glob character restores that file alone', () => {
+  const restores = BUILD.split('\n').flatMap((line) => [...line.matchAll(/`([^`]*checkout -- [^`]*)`/g)].map((m) => m[1]));
+  assert.ok(restores.length >= 2, `only ${restores.length} restores found`);
+  for (const command of restores) assert.equal(command, 'git --literal-pathspecs checkout -- <path>');
+});

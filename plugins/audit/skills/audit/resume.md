@@ -141,7 +141,9 @@ when the invocation block says `command: resume`; the rules of
      `collisions.sh`, whose output is hashed; each of the three has its exit code
      checked, and an empty path list from a failed diff is never read as no new name. A
      failed producer stops resume with one line, since the brief's evidence cannot be
-     confirmed current; it is never a difference. A difference invalidates stage 1.
+     confirmed current; it is never a difference. An `mcp:<tool>` ticket's
+     `<ticket>.md` has no output to pipe: call the tool again and hash its result as
+     stage 1 step 2 does. A difference invalidates stage 1.
    - Stage 1's `forge_gaps`: for each path in the map, the read that would have written
      it, with the host, owner, repository and number of the URL the map gives, its output
      discarded. Exit 0 means the evidence can now be read, which invalidates stage 1 so

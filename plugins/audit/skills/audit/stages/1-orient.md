@@ -401,9 +401,12 @@ branch to it in the manifest."
    so resume tries it again. A gap's file is not an output.
 
    Hash `pr.hash.json`, `pr-review-comments.json`, each `<ticket>.json` and
-   `<ticket>.parent.json`, and each `mcp:<tool>` ticket's `<ticket>.md` with
-   `git hash-object --no-filters <file>` into `forge_hashes`, a map from run-relative
-   path to hash. Exports are hashed in 0n instead.
+   `<ticket>.parent.json` with `git hash-object --no-filters <file>` into
+   `forge_hashes`, a map from run-relative path to hash. An `mcp:<tool>` ticket's
+   `<ticket>.md` is hashed by the tool's result alone, without the provenance block,
+   whose time changes on every read: write the result with the Write tool to
+   `tmp/mcp-<bundle>-<ticket>.md`, hash that file under the path of `<ticket>.md`,
+   then remove it. Exports are hashed in 0n instead.
 
 3. **Shas.** For each bundle record:
    - the head (0k; a `working-tree` bundle's is the `head` of step 1c, with its `parent`

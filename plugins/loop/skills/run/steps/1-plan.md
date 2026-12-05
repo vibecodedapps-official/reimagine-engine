@@ -61,7 +61,7 @@ For each thing the plan creates in order to remove it later, such as a table kep
 
 Judge the risk floor of `risk.md` on the plan. Record the floor, with its trigger or `none`, and the Step 5 level it gives.
 
-A plan that needs a writable checkout outside the scope ends `blocked`, as 1.2 says. Then write Step 2 `complete`.
+No slice owns a path that Step 0.3 found flagged in the checkout the slice edits, since git shows no edit to such a path; a worktree Step 0.3 made has none. A plan that needs one ends the run `blocked`, naming it. A plan that needs a writable checkout outside the scope ends `blocked`, as 1.2 says. Then write Step 2 `complete`.
 
 ## Step 3: plan review
 

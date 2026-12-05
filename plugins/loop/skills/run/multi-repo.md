@@ -14,7 +14,7 @@ The primary is the `<checkout>` of Step 0, Primary checkout (the toplevel of the
 
 **Steps 0.2 to 0.4.** Run each per repository, with its own base branch, base commit, start commit and planning snapshot. "base <branch>" and the `base` key set the primary's base alone; an additional repository takes its remote's default branch.
 
-**Step 0.3.** The worktree exception applies to the primary only. For an additional repository, record its skip-worktree and assume-unchanged paths that differ from HEAD. No slice may edit them, because the edit is invisible to diff, `git add -N` and staging. A plan that needs one ends the run `blocked` at Step 2.
+**Step 0.3.** The worktree exception applies to the primary only. An additional repository's flagged paths are recorded as the primary's are, and Step 2 gives none of them to a slice (`steps/1-plan.md`, Step 2).
 
 **Step 0.5.** The record lives only in the primary's original checkout. `inputs.md` and `run.md` get a section per repository.
 

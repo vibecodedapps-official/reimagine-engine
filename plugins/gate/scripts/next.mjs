@@ -17,12 +17,13 @@
 // Rules, first match wins:
 //   nothing-to-fix     no fix finding: stop `pass`, or `pass-with-deferred` when a pass of the run deferred
 //   fix-of-fix         a pass after another of its run, with at most 3 fix findings, each in a file the fix round before it
-//                      changed, whose own fix round was not wide, made a commit and passed every check, of which there is
-//                      at least one: stop as nothing-to-fix does, since a review found only small corrections to the last
-//                      fixes and the checks cover them
+//                      changed, whose own fix round was not wide, made a commit and passed every check that did not fail
+//                      in its `baseline`, of which there is at least one: stop as nothing-to-fix does, since a review found
+//                      only small corrections to the last fixes and the checks cover them
 //   docs-only          the fix round changed only documentation: level `medium`
 //   wide-fix           a wide change kind, and no pass of the run after its first ran at `xhigh`: level `xhigh`
 //   otherwise          level `high`
+// A pass's `baseline` lists the checks run on the head it reviewed, before its fixes, as `checks` does; an older record has none.
 // A finding's file is its `file` in the pass's `findings`, else, in an older record that has none, the part of its id before
 // the first `|`.
 // A level is marked "capped": "max-passes" when the run's passes number <max-passes> or more, else "capped": "budget" when <minutes left>
@@ -77,6 +78,7 @@ function validate(record, file) {
       if (f.file !== undefined && typeof f.file !== 'string') fail(`${at}.findings[${JSON.stringify(id)}].file is ${show(f.file)}, not a path`);
     }
     if (p.files !== undefined && !(Array.isArray(p.files) && p.files.every((path) => typeof path === 'string'))) fail(`${at}.files is not a list of paths`);
+    if (p.baseline !== undefined && !(Array.isArray(p.baseline) && p.baseline.every((c) => isObject(c) && typeof c.command === 'string'))) fail(`${at}.baseline is not a list of checks`);
   });
   const at = `passes[${passes.length - 1}]`;
   const latest = passes.at(-1);
@@ -99,9 +101,11 @@ function fixOfFix(latest, before) {
   if (latest.changes.some((k) => WIDE.includes(k)) || typeof latest.commit !== 'string') return false;
   if (!Array.isArray(latest.checks) || latest.checks.length === 0) return false;
   if (!latest.checks.every((c) => isObject(c) && typeof c.command === 'string')) return false;
-  // A check run again after a check fix is in the list twice; its last result is the one that counts.
-  const last = new Map(latest.checks.map((c) => [c.command, c.result]));
-  return [...last.values()].every((result) => result === 'pass');
+  // A check run again after a check fix is in the list twice; its last result is the one that counts. One that failed
+  // before the fixes says nothing of them.
+  const failedBefore = new Set((latest.baseline ?? []).filter((c) => c.result === 'fail').map((c) => c.command));
+  const last = new Map(latest.checks.filter((c) => !failedBefore.has(c.command)).map((c) => [c.command, c.result]));
+  return last.size > 0 && [...last.values()].every((result) => result === 'pass');
 }
 
 // A time as `date -u +%Y-%m-%dT%H:%M:%SZ` prints it, in milliseconds; anything else is NaN, and so is a time that

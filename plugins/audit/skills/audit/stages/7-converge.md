@@ -48,8 +48,9 @@ adversary runs, `ledger/7.md`, `gate.md`, `converged.md`, and in split mode
       `common.md`, `audit-evidence.md`, `ledger/5.md`, `ledger/6.md`,
       `tmp/late-ids.txt`, and, whichever exist, `live/findings.md`, `live/claims.md`,
       each carried file `live/findings.md` names and each result copy the derived files
-      cite (`live.md`, "Derivation"), for the adversary to read in full; and the output
-      path `late/adversary.md`, which the agent writes itself.
+      cite (`live.md`, "Derivation"), for the adversary to read in full, the two ledger
+      files only at the sections of its ids; and the output path `late/adversary.md`,
+      which the agent writes itself.
 
    3. What the agent writes. For each listed id one block
       `### verdict on <id>: <verdict>`, the verdict one of `survives`, `downgraded`,

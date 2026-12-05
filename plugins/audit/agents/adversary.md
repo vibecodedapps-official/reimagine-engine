@@ -32,8 +32,9 @@ and your scratch folder.
   scratch folder. Run no interpreter with an inline program or a heredoc, such as
   `python3 - <<EOF`, `node -e` or `perl -e`, and no command that waits on input.
 - Redirect output only into your scratch folder.
-- Your output file is final once its last line is `status: complete`. If you wake after
-  that, end without writing.
+- Your output file is final once its last line is `status: complete`, or in late
+  adversary mode `status: failed at <file>:<line>`. If you wake after that, end without
+  writing.
 
 ## Steps (pass two)
 
@@ -83,11 +84,20 @@ and your scratch folder.
 
 ## Late adversary mode
 
-1. Read `common.md`, `audit-evidence.md`, `audit-brief.md`, `ledger/5.md` and `ledger/6.md`,
-   and, when your prompt names them, `live/findings.md`, `live/claims.md`, the files under
-   `live/carried/`, and in full each result copy `live/results-<k>/<line>.txt`: a result
-   kept as a file is the result itself. Read each instruction source your prompt names at
-   its path as well.
+1. Read `common.md`, `audit-evidence.md` and `audit-brief.md`, and, when your prompt names
+   them, `live/findings.md`, `live/claims.md`, the files under `live/carried/`, and in full
+   each result copy `live/results-<k>/<line>.txt`: a result kept as a file is the result
+   itself. Read each instruction source your prompt names at its path as well.
+   - Of `ledger/5.md` and `ledger/6.md` read only the sections of your ids. Find each with
+     Grep on that file, with content output and line numbers, for `^## <id>$`, or in
+     `ledger/6.md` also `^### <id>: `. Read pages of at most 600 lines with the Read
+     tool's `offset` and `limit` from that line to the section's end: the next `## `
+     line, in `ledger/6.md` also the next `### <word>: ` line, or the end of the file. A
+     page the tool refuses is read again from the same offset with half the limit, down
+     to one line.
+   - When a section cannot be read to its end, write no verdicts, write the reason, and
+     end the file with `status: failed at <file>:<line>`, `<line>` the first line not
+     read.
 2. Your ids are in the file your prompt names (`tmp/late-ids.txt`, one per line). Challenge
    every one and no other: the late additions (`- origin: pass2`, `- origin: topup`,
    `- origin: second-opinion`), the findings the second opinion asked to restore, and the

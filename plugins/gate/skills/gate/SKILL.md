@@ -58,7 +58,7 @@ Scripts. The session's shell has no plugin-root variable. Resolve the scripts di
 
 ## The reading block
 
-Make only the read-only calls that resolve the targets and the engine: `git remote`, `git rev-parse`, `gh pr view`, a manifest read and `command -v claude`. A call the session cannot make, or that is refused, leaves its target `not resolved` with the reason. Then print the block as your next text, before any other tool call, in every run, one that resolves no target included:
+Make only the read-only calls that resolve the targets, their configuration and the engine: `git remote`, `git rev-parse`, `gh pr view`, a manifest read, each root's `.reimagine.json`, the default-branch read of `steps/0-preflight.md`, Base and merge-base, and `command -v claude`. A call the session cannot make, or that is refused, leaves its target `not resolved` with the reason. Then print the block as your next text, before any other tool call, in every run, one that resolves no target included:
 
 ```
 Targets: PR #73 (gh) on feat/68-4567-export, base main; PR #74 (gh) on fix/70-retry, base main

@@ -1184,3 +1184,37 @@ describe('validation errors', { concurrency }, () => {
     assert.deepEqual(readdirSync(dir).sort(), ['findings.json', 'ledger-fixed.json', 'spike1b.json', 'spike3.json']);
   });
 });
+
+describe('the ledger rename', { concurrency }, () => {
+  // A rename that throws an error with each code in turn, then succeeds; it counts its calls.
+  const renamer = (...codes) => {
+    const fake = () => {
+      fake.calls++;
+      const code = codes.shift();
+      if (code) throw Object.assign(new Error(code), { code });
+    };
+    fake.calls = 0;
+    return fake;
+  };
+
+  test('a rename refused while another process holds the file is tried again', async () => {
+    const { renameLedger } = await import(pathToFileURL(script).href);
+    const rename = renamer('EPERM', 'EBUSY', 'EACCES');
+    renameLedger('a.tmp', 'a', rename, 1);
+    assert.equal(rename.calls, 4);
+  });
+
+  test('a rename still refused after five tries throws the last error', async () => {
+    const { renameLedger } = await import(pathToFileURL(script).href);
+    const rename = renamer('EBUSY', 'EBUSY', 'EBUSY', 'EBUSY', 'EBUSY', 'EBUSY');
+    assert.throws(() => renameLedger('a.tmp', 'a', rename, 1), { code: 'EBUSY' });
+    assert.equal(rename.calls, 5);
+  });
+
+  test('a rename that fails for another cause is not tried again', async () => {
+    const { renameLedger } = await import(pathToFileURL(script).href);
+    const rename = renamer('ENOENT');
+    assert.throws(() => renameLedger('a.tmp', 'a', rename, 1), { code: 'ENOENT' });
+    assert.equal(rename.calls, 1);
+  });
+});

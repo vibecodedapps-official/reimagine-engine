@@ -14,7 +14,7 @@
 // Usage: node findings.mjs --check <pass> <findings.json>
 //   prints the same warnings for the ledger as it stands, for entries new in <pass>, writes nothing and prints nothing on stdout;
 //   exit 0, exit 1 for a ledger that is not JSON or not a ledger, exit 2 for usage or a ledger that cannot be read.
-// Everything above main() is pure: it takes text and objects.
+// Everything above main() but renameLedger is pure: it takes text and objects.
 import { readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -336,6 +336,19 @@ function check(argv) {
   return unmatched(parseLedger(read(argv[2]), argv[2]), n);
 }
 
+// Renames the written ledger into place. Windows refuses a rename for a moment while another process, such as a virus
+// scanner, holds the file open, so a refusal is tried again up to `tries` times in all, `waitMs` apart.
+export function renameLedger(from, to, rename = renameSync, waitMs = 100, tries = 5) {
+  for (let k = 1; ; k++) {
+    try {
+      return rename(from, to);
+    } catch (e) {
+      if (k >= tries || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, waitMs);
+    }
+  }
+}
+
 function main(argv) {
   try {
     if (argv[0] === '--check') {
@@ -346,7 +359,7 @@ function main(argv) {
     const tmp = ledgerPath + '.tmp';
     try {
       writeFileSync(tmp, ledger);
-      renameSync(tmp, ledgerPath);
+      renameLedger(tmp, ledgerPath);
     } catch {
       rmSync(tmp, { force: true });
       throw new Fail(2, `findings: cannot write ${ledgerPath}`);

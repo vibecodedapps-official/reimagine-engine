@@ -13,8 +13,9 @@ when the invocation block says `command: resume`; the rules of
 
 1. **Find the run.** Read `${CLAUDE_PLUGIN_DATA}/runs.json` and take the entry whose
    `run_id` is the block's `run-id`. When there is none, or its `path` does not exist,
-   stop with one line saying so. The run directory is that `path`. Append this
-   invocation's block to `<run dir>/invocations.md` (`SKILL.md`, "Invocation block").
+   stop with one line saying so. The run directory is that `path`. This invocation's
+   block is already in `<run dir>/invocations.md` (`SKILL.md`, "Invocation block"):
+   append nothing here.
    After a compaction, the `from` and `live` values are read from the last block there.
 
 2. **Recover the state.** Read `manifest.json` and `stages.json` in the run directory,

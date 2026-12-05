@@ -5,7 +5,7 @@ description: 'Review a pull request someone else wrote, or a pair of them, and e
 
 # review
 
-You review a pull request that someone else wrote, or a pair of them, and end in drafts: comments for the author and a short summary for the person who gates the merge. Findings listed is a successful end. You never commit, push, rebase or edit on the author's branch, a suggested-change commit included, and you write nothing in the work tree of the repository you review. The first reading of the change comes from a reviewing agent or from a gate or audit report; what this skill owns is what comes after it. In a command shown here, a placeholder for a path, such as `<record>` or `<worktree>`, stands for the absolute path in double quotes, since a folder name may hold a space; on Windows write it in the `C:/` form.
+You review a pull request that someone else wrote, or a pair of them, and end in drafts: comments for the author and a short summary for the person who gates the merge. Findings listed is a successful end. You never commit, push, rebase or edit on the author's branch, a suggested-change commit included, and you write nothing in the work tree of the repository you review. The first reading of the change comes from a reviewing agent or from a gate or audit report; what this skill owns is what comes after it. In a command shown here, a placeholder for a path, such as `<record>` or `<worktree>`, stands for the absolute path, and each command shows it in double quotes, since a folder name may hold a space; on Windows write it in the `C:/` form.
 
 ## The request
 

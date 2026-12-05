@@ -1042,11 +1042,12 @@ if [ -n "$win_t" ]; then
 	bgstart "$root/c15" 'command\tsh\nrun\ttests/test_slow.sh\ntimeout\t60\n'
 	unset REVERT_TESTS_DEADLINE
 	bgdone 0
-	# The first line follows a listing that found a step of the run. A test file that has
-	# started gives one; a deadline that lands in the setup before it may find none.
+	# The first line follows only a listing that found a step of the run. The test file can
+	# start after the listing, or the stop can land between steps, so the deadline line
+	# alone passes whatever the pid file holds; case 15m checks the first line.
 	printf 'revert-tests: cannot end a process tree by id; a step of the run can hold off its end\nrevert-tests: stopped at the deadline of 4 seconds\n' > "$tmp/exp"
 	printf 'revert-tests: stopped at the deadline of 4 seconds\n' > "$tmp/exp.setup"
-	cmp -s "$tmp/exp" "$tmp/res.err" || { [ ! -s "$RT_PIDS/slow" ] && cmp -s "$tmp/exp.setup" "$tmp/res.err"; } ||
+	cmp -s "$tmp/exp" "$tmp/res.err" || cmp -s "$tmp/exp.setup" "$tmp/res.err" ||
 		mismatch "$case_id: .err is [$(tr '\n' '|' < "$tmp/res.err")]"
 	waitrun
 	checkleft

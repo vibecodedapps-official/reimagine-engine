@@ -115,7 +115,9 @@ adversary runs, `ledger/7.md`, `gate.md`, `converged.md`, and in split mode
 
    Only on exit 0 run `mv -f <run dir>/tmp/gate.md <run dir>/gate.md`. A nonzero exit
    moves nothing, leaves no `gate.md`, and fails stage 7; stage 8 then recomputes the
-   gates from the ledger. Remove `tmp/gate.md` when done. The script writes one line per
+   gates from the ledger. The merger and the check of step 8 need `gate.md`, so skip
+   steps 5 to 9, leave `converged_check` absent, and go to step 10. Remove
+   `tmp/gate.md` when done. The script writes one line per
    id of the universe, `<id>: counts; <reason>` or `<id>: provisional; <reason>`: the
    `ledger/5.md` ids in ledger order, the `### X<n>:` ids of `ledger/6.md`, the
    `### L<n>:` ids of `ledger/7.md`, then the carried ids. A carried id is a file

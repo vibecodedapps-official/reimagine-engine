@@ -35,7 +35,7 @@ For the plan reviewer, on a model or tool error (an API error such as model not 
 
 When any candidate is flagged, ask under the Questions mechanic (SKILL.md): "The work needs edits in <toplevels, one per line>. Adopt them as writable checkouts? Reply `yes` to adopt all, or the paths to adopt as a comma-separated subset." Take `date` just before and after the question.
 
-- A `yes`, or a subset: read `multi-repo.md` at its Adoption at Step 1.2 section and follow it. Record "multi-repository scope adopted at Step 1.2 by reply" in `run.md`. After a subset, any flagged candidate not adopted still ends the run `blocked`, with the rerun text below.
+- A `yes`, or a subset: read `multi-repo.md` at its Adoption at Step 1.2 section and follow it. Record "multi-repository scope adopted at Step 1.2 by reply" in `run.md`. After a subset, a flagged candidate not adopted is out of scope: 1.5 marks each input that needs it `partial`, with the rerun text below as the reason, and the plan leaves that part out.
 - Any other reply: end `stopped`. The report carries the question and the rerun text.
 
 Never adopt multi-repository scope from prose alone. The gate stays in force for the whole run: a further writable checkout found in 1.3 or in Step 2 ends the run `blocked` with the rerun text. The rerun text is the same request plus one "also edit <path>" per missing checkout, written `also edit <path-to-checkout>` when no input names the path.

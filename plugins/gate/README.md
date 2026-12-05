@@ -69,7 +69,7 @@ An optional `.reimagine.json` at the repository root, with a `gate` key beside t
 }
 ```
 
-`split` is the number of changed lines above which a pass reviews in groups of paths, in parallel: folders at the first depth that gives more than one group, a folder still over `split` grouped again one level deeper, and groups under one fifth of `split` merged. `parallel` is the number of reviews of one pass that run at once; each is a model session of its own, so lower it on a machine short of memory. `max-passes` is the most passes one run makes, and `budget` is the run budget in minutes; the four are whole numbers of 1 or more.
+`split` is the number of changed lines above which a pass reviews in groups of paths, in parallel: folders at the first depth that gives more than one group, a folder still over `split` grouped again one level deeper, and groups under one fifth of `split` merged. A group's paths stay within 8,000 characters so that its review's command line holds them, so a change of many small files can give more groups than its lines alone would. `parallel` is the number of reviews of one pass that run at once; each is a model session of its own, so lower it on a machine short of memory. `max-passes` is the most passes one run makes, and `budget` is the run budget in minutes; the four are whole numbers of 1 or more.
 
 `timeouts` is the minutes of each implementer call (`subagent`), each review (`review`) and each check (`check`), positive numbers as the loop's `timeouts` takes them; a key absent from `gate.timeouts` takes the root `.reimagine.json` `timeouts` value of the same name, then the default.
 

@@ -100,3 +100,12 @@ test("the stand-in's diff, as the step shows it, reads a group's paths as names 
   const args = shown[1].split(' ').map((word) => (word === '<merge-base>...HEAD' ? RANGE : word));
   assert.deepEqual(git(...args, '--name-only', '--', 'l[i]b/x.js', 'm.md'), ['l[i]b/x.js', 'm.md']);
 });
+
+test("the groups a folder's own files are cut into select those files and no others", (t) => {
+  const names = Array.from({ length: 100 }, (_, i) => `r${String(i).padStart(3, '0')}${'x'.repeat(95)}`);
+  const git = repo(t, { 'big/a.js': text(1) }, { 'big/a.js': text(2001), ...Object.fromEntries(names.map((n) => [n, text(1)])) });
+  const out = split(git, '1500');
+  assert.deepEqual(out.groups.map((g) => [g.slug, g.files]), [['big', 1], ['root', 80], ['root-2', 20]]);
+  const selected = out.groups.map((g) => git('diff', '--name-only', '--no-renames', RANGE, '--', ...g.paths).length);
+  assert.deepEqual(selected, [1, 80, 20]);
+});

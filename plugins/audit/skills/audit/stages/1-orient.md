@@ -422,8 +422,9 @@ branch to it in the manifest."
    - the merge-base, `git -C <repo> merge-base <base> <head>`;
    - the base commits since the merge-base, `git -C <repo> log --oneline <head>..<base>`;
    - the files changed on both sides: the intersection of
-     `git -C <repo> diff --name-only <base>...<head>` and
-     `git -C <repo> diff --name-only <head>...<base>`;
+     `git -C <repo> diff --no-renames --name-only <base>...<head>` and
+     `git -C <repo> diff --no-renames --name-only <head>...<base>`, since a rename
+     lists only its new path;
    - for a bundle with `run_once`, the run-once list:
      `git -C <repo> diff --no-ext-diff --no-textconv --no-color --name-status -M <base>...<head> -- ':(glob)<pattern>' ...`,
      one pathspec per pattern. `-M` shows a moved file as `R` with its score whatever
@@ -452,9 +453,10 @@ branch to it in the manifest."
 
 4. **Diffs.** For each bundle write `diffs/<bundle>.diff`,
    `git -C <repo> diff --no-ext-diff --no-textconv --no-color <base>...<head>`, and
-   `diffs/<bundle>.stat`, `git -C <repo> diff --numstat <base>...<head>`, one line per
-   file with added and deleted counts (`-` for a binary file). Always three dots: a
-   two-dot diff shows changes on the base as reversals on the head.
+   `diffs/<bundle>.stat`, `git -C <repo> diff --no-renames --numstat <base>...<head>`,
+   one line per file with added and deleted counts (`-` for a binary file), a rename
+   as its old and its new path. Always three dots: a two-dot diff shows changes on the
+   base as reversals on the head.
 
 5. **Stacks.** When a bundle's base sha or base ref is another bundle's head, record
    the stack in order. The brief states the combined state under audit: each bundle at

@@ -120,7 +120,7 @@ Follow this section at Step 0.2, after the branch has been fetched and checked t
 
 ## Never rewrite
 
-The loop never force pushes, rebases, resets or amends, on a new branch or a continued one. Fast-forwarding a local branch to the remote head belongs to Step 0.2 alone. Before every push, Step 7.2 reads the remote head with `git ls-remote`; a head that differs from the one Step 0.2 fetched, or for a CI repair from the last sha this run pushed, ends the run `blocked`.
+The loop never force pushes, rebases, resets or amends, on a new branch or a continued one. Fast-forwarding a local branch to the remote head belongs to Step 0.2 alone. Before every push, Step 7.2 reads the remote head with `git ls-remote`; a head that differs from the one Step 0.2 fetched, or exists where Step 0.2 found none, or for a CI repair differs from the last sha this run pushed, ends the run `blocked`.
 
 ## Commit snapshot
 

@@ -38,7 +38,7 @@ Before each push, judge whether the push or the pull request triggers a deploy. 
 
 Before every push read the remote head with `git -C <checkout> ls-remote --heads <remote> refs/heads/<branch>`:
 
-- Before the first push of the run it must equal the sha Step 0.2 fetched, or be absent for a branch that is new.
+- Before the first push of the run it must equal the sha Step 0.2 fetched, or be absent for a branch Step 0.2 found absent on the remote.
 - Before a CI repair push it must equal the last sha this run pushed.
 
 A difference ends the run `blocked`, naming the branch and the two shas. Never force push, rebase, reset or amend.

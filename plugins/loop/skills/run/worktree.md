@@ -8,7 +8,7 @@ The worktree path is `<checkout-parent>/<checkout-name>-reimagine-<branch-slug>`
 
 Do Step 0.5's work first, in the record root (`record.md`, Location): add the `.reimagine/` exclude and create the record directory. The record then exists before the worktree does, and from then a stop writes the report.
 
-Create the worktree detached at the start commit (Step 0.2): `git worktree add --detach <path> <start commit>`. When the path exists, reuse it only when `git worktree list --porcelain` lists it as a worktree of this repository with a `detached` line, as an earlier run on this branch leaves it, and `git -C <path> status --porcelain` prints nothing: move it with `git -C <path> switch --detach <start commit>`. Any other path that exists ends the run `blocked`, naming it.
+Create the worktree detached at the start commit (Step 0.2): `git worktree add --detach <path> <start commit>`. When the path exists, reuse it only when `git worktree list --porcelain` lists it as a worktree of this repository with a `detached` line, as an earlier run on this branch leaves it, and `git -C <path> status --porcelain` prints nothing: move it with `git -C <path> switch --no-overwrite-ignore --detach <start commit>`. Any other path that exists ends the run `blocked`, naming it.
 
 Record two roots in `run.md`:
 

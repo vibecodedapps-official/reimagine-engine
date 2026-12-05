@@ -178,6 +178,24 @@ test('R26: a version change alone, with the same rules, is current', () => {
   assert.equal(plan(`${begin('core', 'none', 'cb477dddc15de845', '0.0.1')}\nC1\nC2\n${END}\n`).state, 'current');
 });
 
+test('R26: a block a newer version wrote with other rules is newer and plans no change; an older one is stale', () => {
+  const old = (version) => `mine\n\n${begin('core', 'blank', 'be1ba97540b68c56', version)}\nC1\nOLD\n${END}\n`;
+  assert.deepEqual(plan(old('9.10.0')), { state: 'newer', after: null, options: ['core'],
+    note: 'version 9.10.0 of this plugin wrote the block, newer than 9.9.9; update the plugin to change it' });
+  assert.equal(plan(old('9.10.0'), { options: ['core', 'windows'], platform: 'win32' }).state, 'newer');
+  assert.equal(plan(old('9.9.10')).state, 'newer');
+  assert.equal(plan(old('9.9.8')).state, 'stale');
+  assert.equal(plan(old('9.9.9-beta')).state, 'stale');
+  assert.equal(plan(`${begin('core', 'none', 'cb477dddc15de845', '10.0.0')}\nC1\nC2\n${END}\n`).state, 'current');
+});
+
+test('R26: status and plan report a block a newer version wrote, and plan saves nothing', sandbox((s) => {
+  put(s.claude, `mine\n\n${begin('core', 'blank', '6d3e610aaf815551', '99.0.0')}\nold rules\n${END}\n`);
+  assert.deepEqual(s.run('status'), [`state: newer ${s.claude} options=core`, 'options recorded: yes']);
+  assert.deepEqual(s.run('plan').slice(1), [`state: newer; version 99.0.0 of this plugin wrote the block, newer than ${SHIPPED_VERSION}; update the plugin to change it`, 'options: core', 'change: none']);
+  assert.deepEqual(s.planFile(), {});
+}));
+
 test('R26, R23: a stale block in the middle is replaced in place, and the text below the end marker is kept', () => {
   const p = plan(`top\n\n${begin('core', 'blank', 'be1ba97540b68c56')}\nC1\nOLD\n${END}\nbelow\n`);
   assert.equal(p.after, `top\n\n${CORE_LF}below\n`);

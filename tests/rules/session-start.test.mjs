@@ -28,6 +28,12 @@ test('R41: staleNotice gives the notice line for an unedited block whose digest 
   assert.equal(staleNotice(PATH, block('core,windows', 'cb477dddc15de845', 'C1\nC2\n'), TEXTS), notice(PATH));
 });
 
+test('R41: staleNotice is empty for a block a newer version wrote, and not for an older one', () => {
+  assert.equal(staleNotice(PATH, OLD.replace('version=0.0.1', 'version=1.10.0'), TEXTS, [], '1.9.0'), '');
+  assert.equal(staleNotice(PATH, OLD.replace('version=0.0.1', 'version=1.8.0'), TEXTS, [], '1.9.0'), notice(PATH));
+  assert.equal(staleNotice(PATH, OLD.replace('version=0.0.1', 'version=99.0.0'), TEXTS), '');
+});
+
 test('R41: staleNotice is empty for a current block, whatever the options of the block', () => {
   assert.equal(staleNotice(PATH, CURRENT, TEXTS), '');
   assert.equal(staleNotice(PATH, `mine\n\n${CURRENT}`, TEXTS), '');

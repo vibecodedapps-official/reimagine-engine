@@ -55,6 +55,9 @@ export function render(options, texts, eol = '\n') {
   return body.replace(/\n/g, eol);
 }
 
+// Whether version a is above b; a version other than three dot-separated numbers is not.
+const newer = (a, b) => { const [x, y] = [a, b].map((v) => (/^\d+\.\d+\.\d+$/.test(v) ? v.split('.').map(Number) : null)); const i = x && y ? x.findIndex((n, k) => n !== y[k]) : -1; return i >= 0 && x[i] > y[i]; };
+
 const beginLine = (version, options, join, body) =>
   `${BEGIN_PREFIX} version=${version} options=${options.join(',')} join=${join} digest=${digest(body)} -->`;
 
@@ -150,6 +153,7 @@ export function planTarget({
   if (digest(body) === found.digest && opts.join() === found.options.join()) {
     return propose('current', opts, body, null);
   }
+  if (newer(found.version, version)) return { state: 'newer', after: null, options: found.options, note: `version ${found.version} of this plugin wrote the block, newer than ${version}; update the plugin to change it`, ...brief };
   const block = beginLine(version, opts, found.join, body) + eol + body + END + eol;
   // The end marker may lack its line break; the replacement keeps the file's last byte as it was.
   const tail = found.end === text.length && !text.endsWith('\n') ? block.slice(0, -eol.length) : block;
@@ -581,12 +585,13 @@ function report(t, plan) {
 }
 
 // The notice line for the session hook, or '' when there is none. A block is stale when it is unedited and its digest
-// differs from the digest of the shipped rules for the block's own options; a declined shipped digest stays quiet.
-export function staleNotice(path, text, texts, declined = []) {
+// differs from the digest of the shipped rules for the block's own options; a declined shipped digest, and a block a newer
+// version wrote, stay quiet.
+export function staleNotice(path, text, texts, declined = [], version = pluginVersion()) {
   const found = inspect(text ?? '');
   if (found.kind !== 'block' || digest(text.slice(found.bodyStart, found.bodyEnd)) !== found.digest) return '';
   const shipped = digest(render(found.options, texts));
-  if (shipped === found.digest || declined.includes(shipped)) return '';
+  if (shipped === found.digest || declined.includes(shipped) || newer(found.version, version)) return '';
   return JSON.stringify({ systemMessage: `rules: the house rules in ${path} are older than this plugin's; run /rules to update them` });
 }
 
@@ -663,7 +668,7 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
   const plan = planTarget({ text: t.text, options, recorded: state.options, version: pluginVersion(), texts: loadTexts(), platform,
     declined: state.declined, remove: verb === 'remove', adopt, imported });
   if (verb === 'status') {
-    const kept = ['current', 'stale', 'edited'].includes(plan.state) || !!state.options;
+    const kept = ['current', 'stale', 'edited', 'newer'].includes(plan.state) || !!state.options;
     return [`state: ${plan.state} ${t.path}${plan.options ? ` options=${plan.options.join(',')}${kept ? '' : ' (default)'}` : ''}`,
       `options recorded: ${kept ? 'yes' : 'no'}`];
   }

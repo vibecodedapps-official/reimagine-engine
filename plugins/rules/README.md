@@ -166,7 +166,7 @@ When the block in your file is older than the plugin's, a session start prints o
 rules: the house rules in <path> are older than this plugin's; run /rules to update them
 ```
 
-Run `/rules` to update, or `/rules --decline` to silence it for that text.
+Run `/rules` to update, or `/rules --decline` to silence it for that text. A block that a newer version of the plugin wrote gives no notice, and `/rules` leaves it as it is.
 
 ## Output style
 

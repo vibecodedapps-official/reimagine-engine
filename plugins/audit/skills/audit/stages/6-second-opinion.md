@@ -64,8 +64,9 @@ from 2, `ledger/mandatory.txt`, and `ledger/6.md`.
       it in place with that batch's ids: `ids=$(paste -sd, <batch file> | sed 's/,/, /g')`,
       then `awk -v p=IDS-BATCH-<k> -v ids="$ids" '{ i = index($0, p); if (i) { n++; $0 =
       substr($0, 1, i - 1) ids substr($0, i + length(p)) } print } END { exit (n == 0 ||
-      ids !~ /[^ ]/) }' <request file> > <run dir>/tmp/request.new && mv -f
-      <run dir>/tmp/request.new <request file>`. The awk exits 1 when no line held the
+      ids !~ /[^ ]/) }' <request file> > <run dir>/tmp/request-<k>.new && mv -f
+      <run dir>/tmp/request-<k>.new <request file>`, one temporary file per batch, so two
+      fills run at once do not write over each other. The awk exits 1 when no line held the
       placeholder or the ids are empty, so `mv` does not run and stage 6 fails rather
       than send a slot ending in `for these ids:`.
 

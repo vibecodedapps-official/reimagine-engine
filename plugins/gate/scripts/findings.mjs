@@ -10,7 +10,8 @@
 // a usage limit reads `findings: <name>: usage limit`, and is a 429 status or a .json result of 500 characters or fewer that says so.
 // A failure to read an output does not stop the others either; the exit is 2 when any output failed that way, else 1.
 // On success it also prints a warning line on stderr for each element of a findings array that is not a finding, which it
-// drops, then one for each carried or regressed entry new in the latest earlier pass with no match.
+// drops, and for an output whose array read is empty after an earlier one that held findings, then one for each carried
+// or regressed entry new in the latest earlier pass with no match.
 // Usage: node findings.mjs --check <pass> <findings.json>
 //   prints the same warnings for the ledger as it stands, for entries new in <pass>, writes nothing and prints nothing on stdout;
 //   exit 0, exit 1 for a ledger that is not JSON or not a ledger, exit 2 for usage or a ledger that cannot be read.
@@ -31,13 +32,16 @@ class Fail extends Error {
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-// Lowercase; drop backticks and quotes; every run of characters other than letters, digits, <, > and = becomes one space;
-// trim; cut at 120 with no trim after.
+// NFC, lowercase; drop backticks and quotes; each run of <, > and =, with a ! that directly precedes an =, is a token with
+// one space on each side; every other run of characters but letters, marks and digits becomes one space; trim; cut at
+// 120 with no trim after.
 export const normalize = (summary) =>
   summary
+    .normalize('NFC')
     .toLowerCase()
     .replace(/[`'"\u2018\u2019\u201c\u201d]/g, '')
-    .replace(/[^\p{L}\p{N}<>=]+/gu, ' ')
+    .replace(/((?:!(?==))?[<>=]+)|(?:[^\p{L}\p{M}\p{N}<>=!]|!(?!=))+/gu, (m, op) => (op ? ` ${op} ` : ' '))
+    .replace(/ {2,}/g, ' ')
     .trim()
     .slice(0, 120);
 
@@ -51,11 +55,13 @@ const isFinding = (f) => isObject(f) && typeof f.file === 'string' && typeof f.s
 
 // Takes the last fenced json block whose content is an array that is empty or holds a finding, and drops its other
 // elements; the fence may be indented and its info string in any case, and an unclosed fence ends the scan.
-// Returns { findings, dropped, before, after }, dropped being the 1-based positions of the dropped elements, with the
-// trimmed text on each side of the fence lines, or null.
+// Returns { findings, dropped, emptyAfter, before, after }, dropped being the 1-based positions of the dropped elements,
+// emptyAfter whether the array read is empty after an earlier one that held a finding, with the trimmed text on each
+// side of the fence lines, or null.
 export function parse(result) {
   const lines = result.split('\n');
   let found = null;
+  let sawFinding = false;
   for (let i = 0; i < lines.length; i++) {
     if (!/^\s*```json/i.test(lines[i])) continue;
     let j = i + 1;
@@ -69,8 +75,9 @@ export function parse(result) {
     }
     if (Array.isArray(value) && (value.length === 0 || value.some(isFinding))) {
       const dropped = value.flatMap((f, k) => (isFinding(f) ? [] : [k + 1]));
-      found = { findings: value.filter(isFinding), dropped, before: lines.slice(0, i).join('\n').trim(), after: lines.slice(j + 1).join('\n').trim() };
+      found = { findings: value.filter(isFinding), dropped, emptyAfter: value.length === 0 && sawFinding, before: lines.slice(0, i).join('\n').trim(), after: lines.slice(j + 1).join('\n').trim() };
     }
+    if (Array.isArray(value) && value.some(isFinding)) sawFinding = true;
     i = j;
   }
   return found;
@@ -243,8 +250,9 @@ function readReview(path) {
   if (isError) throw new Fail(1, `findings: ${name}: is_error is true`);
   if (!parsed) throw new Fail(1, `findings: ${name}: no fenced json array of findings`);
   const notes = { before: parsed.before, after: parsed.after, text: [parsed.before, parsed.after].filter(Boolean).join('\n\n') };
-  const dropped = parsed.dropped.map((k) => `findings: warning: ${name}: element ${k} is not a finding and is dropped`);
-  return { name, review: { output: name, ...meta, notes }, findings: parsed.findings, dropped };
+  const warnings = parsed.dropped.map((k) => `findings: warning: ${name}: element ${k} is not a finding and is dropped`);
+  if (parsed.emptyAfter) warnings.push(`findings: warning: ${name}: an empty array follows one that holds findings, and the empty one is read`);
+  return { name, review: { output: name, ...meta, notes }, findings: parsed.findings, warnings };
 }
 
 // A pass number of 1 or more, else a usage failure.
@@ -268,7 +276,7 @@ function ingest(argv) {
   const reviews = [];
   const found = new Map();
   const bad = [];
-  const dropped = [];
+  const warned = [];
   for (const path of argv.slice(2)) {
     let got;
     try {
@@ -280,7 +288,7 @@ function ingest(argv) {
     }
     const { name, review, findings } = got;
     reviews.push(review);
-    dropped.push(...got.dropped);
+    warned.push(...got.warnings);
     for (const f of findings) {
       const id = identity(f.file, f.summary);
       const seen = found.get(id);
@@ -308,7 +316,7 @@ function ingest(argv) {
     else if (prior !== null && prior !== undefined) entry.state = prior;
   }
 
-  const warnings = [...dropped, ...unmatched(ledger, highestPass(ledger))];
+  const warnings = [...warned, ...unmatched(ledger, highestPass(ledger))];
 
   const findings = [];
   for (const f of found.values()) {

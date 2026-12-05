@@ -408,7 +408,7 @@ case_id="case 5b"
 mkrepo c5b
 put 100644 README 'x\n'
 commit main
-put 100644 tests/test_stubborn.sh 'echo $$ > "$RT_PIDS/stubborn"\nsleep 60\n'
+put 100644 tests/test_stubborn.sh 'echo $$ > "$RT_PIDS/stubborn"\nsleep 300\n'
 commit feature main
 unset REVERT_TESTS_TICK
 run "$R" 'command\ttrap "" TERM; sh\nrun\ttests/test_*.sh\ntimeout\t2\n'
@@ -776,6 +776,10 @@ case_id="case 16, promisor remote set to true"
 g "$R" config remote.origin.promisor true
 run "$R" "$run_keys"
 fails 'revert-tests: partial clones are not supported'
+case_id="case 16, promisor remote not a boolean"
+g "$R" config remote.origin.promisor maybe
+run "$R" "$run_keys"
+fails 'revert-tests: partial clones are not supported'
 
 # 17. A test-code path holding a tab is listed as not used and never run.
 case_id="case 17, tab path is not used"
@@ -902,7 +906,7 @@ bgdone 0
 # A work dir still here is reported by checkleft; name first what may hold it.
 if [ -e "$wd" ]; then
 	if [ -n "$win_t" ]; then c_ps=$(ps -W 2> /dev/null); else c_ps=$(ps -eo pid,pgid,ppid,stat,args 2> /dev/null); fi
-	echo "revert-tests test: $case_id: the work dir is there after the run; .err [$(tr '\n' '|' < "$tmp/res.err" 2> /dev/null)], processes [$(printf '%s' "$c_ps" | tr '\n' '|')]"
+	echo "revert-tests test: $case_id: the work dir is there after the run; .err [$(tr '\n' '|' < "$tmp/err" 2> /dev/null)], processes [$(printf '%s' "$c_ps" | tr '\n' '|')]"
 fi
 checkleft
 fails 'revert-tests: stopped at the deadline of 2 seconds'

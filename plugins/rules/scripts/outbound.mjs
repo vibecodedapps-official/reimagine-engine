@@ -229,7 +229,7 @@ export function check(input, list, path, { home, platform, tmp = tmpdir(), env =
   }
   const texts = [], notes = [], kept = dirs.map((d) => d.span).filter(typed);
   if (posts) {
-    const seen = new Set();
+    const seen = new Set(), got = new Set(), lost = [];
     for (const { file, loud, mention, span } of namedFiles(command, own, tool === 'PowerShell')) {
       let read = false;
       for (const full of new Set([cwd, ...dirs.map((d) => d.dir)].map((base) => local(file, base)))) {
@@ -239,9 +239,11 @@ export function check(input, list, path, { home, platform, tmp = tmpdir(), env =
         if (!seen.has(full)) for (const text of both) texts.push({ where: `the file ${full}`, text });
         seen.add(full);
       }
+      if (read) got.add(span);
       if (read && !mention && typed(span)) kept.push(span);
-      if (!read && loud) notes.push(local(file));
+      if (!read && loud) lost.push({ file, span });
     }
+    for (const { file, span } of lost) if (!got.has(span)) notes.push(local(file)); // two readings of one span warn only when neither was read
     // The script node runs and a path given to a git -c key stay on the machine too, where they exist.
     const there = (v) => [cwd, ...dirs.map((d) => d.dir)].some((base) => { try { return !!statSync(local(v, base)); } catch { return false; } });
     for (const m of all(command, String.raw`(?:(?<![${EDGE}])node(?:\.exe)?\s+|(?<=(?<![${EDGE}])git(?:\.exe)?\s+(?:-[Cc]\s+\S+\s+)*)-c\s+[\w.-]+=)${VALUE}`, 'dgi')) if (/[\\/]/.test(m[1]) && typed(m.indices[1]) && there(unquote(m[1]))) kept.push(m.indices[1]);

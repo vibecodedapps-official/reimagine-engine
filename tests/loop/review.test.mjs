@@ -102,3 +102,9 @@ test('R95: a restore in the checkout reads its path literally, so a path holding
   assert.ok(restores.length >= 2, `only ${restores.length} restores found`);
   for (const command of restores) assert.equal(command, 'git --literal-pathspecs checkout -- <path>');
 });
+
+test('R95: the undo of a wrong fix applies the snapshot patch by an escaped glob and confirms with a literal pathspec', () => {
+  const spans = BUILD.split('\n').flatMap((line) => [...line.matchAll(/`([^`]*)`/g)].map((m) => m[1]));
+  assert.deepEqual(spans.filter((span) => span.startsWith('git apply --include')), ['git apply --include=<pattern> <record>/pre-<n>.patch']);
+  assert.deepEqual(spans.filter((span) => /^git (--literal-pathspecs )?diff -- <path>$/.test(span)), ['git --literal-pathspecs diff -- <path>']);
+});

@@ -419,6 +419,16 @@ describe('review outputs', { concurrency }, () => {
     assert.deepEqual(summary.findings.map((f) => f.id), ['two.mjs|second']);
   });
 
+  test('an empty array after the findings array is read, with a warning on stderr', async () => {
+    const reply = `\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}]\n\`\`\`\n\nA clean review returns:\n\n\`\`\`json\n[]\n\`\`\`\n`;
+    const dir = kase([], { 'reply.md': reply });
+    const r = await run(dir, '1', 'findings.json', 'reply.md');
+    assert.equal(r.stderr, 'findings: warning: reply.md: an empty array follows one that holds findings, and the empty one is read\n');
+    assert.equal(r.status, 0);
+    assert.deepEqual(JSON.parse(r.stdout).findings, []);
+    assert.deepEqual(JSON.parse(ledgerText(dir)).findings, {});
+  });
+
   test('an earlier array with a malformed element is not read when a later array qualifies', async () => {
     const reply = `\`\`\`json\n[${FINDING_JSON('a.mjs', 'Sample')}, 7]\n\`\`\`\n\n\`\`\`json\n[${FINDING_JSON('b.mjs', 'Real')}]\n\`\`\`\n`;
     const dir = kase([], { 'reply.md': reply });
@@ -472,7 +482,15 @@ describe('identity', { concurrency }, () => {
     assert.equal(normalize('Caf\u00e9 au lait'), 'caf\u00e9 au lait');
     assert.equal(normalize('`a < b` should be `a <= b`'), 'a < b should be a <= b');
     assert.equal(normalize('`a <= b` should be `a < b`'), 'a <= b should be a < b');
-    assert.equal(normalize('x != y, not x == y'), 'x = y not x == y');
+    assert.equal(normalize('x != y, not x == y'), 'x != y not x == y');
+    assert.equal(normalize('`a !== b` and `a === b`'), 'a !== b and a === b');
+    assert.equal(normalize('loop runs while i<=n'), 'loop runs while i <= n');
+    assert.equal(normalize('loop runs while i <= n'), 'loop runs while i <= n');
+    assert.equal(normalize('done!'), normalize('done'));
+    assert.equal(normalize('wait! = y'), 'wait = y');
+    assert.equal(normalize('\u092e\u093e\u0928'), '\u092e\u093e\u0928');
+    assert.notEqual(normalize('\u092e\u093e\u0928'), normalize('\u092e\u0940\u0928'));
+    assert.equal(normalize('cafe\u0301'), 'caf\u00e9');
     assert.equal(normalize('\u914d\u5217\u304c\u7a7a\u306e\u3068\u304d\u306b\u843d\u3061\u308b'), '\u914d\u5217\u304c\u7a7a\u306e\u3068\u304d\u306b\u843d\u3061\u308b');
     assert.equal(normalize('\u0417\u043d\u0430\u0447\u0435\u043d\u0438\u0435 \u2116 2'), '\u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435 2');
     assert.equal(normalize('n-1 vs n\'1'), 'n 1 vs n1');
@@ -1191,7 +1209,7 @@ describe('the ledger rename', { concurrency }, () => {
     const fake = () => {
       fake.calls++;
       const code = codes.shift();
-      if (code) throw Object.assign(new Error(code), { code });
+      if (code) throw Object.assign(new Error(`${code} ${fake.calls}`), { code });
     };
     fake.calls = 0;
     return fake;
@@ -1207,7 +1225,7 @@ describe('the ledger rename', { concurrency }, () => {
   test('a rename still refused after five tries throws the last error', async () => {
     const { renameLedger } = await import(pathToFileURL(script).href);
     const rename = renamer('EBUSY', 'EBUSY', 'EBUSY', 'EBUSY', 'EBUSY', 'EBUSY');
-    assert.throws(() => renameLedger('a.tmp', 'a', rename, 1), { code: 'EBUSY' });
+    assert.throws(() => renameLedger('a.tmp', 'a', rename, 1), { code: 'EBUSY', message: 'EBUSY 5' });
     assert.equal(rename.calls, 5);
   });
 

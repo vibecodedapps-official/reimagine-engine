@@ -135,7 +135,7 @@ With `.reimagine.json` `commit: true`:
 
 1. After the answer `drop` at Step 0.1a, every record file carries in place of each match the marker the echo prints for it (SKILL.md, Reading the request).
 2. Patch files (`diff.patch`, `diff-<slug>.patch`, `pre-<n>.patch`) are scanned the same way before they are written.
-3. Whatever the answer, and when the scan matched nothing, every text that leaves the run is scanned the same way before it is written: the bodies and comment texts, the ticket and item records, the committed snapshot, the handoff and the manifest.
+3. Whatever the answer, and when the scan matched nothing, every text that leaves the run is scanned the same way before it is written: the pull request title, every commit message, the bodies and comment texts, the ticket and item records, the committed snapshot, the handoff and the manifest.
 4. After `keep`, nothing else is redacted: `keep` covers the local record and the subagent briefs alone. Do not read the original values back from the record to answer a question; the session holds them.
 
 Return to the item of `steps/0-preflight.md` that sent you here.

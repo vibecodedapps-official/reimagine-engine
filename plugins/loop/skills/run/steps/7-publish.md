@@ -59,7 +59,7 @@ Every body file is written with the Write tool first, in its own call. The publi
 
 `gh pr create --title "<title>" --body-file <absolute path to the body file> --base <base>`
 
-Add `--head <branch>` on a continued branch. The title is the single ticket's title, or the plan's one-line summary when there are several inputs, at most 70 characters. Add the pull request to this run's `runs[].prs` in steps.json, in the form `github:<owner>/<repo>#<n>`, from the url `gh pr create` prints, before any other call.
+Add `--head <branch>` on a continued branch. The title is the single ticket's title, or the plan's one-line summary when there are several inputs, at most 70 characters, scanned as `record.md`, Redaction, says. Add the pull request to this run's `runs[].prs` in steps.json, in the form `github:<owner>/<repo>#<n>`, from the url `gh pr create` prints, before any other call.
 
 A pull request opened on a continued branch lists, under "Before merging", the commits that were on the branch before the run (the Branch state list in this run's section of `inputs.md`, own and foreign) and says the branch carries them from before this change and they were reviewed with it. One made after the record's last Step 5 pass is named as not reviewed, as item 1 below says.
 

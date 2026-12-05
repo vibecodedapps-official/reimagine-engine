@@ -722,7 +722,8 @@ ro check "$A" "$R" "$R/b" "$R/b" "$R/c"
 expect "case 43" 1 "blocked refs + $sha2 commit\trefs/heads/sibling\nblocked refs - $sha commit\trefs/heads/sibling\n" ''
 
 # 44. a partial clone, as a checked-out submodule or at the top level: refused, since a git
-# read of an object it lacks would fetch it. A promisor remote set to false is not one.
+# read of an object it lacks would fetch it. A promisor remote set to false is not one; a
+# value git cannot read as a boolean is.
 case_id="case 44"
 fresh
 add_sub
@@ -736,6 +737,10 @@ expect "case 44, top level" 2 '' 'readonly: partial clones are not supported\n'
 git -C "$A" config remote.origin.promisor false
 ro snapshot "$A" "$R" "$R/b"
 expect "case 44, promisor false" 0 '' ''
+git -C "$A" config remote.origin.promisor maybe
+ro snapshot "$A" "$R" "$R/b"
+expect "case 44, promisor not a boolean" 2 '' 'readonly: partial clones are not supported\n'
+git -C "$A" config remote.origin.promisor false
 git -C "$A" config extensions.partialclone origin
 ro snapshot "$A" "$R" "$R/b2"
 expect "case 44, extensions.partialclone" 2 '' 'readonly: partial clones are not supported\n'

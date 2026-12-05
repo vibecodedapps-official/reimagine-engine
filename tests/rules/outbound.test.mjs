@@ -1122,6 +1122,19 @@ test('R405: a named file saved as UTF-16 is read as such, and one a .NET ReadAll
   denied(w.shell("git commit --% -m [IO.File]::ReadAllText('zqxlisted.txt')", 'PowerShell'), 'zqxlisted', 'the command', w);
 });
 
+test('a doubled quote in a single-quoted path under PowerShell warns of an unread file only when neither reading was read', () => {
+  const w = world();
+  w.list('zqxlisted');
+  const command = "gh pr create --title t --body-file 'O''Brien.txt'";
+  const unread = { decision: 'warn', reason: `rules: ${join(w.work, 'OBrien.txt')} could not be read, so its text was not checked against ${w.listFile}` };
+  assert.deepEqual(w.shell(command, 'PowerShell'), unread);
+  writeFileSync(join(w.work, "O'Brien.txt"), 'clean\n');
+  none(w.shell(command, 'PowerShell'));
+  rmSync(join(w.work, "O'Brien.txt"));
+  writeFileSync(join(w.work, 'OBrien.txt'), 'clean\n');
+  none(w.shell(command, 'PowerShell'));
+});
+
 test('R405: a file a message only names is still read, and a -F<file> after a text that ends in a cluster is found', () => {
   const w = world();
   w.list('zqxlisted');

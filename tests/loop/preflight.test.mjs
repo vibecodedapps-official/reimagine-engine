@@ -58,8 +58,8 @@ test('R80: Step 0.3 lists the flagged paths one per line, as the snapshots read 
 
 test('R82: every switch and fast-forward of a checkout refuses to overwrite an ignored file the branch tracks', () => {
   const BUILD = read('../../plugins/loop/skills/run/steps/4-build.md');
-  const moves = [PREFLIGHT, BUILD].flatMap((text) => text.split('\n').flatMap(ticks)).filter((span) => /^git (switch|merge --ff-only)\b/.test(span) && !span.startsWith('git switch --detach'));
-  assert.ok(moves.length >= 5, `only ${moves.length} switch or merge commands found`);
+  const moves = [PREFLIGHT, BUILD, WORKTREE].flatMap((text) => text.split('\n').flatMap(ticks)).filter((span) => /^git( -C \S+)? (switch|merge --ff-only)\b/.test(span) && span !== 'git switch --detach');
+  assert.ok(moves.length >= 7, `only ${moves.length} switch or merge commands found`);
   for (const span of moves) assert.ok(span.includes('--no-overwrite-ignore'), `${span} can overwrite an excluded file`);
 });
 

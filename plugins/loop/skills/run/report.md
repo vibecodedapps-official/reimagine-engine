@@ -30,7 +30,7 @@ A headless session does not show text written before a Skill call, so the header
 - CI state: <green | not applicable (<reason>) | pending | failed | not reached>
 - Handoff: <absolute path of handoff.md | not written: <reason>>
 - Gate: <`/gate the manifest "<absolute path of audit-manifest.json>"` (the command needs the gate plugin) | not suggested>
-- Audit: <`/audit:run "<absolute path of audit-manifest.json>"` (the command needs the audit plugin) | `/audit:run "<absolute path of audit-manifest.json>"` after the gate (the command needs the audit plugin) | not suggested>
+- Audit: <`/audit:run "<absolute path of audit-manifest.json>"` (the command needs the audit plugin) | `/audit:run "<absolute path of audit-manifest.json>"` after a gate run whose verdict is `pass` or `pass-with-deferred` (the command needs the audit plugin) | not suggested>
 
 ## Attended or unattended
 
@@ -63,7 +63,7 @@ A headless session does not show text written before a Skill call, so the header
 - CI state: `green`, `not applicable (<reason>)` only as `ci-watch.md` item 4 allows it, `pending`, `failed`, or `not reached` when Step 7.3 never ran, as on a `prepared` run.
 - Handoff: the absolute path when `handoff.md` was written, else `not written: <reason>`, for example `not written: no commit from this run`.
 - Gate: when the handoff was written and the change has 500 or more changed lines (added plus deleted, from `git diff --numstat <merge-base>...HEAD` in each repository, summed), write `/gate the manifest "<absolute path of audit-manifest.json>"` in a code span, since the gate then reviews the bundle of every repository and updates the manifest the Audit line names, and add the note that the command needs the gate plugin. Otherwise write `not suggested`.
-- Audit: when the handoff was written and the work spans more than one repository or more than one ticket, or the Gate line suggests the gate, write the `/audit:run` command with the absolute manifest path in a code span. When the Gate line suggests the gate, write `after the gate` after the code span, so the audit runs on the converged pull request. Add the note that the command needs the audit plugin. Otherwise write `not suggested`.
+- Audit: when the handoff was written and the work spans more than one repository or more than one ticket, or the Gate line suggests the gate, write the `/audit:run` command with the absolute manifest path in a code span. When the Gate line suggests the gate, write the words after a gate run whose verdict is `pass` or `pass-with-deferred` after the code span, so the audit runs on the converged pull request. Add the note that the command needs the audit plugin. Otherwise write `not suggested`.
 
 ## Sections
 

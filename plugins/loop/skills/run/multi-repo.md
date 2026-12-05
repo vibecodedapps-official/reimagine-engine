@@ -58,6 +58,6 @@ The shared stem of two names is their longest common prefix, kept whole when it 
 
 Print one line per repository: `<path>: suggested <branch>[, <branch>]` or `<path>: no suggestion`. Then ask: reply `yes` to take the single suggestion where a repository has exactly one, then give one `<path>@<branch>` or `<path>@new` line for each other repository.
 
-Validate each branch with `git check-ref-format --branch` and the exact remote ref `refs/heads/<branch>`. A branch that is missing from the remote, or a reply that does not cover every repository, ends the run `stopped`.
+A `<path>@new` line gives that repository a new branch with the run's own branch name (SKILL.md, Record), which Step 3.7.2 checks exists neither locally nor on the remote. Validate each other branch with `git check-ref-format --branch` and the exact remote ref `refs/heads/<branch>`. A named branch that is missing from the remote, or a reply that does not cover every repository, ends the run `stopped`.
 
 Return to the step that sent you here.

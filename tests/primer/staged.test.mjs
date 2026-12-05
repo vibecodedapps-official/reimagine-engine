@@ -40,6 +40,8 @@ const config = (repos, version = 1) => {
 const APP = { remotes: ['example.invalid/team/app'], path: 'unused', group: 'app', profile: 'local' };
 const input = (command, cwd) => JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd });
 const run = (text, cfg) => spawnSync(process.execPath, [SCRIPT], { cwd: base, env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, input: text, encoding: 'utf8' });
+const deny = (reason) =>
+  '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":' + JSON.stringify(reason) + '}}\n';
 
 before(() => {
   base = realpathSync.native(mkdtempSync(join(tmpdir(), 'primer-staged-')));
@@ -67,7 +69,7 @@ describe('staged', () => {
     const r = run(input('git add CLAUDE.md', base), cfg);
     const reason = `primer: the staging check failed, so the call is denied: ${join(cfg.own, 'config.json')} is not a primer configuration`;
     assert.deepEqual([r.status, r.stdout, r.stderr],
-      [2, `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } })}\n`, '']);
+      [2, deny(reason), '']);
     const other = run(input('git log --grep commit', base), cfg);
     assert.deepEqual([other.status, other.stdout], [0, '']);
   });
@@ -81,7 +83,7 @@ describe('staged', () => {
     const reason = `primer: ${slash(dir)} has the local profile, which keeps agent files out of its history; `
       + "the call would add CLAUDE.md, while the upstream's tree is unknown (refs/remotes/origin/HEAD cannot be read)";
     assert.deepEqual([r.status, r.stdout],
-      [0, `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } })}\n`]);
+      [0, deny(reason)]);
   });
 
   test('R386: a local repository the map holds as ~/ is checked where the call\'s directory cannot be told', () => {
@@ -92,7 +94,7 @@ describe('staged', () => {
     const reason = `primer: ${slash(dir)} has the local profile, which keeps agent files out of its history; the command cannot be resolved, `
       + "so it counts as staging every file git does not ignore; the call would add CLAUDE.md, while the upstream's tree is unknown (no remote names it)";
     assert.deepEqual([r.status, r.stdout],
-      [0, `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } })}\n`]);
+      [0, deny(reason)]);
   });
 
   test('R391: a file under .agents/ is an agent file, in any letter case', () => {
@@ -101,7 +103,6 @@ describe('staged', () => {
     write(dir, 'docs/.Agents/notes.md', '# Notes\n');
     const cfg = config([{ remotes: [], path: slash(dir), group: 'agents-dir', profile: 'local' }]);
     const lead = `primer: ${slash(dir)} has the local profile, which keeps agent files out of its history; `;
-    const deny = (reason) => `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } })}\n`;
     assert.equal(run(input('git add .agents/skills/ship/SKILL.md', dir), cfg).stdout,
       deny(lead + "the call would add .agents/skills/ship/SKILL.md, while the upstream's tree is unknown (no remote names it)"));
     assert.equal(run(input('git add docs/.Agents/notes.md', dir), cfg).stdout,
@@ -133,7 +134,7 @@ describe('staged', () => {
       const reason = `primer: ${slash(dir)} has the local profile, which keeps agent files out of its history; `
         + "the call would add CLAUDE.md, while the upstream's tree is unknown (refs/remotes/origin/HEAD cannot be read)";
       assert.deepEqual([r.status, r.stdout],
-        [0, `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } })}\n`], remote);
+        [0, deny(reason)], remote);
     };
     const now = config([{ remotes: ['dev.azure.com/zz-org/zz-proj/_git/zz-svc'], path: 'unused', group: 'svc', profile: 'local' }]);
     denies('forms-1', 'https://zz-org.visualstudio.com/zz-proj/_git/zz-svc', now);
@@ -159,7 +160,7 @@ describe('staged', () => {
     const reason = `primer: ${slash(old)} has the local profile, which keeps agent files out of its history; `
       + "the call would add CLAUDE.md, while the upstream's tree is unknown (refs/remotes/origin/HEAD cannot be read)";
     assert.deepEqual([r.status, r.stdout],
-      [0, `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } })}\n`]);
+      [0, deny(reason)]);
     const now = repo('forms-8', 'https://dev.azure.com/zz-org/zz-proj/_git/zz-svc');
     write(now, 'CLAUDE.md', '# x\n');
     const s = run(input('git add CLAUDE.md', now), cfg);
@@ -175,7 +176,7 @@ describe('staged', () => {
       const reason = `primer: ${slash(dir)} has the local profile, which keeps agent files out of its history; `
         + "the call would add CLAUDE.md, while the upstream's tree is unknown (refs/remotes/origin/HEAD cannot be read)";
       assert.deepEqual([r.status, r.stdout],
-        [0, `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } })}\n`], remote);
+        [0, deny(reason)], remote);
     }
   });
 });

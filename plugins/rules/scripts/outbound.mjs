@@ -8,13 +8,12 @@ import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { pushing, sends } from './chain.mjs';
+import { EDGE, pushing, sends } from './chain.mjs';
 import { configDir } from './rules.mjs';
 
 export const LIST_FILE = 'rules-outbound.txt';
 export const listPath = (env, home) => join(configDir(env, home), LIST_FILE);
 
-const EDGE = 'A-Za-z0-9_-';
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const word = (w, edge = EDGE) => new RegExp(`(?<![${edge}])${w}(?![${edge}])`, 'i');
 const has = (text, w) => word(w).test(text);

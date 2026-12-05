@@ -11,7 +11,7 @@ import { runInNewContext } from 'node:vm';
 import { EDGE, pushing, sends } from './chain.mjs';
 import { configDir } from './rules.mjs';
 
-export const LIST_FILE = 'rules-outbound.txt';
+const LIST_FILE = 'rules-outbound.txt';
 export const listPath = (env, home) => join(configDir(env, home), LIST_FILE);
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -19,7 +19,7 @@ const word = (w, edge = EDGE) => new RegExp(`(?<![${edge}])${w}(?![${edge}])`, '
 const has = (text, w) => word(w).test(text);
 
 // A list saved as UTF-16, as a redirect in Windows PowerShell saves it, is read as such.
-export function decode(buf) {
+function decode(buf) {
   if (buf[0] === 0xff && buf[1] === 0xfe) return buf.toString('utf16le');
   if (buf[0] === 0xfe && buf[1] === 0xff) return Buffer.from(buf.subarray(0, buf.length & ~1)).swap16().toString('utf16le');
   return buf.toString('utf8');
@@ -45,7 +45,7 @@ export function parseList(text) {
 
 // The first listed string a text holds, case ignored, as a whole word, once the allowed phrases are taken out; else null.
 // The text is searched as typed and again with each typed escape such as `n or \n read as a break.
-export function finder(list) {
+function finder(list) {
   const res = list.strings.map((s) => ({ s, re: word(escape(s), 'A-Za-z0-9_') }));
   const allow = list.allow.length ? new RegExp([...list.allow].sort((a, b) => b.length - a.length).map(escape).join('|'), 'gi') : null;
   return (text) => {
@@ -61,7 +61,7 @@ const fileOption = (name, value) => /file/i.test(name.replace(/profile/gi, '')) 
   && !(/^file$/i.test(name) && /\.ps1$/i.test(value));
 
 // The files a command names: after a message or body option, after any option whose name holds file when own is true, as @<file>, after cat, Get-Content, gc, type or a .NET ReadAllText, ReadAllLines or ReadLines call, and after a < redirect. loud: its loss warns. With ps a doubled quote in a single-quoted path is also read as one, as PowerShell reads it, that path staying in the searched command.
-export function namedFiles(command, own = false, ps = false) {
+function namedFiles(command, own = false, ps = false) {
   const out = [];
   const add = (m, loud, mention = false, g = 1) => { const v = unquote(m[g]), p = ps && unquote(m[g], true); if (v && v !== '-') out.push({ file: v, loud, mention, span: m.indices[g] }); if (p && p !== v) out.push({ file: p, loud: false, mention: true, span: m.indices[g] }); };
   // A value with = is a file after the four long options; after -F it may be a field, so it is read where a file of that name is there, with no warning, and stays in the searched command. -F counts after one to three lower-case letters too, as -qF, where git takes an = after it as part of the file's name.
@@ -107,7 +107,7 @@ const or = (call, other) => { try { return call(); } catch (e) { if (e instanceo
 
 // The texts of the commits a push from dir could send: those HEAD, a local branch or a tag the push names reaches and no remote-tracking ref holds; with diff, their added lines and file names too, lost where the diff could not be read.
 // sent holds the words of the push, the whole command where it is no plain call, and gives the tag patterns and, for a plain call, the source of each refspec that names a commit by a ref, an id or a pattern as one more tip; with every, or past 64 words or 4,000 characters of them, every tag is read, and past those or with --mirror every ref. A merge is read as a combined diff, and a diff git gives as binary is lost. One git call; a call with no time left, or that could not be started, throws Late.
-export function leaving(dir, command, diff, left, sent = null, every = false) {
+function leaving(dir, command, diff, left, sent = null, every = false) {
   const del = (t) => t === '--delete' || /^-[46fquv]*d[46fquv]*$/.test(t);
   const part = (pick) => (sent ?? '').split('\n').flatMap((line) => { const words = line.split(/[\s"'`,]+/); return words.some(del) ? [] : pick(words); }); // the words of each line that deletes nothing
   const names = [...new Set(part((ws) => ws.filter((t) => !/^\+?:/.test(t)).flatMap((t) => t.replace(/^\+/, '').split(':'))))].filter((t) => t && t.length < 256 && !t.startsWith('-') && !/[\0-\x1f\x7f]/.test(t));

@@ -15,11 +15,11 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const OPTIONS = ['core', 'windows'];
+const OPTIONS = ['core', 'windows'];
 // Body order: the Windows part first, then the core part.
 const ORDER = ['windows', 'core'];
-export const PARTS = { windows: 'windows.md', core: 'core.md' };
-export const END = '<!-- reimagine:house-rules end -->';
+const PARTS = { windows: 'windows.md', core: 'core.md' };
+const END = '<!-- reimagine:house-rules end -->';
 const BEGIN_PREFIX = '<!-- reimagine:house-rules begin';
 const BEGIN = /^<!-- reimagine:house-rules begin version=(\S+) options=([a-z,]+) join=(none|blank|newline) digest=([0-9a-f]{16}) -->$/;
 const JOINS = { none: 0, blank: 1, newline: 2 };
@@ -34,10 +34,10 @@ const refuse = (message) => { throw new Refusal(message); };
 
 const hash = (body) => createHash('sha256').update(body, 'latin1').digest('hex').slice(0, 16);
 // A digest covers the body with CRLF as LF, so a change of line ending does not read as an edit.
-export const digest = (body) => hash(body.replace(/\r\n/g, '\n'));
+const digest = (body) => hash(body.replace(/\r\n/g, '\n'));
 const fileHash = (text) => (text === null ? 'missing' : createHash('sha256').update(text, 'latin1').digest('hex'));
 // The file's line ending is that of its first line; a file with no line break takes LF.
-export const eolOf = (text) => { const i = text.indexOf('\n'); return i > 0 && text[i - 1] === '\r' ? '\r\n' : '\n'; };
+const eolOf = (text) => { const i = text.indexOf('\n'); return i > 0 && text[i - 1] === '\r' ? '\r\n' : '\n'; };
 export const defaultOptions = (platform) => (platform === 'win32' ? ['core', 'windows'] : ['core']);
 
 // The option list for --options. core is always in; windows is refused off Windows.
@@ -98,7 +98,7 @@ export function removeBlock(text, found) {
 
 // The first line (1-based) outside the block that holds Markdown adopt does not handle: a comment mark, a fence, a quote, a
 // table pipe, or a line starting with `<`. Adopt only edits a file with none; 0 when there is none.
-export function gate(text, found) {
+function gate(text, found) {
   const bad = (t) => t.includes('<!--') || t.includes('-->') || t.includes('|') || /^[ \t]*(`{3,}|~{3,}|>|<)/.test(t);
   let n = 0, at = text.startsWith(BOM) ? 3 : 0;
   while (at < text.length) {
@@ -512,9 +512,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const loadTexts = (root = ROOT) =>
   Object.fromEntries(Object.values(PARTS).map((f) => [f, readFileSync(join(root, 'rules', f), 'latin1').replace(/\r\n/g, '\n')]));
 export const pluginVersion = (root = ROOT) => JSON.parse(readFileSync(join(root, '.claude-plugin', 'plugin.json'), 'utf8')).version;
-export const readText = (path) => { try { return readFileSync(path, 'latin1'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
+const readText = (path) => { try { return readFileSync(path, 'latin1'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 const readJson = (path) => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return undefined; if (e instanceof SyntaxError) refuse(`${path} cannot be read as JSON; delete it and run /rules again`); throw e; } };
-export const loadState = (dataDir) => ({ created: false, declined: [], ...readJson(join(dataDir, STATE_FILE)) });
+const loadState = (dataDir) => ({ created: false, declined: [], ...readJson(join(dataDir, STATE_FILE)) });
 const save = (dataDir, file, value) => { mkdirSync(dataDir, { recursive: true }); writeAtomic(join(dataDir, file), `${JSON.stringify(value, null, 2)}\n`, undefined, 'utf8', 0o600); };
 const stamp = (now) => now.toISOString().replace(/\D/g, '').slice(0, 14);
 // The id is the plan's own hash, so apply and decline act on the plan this session showed and on no plan saved over it.

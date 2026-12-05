@@ -106,6 +106,12 @@ test("the groups a folder's own files are cut into select those files and no oth
   const git = repo(t, { 'big/a.js': text(1) }, { 'big/a.js': text(2001), ...Object.fromEntries(names.map((n) => [n, text(1)])) });
   const out = split(git, '1500');
   assert.deepEqual(out.groups.map((g) => [g.slug, g.files]), [['big', 1], ['root', 80], ['root-2', 20]]);
-  const selected = out.groups.map((g) => git('diff', '--name-only', '--no-renames', RANGE, '--', ...g.paths).length);
-  assert.deepEqual(selected, [1, 80, 20]);
+  const selected = out.groups.map((g) => git('diff', '--name-only', '--no-renames', RANGE, '--', ...g.paths));
+  assert.deepEqual(selected.map((files) => files.length), [1, 80, 20]);
+  assert.deepEqual(selected[0], ['big/a.js']);
+  const edge = (files) => [files[0].slice(0, 4), files[files.length - 1].slice(0, 4)];
+  assert.deepEqual([edge(selected[1]), edge(selected[2])], [['r000', 'r079'], ['r080', 'r099']]);
+  const all = selected.flat();
+  assert.equal(new Set(all).size, 101);
+  assert.deepEqual(all.sort(), git('diff', '--name-only', '--no-renames', RANGE).sort());
 });

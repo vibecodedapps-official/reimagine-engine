@@ -504,12 +504,17 @@ fenced() {
 }
 # same_block <name> <line> <file> <file>: each file holds the block, and the two are the same.
 same_block() {
+	sbn=1
 	for sb in "$3" "$4"; do
-		[ -f "$sb" ] || return 0
-		fenced "$sb" "$2" > "$tmp/blk-$(basename "$sb")"
-		[ -s "$tmp/blk-$(basename "$sb")" ] || fail "$sb: no fenced $1 starting with '$2'"
+		if [ ! -f "$sb" ]; then
+			fail "missing: $sb"
+			return 0
+		fi
+		fenced "$sb" "$2" > "$tmp/blk-$sbn"
+		[ -s "$tmp/blk-$sbn" ] || fail "$sb: no fenced $1 starting with '$2'"
+		sbn=$((sbn + 1))
 	done
-	cmp -s "$tmp/blk-$(basename "$3")" "$tmp/blk-$(basename "$4")" || fail "$3: the $1 differs from $4"
+	cmp -s "$tmp/blk-1" "$tmp/blk-2" || fail "$3: the $1 differs from $4"
 }
 # The report's Live checks block is the same in live.md and report.md.
 same_block "Live checks block" '#### live <finding id> | live claim <n>' skills/audit/live.md skills/audit/report.md

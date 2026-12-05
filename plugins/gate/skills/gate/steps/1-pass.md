@@ -58,7 +58,7 @@ On exit 0, write one `reviews[]` entry per output from the summary:
 
 A non-zero exit, or a review stopped at its budget, is a failed review. Write the pass `"status": "failed"` with its `ended`, one `reviews[]` entry per output with `null` numbers, and `next` left `null`; keep the stderr lines for the report; end the run `unconverged`. A `usage limit` line names an output that stopped on a usage limit: its entry holds `"failure": "usage limit"`, and the report gives that reason and says that a later run resumes the pass and keeps the reviews that finished. Never write a finding list of your own.
 
-A `findings: warning:` line naming an `element` reports one dropped as no finding; one saying that an empty array follows one that holds findings reports a review whose last array was read. Any other names an entry that an earlier triage matched without writing its `match`. Before this triage, add the `match` to that entry in `findings.json`, the earlier id being the one that pass's `findings` in `passes.json` keys the finding under, else the one its reason names, and key the finding under that id in the earlier pass. With neither, leave the entry. Either way the report's Log names it.
+A `findings: warning:` line naming an `element` reports one dropped as no finding. Any other names an entry that an earlier triage matched without writing its `match`. Before this triage, add the `match` to that entry in `findings.json`, the earlier id being the one that pass's `findings` in `passes.json` keys the finding under, else the one its reason names, and key the finding under that id in the earlier pass. With neither, leave the entry. Either way the report's Log names it.
 
 ## Triage
 

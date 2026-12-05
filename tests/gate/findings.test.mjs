@@ -419,14 +419,15 @@ describe('review outputs', { concurrency }, () => {
     assert.deepEqual(summary.findings.map((f) => f.id), ['two.mjs|second']);
   });
 
-  test('an empty array after the findings array is read, with a warning on stderr', async () => {
+  test('an empty array after the findings array is a bad review, and the other outputs are still read', async () => {
     const reply = `\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}]\n\`\`\`\n\nA clean review returns:\n\n\`\`\`json\n[]\n\`\`\`\n`;
-    const dir = kase([], { 'reply.md': reply });
-    const r = await run(dir, '1', 'findings.json', 'reply.md');
-    assert.equal(r.stderr, 'findings: warning: reply.md: an empty array follows one that holds findings, and the empty one is read\n');
-    assert.equal(r.status, 0);
-    assert.deepEqual(JSON.parse(r.stdout).findings, []);
-    assert.deepEqual(JSON.parse(ledgerText(dir)).findings, {});
+    const dir = kase([], { 'reply.md': reply, 'bad.md': 'No array here.\n' });
+    failed(
+      await run(dir, '1', 'findings.json', 'reply.md', 'bad.md'),
+      1,
+      ['findings: reply.md: an empty array follows one that holds findings', 'findings: bad.md: no fenced json array of findings'],
+      dir,
+    );
   });
 
   test('an earlier array with a malformed element is not read when a later array qualifies', async () => {

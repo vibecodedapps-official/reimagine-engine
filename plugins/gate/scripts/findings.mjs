@@ -10,8 +10,7 @@
 // a usage limit reads `findings: <name>: usage limit`, and is a 429 status or a .json result of 500 characters or fewer that says so.
 // A failure to read an output does not stop the others either; the exit is 2 when any output failed that way, else 1.
 // On success it also prints a warning line on stderr for each element of a findings array that is not a finding, which it
-// drops, and for an output whose array read is empty after an earlier one that held findings, then one for each carried
-// or regressed entry new in the latest earlier pass with no match.
+// drops, then one for each carried or regressed entry new in the latest earlier pass with no match.
 // Usage: node findings.mjs --check <pass> <findings.json>
 //   prints the same warnings for the ledger as it stands, for entries new in <pass>, writes nothing and prints nothing on stdout;
 //   exit 0, exit 1 for a ledger that is not JSON or not a ledger, exit 2 for usage or a ledger that cannot be read.
@@ -249,9 +248,9 @@ function readReview(path) {
   if (!parsed && limited) throw new Fail(1, `findings: ${name}: usage limit`);
   if (isError) throw new Fail(1, `findings: ${name}: is_error is true`);
   if (!parsed) throw new Fail(1, `findings: ${name}: no fenced json array of findings`);
+  if (parsed.emptyAfter) throw new Fail(1, `findings: ${name}: an empty array follows one that holds findings`);
   const notes = { before: parsed.before, after: parsed.after, text: [parsed.before, parsed.after].filter(Boolean).join('\n\n') };
   const warnings = parsed.dropped.map((k) => `findings: warning: ${name}: element ${k} is not a finding and is dropped`);
-  if (parsed.emptyAfter) warnings.push(`findings: warning: ${name}: an empty array follows one that holds findings, and the empty one is read`);
   return { name, review: { output: name, ...meta, notes }, findings: parsed.findings, warnings };
 }
 

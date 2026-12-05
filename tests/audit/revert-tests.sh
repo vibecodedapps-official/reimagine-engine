@@ -80,7 +80,8 @@ GIT_CONFIG_NOSYSTEM=1
 export GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 # A tenth of a second per tick, so the script's polls and its ten-tick grace take a tenth
-# of the time. The `sleep 60` fixtures stay: the watchdog ends them.
+# of the time. The `sleep 60` fixtures stay: the watchdog ends them. Case 5b's `sleep 300`
+# outlasts its default 10-second grace.
 REVERT_TESTS_TICK=0.1
 export REVERT_TESTS_TICK
 # On Windows the script ends a command's group by id and sends it no TERM.
@@ -417,8 +418,10 @@ export REVERT_TESTS_TICK
 ok
 verdicts '- `tests/test_stubborn.sh`: does not pass at head (timed out)\n'
 status tests/test_stubborn.sh > "$tmp/st"
-# On Windows the group has no TERM and no grace: it is ended by id at the deadline, and the
-# duration includes that stop, a PowerShell start among it, so it can reach far past 9.
+# On Windows the group has no TERM and no grace: it is ended by id at the deadline. The
+# duration includes that stop, a PowerShell start among it, so the bound of 2 to 59 seconds
+# shows only that the group was stopped; the absence of a grace is checked on the other
+# systems.
 if [ -n "$win_t" ]; then
 	grep -qxE -- '- Exit status: timed out after ([2-9]|[1-5][0-9]) seconds \(exit status 0\)' "$tmp/st" ||
 		mismatch "$case_id: status [$(cat "$tmp/st")]"
@@ -780,6 +783,12 @@ case_id="case 16, promisor remote not a boolean"
 g "$R" config remote.origin.promisor maybe
 run "$R" "$run_keys"
 fails 'revert-tests: partial clones are not supported'
+case_id="case 16, extensions.partialclone alone"
+g "$R" config remote.origin.promisor false
+g "$R" config extensions.partialclone origin
+run "$R" "$run_keys"
+fails 'revert-tests: partial clones are not supported'
+g "$R" config --unset extensions.partialclone
 
 # 17. A test-code path holding a tab is listed as not used and never run.
 case_id="case 17, tab path is not used"

@@ -1126,8 +1126,9 @@ test('a doubled quote in a single-quoted path under PowerShell warns of an unrea
   const w = world();
   w.list('zqxlisted');
   const command = "gh pr create --title t --body-file 'O''Brien.txt'";
-  const unread = { decision: 'warn', reason: `rules: ${join(w.work, 'OBrien.txt')} could not be read, so its text was not checked against ${w.listFile}` };
-  assert.deepEqual(w.shell(command, 'PowerShell'), unread);
+  const unread = (name) => ({ decision: 'warn', reason: `rules: ${join(w.work, name)} could not be read, so its text was not checked against ${w.listFile}` });
+  assert.deepEqual(w.shell(command, 'PowerShell'), unread("O'Brien.txt"));
+  assert.deepEqual(w.shell(command, 'Bash'), unread('OBrien.txt'));
   writeFileSync(join(w.work, "O'Brien.txt"), 'clean\n');
   none(w.shell(command, 'PowerShell'));
   rmSync(join(w.work, "O'Brien.txt"));

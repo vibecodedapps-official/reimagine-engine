@@ -64,6 +64,10 @@
 #   skills/audit/stages/7-converge.md, and the two blocks are the same after leading
 #   blanks and CRs are removed. The merger reads only its own file and its prompt, so
 #   the shape the stage 7 check needs must be in merger.md.
+# - The report's Live checks block, the ``` fenced lines from
+#   `#### live <finding id> | live claim <n>` to the fence's end, is the same in
+#   skills/audit/live.md and skills/audit/report.md after leading blanks and CRs are
+#   removed (requirement 402).
 # - agents/merger.md has the tools Read, Grep and Write and no other, in any order.
 #   skills/audit/stages/7-converge.md names
 #   awk 'END { print NR }', and its step 6 and steps 3 and 4 of
@@ -480,6 +484,28 @@ if [ -s "$tmp/item-merger.md" ] && [ -s "$tmp/item-7-converge.md" ]; then
 	cmp -s "$tmp/item-merger.md" "$tmp/item-7-converge.md" ||
 		fail "agents/merger.md: the converged item block differs from skills/audit/stages/7-converge.md"
 fi
+
+# fenced <file> <line>: inside a ``` fence, the lines from one equal to <line> to the
+# fence's end, leading blanks and CRs removed.
+fenced() {
+	tr -d '\r' < "$1" | awk -v s="$2" '
+		{ sub(/^[ \t]+/, "") }
+		/^```/ { if (inb) exit; inf = !inf; next }
+		inf && !inb && $0 == s { inb = 1 }
+		inb { print }
+	'
+}
+# same_block <name> <line> <file> <file>: each file holds the block, and the two are the same.
+same_block() {
+	for sb in "$3" "$4"; do
+		[ -f "$sb" ] || return 0
+		fenced "$sb" "$2" > "$tmp/blk-$(basename "$sb")"
+		[ -s "$tmp/blk-$(basename "$sb")" ] || fail "$sb: no fenced $1 starting with '$2'"
+	done
+	cmp -s "$tmp/blk-$(basename "$3")" "$tmp/blk-$(basename "$4")" || fail "$3: the $1 differs from $4"
+}
+# The report's Live checks block is the same in live.md and report.md.
+same_block "Live checks block" '#### live <finding id> | live claim <n>' skills/audit/live.md skills/audit/report.md
 
 # Each merger prompt gives the line counts.
 # step <file> <regex>: print the numbered step whose first line matches the regex, up

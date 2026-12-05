@@ -4,9 +4,10 @@ A live check is a query or command that only a live system or another environmen
 answer. The audit never runs one (`common.md`, "Hard rules": live data only from a
 user-supplied `--live` file). The report lists each needed check; the user runs the
 approved ones and returns the results with `/audit:resume <run-id> --live <file>`. This
-file is the single home of the report's Live checks blocks, the `--live` file format,
-its validator, the imports and the files derived from them, and the rules that turn a
-result into a finding's label or a claim's verdict. The validator and the bookkeeping
+file is the home of the report's Live checks blocks, which `report.md` repeats for its
+writer, and the single home of the `--live` file format, its validator, the imports and
+the files derived from them, and the rules that turn a result into a finding's label or
+a claim's verdict. The validator and the bookkeeping
 are `${CLAUDE_PLUGIN_ROOT}/scripts/live.sh`, which follows this file. The resume
 procedure that calls it is `${CLAUDE_PLUGIN_ROOT}/skills/audit/resume.md`.
 

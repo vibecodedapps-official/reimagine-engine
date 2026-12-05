@@ -24,7 +24,7 @@ Phrases the loop recognizes:
 - `plan only`: write and review the plan, change nothing, stop.
 - `do not publish`: build and check, then print the commands that push and open the pull request.
 - `confirm the plan`: pause after the plan review and wait for a clear yes. A change you describe gets another review round and the question again; any other reply ends the run `plan-only`.
-- `continue <branch>`: resume that branch and its record.
+- `continue <branch>`: resume that branch and its record. Without a ticket, a file or a description, the run takes up the record's own.
 - `on branch <name>`: use that branch name.
 - `base <branch>`: review against and open the pull request against that branch instead of the repository's default branch.
 - `primary <path>`: work in that checkout instead of the one the session opened. It must be the root of a git checkout or a linked worktree.

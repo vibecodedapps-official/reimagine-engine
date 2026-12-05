@@ -50,7 +50,7 @@ Run the checks one command at a time, in order, and record each as `{"command": 
 
 - Each check has the check budget as the Bash call's timeout. A budget over 10 minutes runs with `run_in_background` beside a background `sleep` of the budget in seconds; whichever ends first, the other is stopped with TaskStop. A check past its budget ends the run `blocked`, naming the check and the budget.
 - A check the permission mode refuses is `denied`; one that cannot start for another cause, such as a tool error, is `not run`, with the error's first line as its `reason`. Neither is retried, run again or run another way, and the next one runs.
-- A failing check that passed in `baseline` is fixed in the same round by the implementer that owns the failing code. Take a snapshot, send that implementer the failure output (SendMessage, else a fresh implementer with the failure and its group's current diff), read the fix as above, and run the whole list again, recording each result; a check's last result counts. There are at most three check fixes in all; such a check still failing after the third ends the run `blocked`, naming the check.
+- A failing check that passed in `baseline` is fixed in the same round by the implementer that owns the failing code. Take a snapshot, send that implementer the failure output (SendMessage, else a fresh implementer with the failure and its group's current diff), read the fix as above, and run the list again, recording each result; a check's last result counts. There are at most three check fixes in all; such a check still failing after the third ends the run `blocked`, naming the check.
 
 ## The commit
 

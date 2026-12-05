@@ -2,6 +2,14 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.65 - 2026-12-04
+
+- House rules: a check passes only when it also measures what the request is for. A fix made a job stop early and answer success, the step that runs it passed with the job unfinished, and the work was reported done. An installed block reads stale once; run `/rules`.
+- Concise Plain 4.25. An approval you are asked for names the values it sets. A change of state was approved without its field values, and a second ask followed the yes.
+- Concise Plain 4.25. A draft takes its voice from the sender's own earlier messages to others. A draft took the register of what its sender had said to the session about the matter.
+- `/rules:draft` strikes an id, a count or a name that no named reader will use, the test the style gives. It tested for what a reader acts on, and a draft to a reader who tracks work by id lost its ids.
+- The chat block follows at 4.25; paste it again.
+
 ## rules 0.1.64 - 2026-12-04
 
 - `/rules --decline` after a saved removal says that the block was kept and the file not changed, and clears the plan. It printed that the session notice stays quiet for this text and recorded nothing, so the notice showed again at the next session.

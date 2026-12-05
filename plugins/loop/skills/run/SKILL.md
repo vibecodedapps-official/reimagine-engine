@@ -58,7 +58,7 @@ Effort words and the effort they set: "quick" or "low" gives `low`; "medium" giv
 Ticket forms, resolved per id in this order:
 
 1. `#123`, or a GitHub issue or pull request URL: `gh`.
-2. `AB#12345`, or a bare number when the primary remote is Azure DevOps: an Azure DevOps MCP tool when one is listed, else `az boards work-item show --id <n>`. A remote is Azure DevOps when its URL's host is `dev.azure.com`, `ssh.dev.azure.com` or `vs-ssh.visualstudio.com`, or ends in `.visualstudio.com`. On `dev.azure.com` the organization is the first path segment and the project the second. On `ssh.dev.azure.com` and `vs-ssh.visualstudio.com` the organization is the segment after `v3/`, spelled `<host>:v3/` or `ssh://<host>/v3/`, and the project the segment after it. On any other host ending in `.visualstudio.com`, the organization is the subdomain and the project the first path segment that is not `DefaultCollection`. When the project segment is `_git`, as in `dev.azure.com/<org>/_git/<repo>`, the project has the repository's name.
+2. `AB#12345`, or a bare number when the primary remote is Azure DevOps: an Azure DevOps MCP tool when one is listed, else `az boards work-item show --org https://dev.azure.com/<org> --id <n>`. A remote is Azure DevOps when its URL's host is `dev.azure.com`, `ssh.dev.azure.com` or `vs-ssh.visualstudio.com`, or ends in `.visualstudio.com`. On `dev.azure.com` the organization is the first path segment and the project the second. On `ssh.dev.azure.com` and `vs-ssh.visualstudio.com` the organization is the segment after `v3/`, spelled `<host>:v3/` or `ssh://<host>/v3/`, and the project the segment after it. On any other host ending in `.visualstudio.com`, the organization is the subdomain and the project the first path segment that is not `DefaultCollection`. When the project segment is `_git`, as in `dev.azure.com/<org>/_git/<repo>`, the project has the repository's name.
 3. A Salesforce case number or record id: a Salesforce MCP tool when one is listed.
 4. A readable path: read as a file.
 5. Anything else, a bare number on a GitHub remote included: text.
@@ -83,8 +83,6 @@ Effort: thorough (reviewers at high; risk floor not yet judged)
 ```
 
 Each ticket names how it resolved: `gh`, `az boards`, `mcp:<tool>`, `file`, `text`. Mode is one of `build and publish`, `plan only`, `build without publishing`, plus `; continue branch <b>`, `; base <branch>` when the request or `.reimagine.json` names a base branch, and `; confirm the plan` when they apply. A pull request reference, "continue <branch>", or an existing record (Step 0 finds it by ticket id or by the predicted branch) makes the run a continuation. The Scope line names the primary checkout in use, the session's or the path "primary <path>" names, then each "also edit" path. The Effort line names the word you read, or `default` when there is none. The block has no length cap.
-
-After the block, read `steps/0-preflight.md` and start Step 0.
 
 ## Approval scope
 

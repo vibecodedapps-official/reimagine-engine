@@ -98,3 +98,14 @@ test('the Azure DevOps search passes its query to --wiql', () => {
   assert.ok(queries.length > 0, 'tickets.md shows no az boards query');
   for (const query of queries) assert.match(query, / --wiql "SELECT [^"]+ FROM WorkItems WHERE [^"]+"$/, `${query} gives --wiql no query`);
 });
+
+test('every az boards command names its organization with --org', () => {
+  let shown = 0;
+  for (const file of FILES) {
+    for (const command of commands(read(file), 'az boards ').filter((text) => text.includes('<'))) {
+      shown++;
+      assert.ok(command.includes(' --org https://dev.azure.com/<org> '), `${file} shows ${command} without --org`);
+    }
+  }
+  assert.ok(shown >= 5, `only ${shown} az boards commands found`);
+});

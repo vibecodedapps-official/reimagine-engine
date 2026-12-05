@@ -185,16 +185,15 @@ compaction, read the item ids and `--per-item` from the block recorded there.
    2. **Show the defect first.** For each item of the group whose evidence is reading
       rather than a run, run, before the change, a check that covers it or the test its
       `demonstrated` field describes, when one can show the defect and runs no longer
-      than the slowest baseline check of step 4 took. Run it under step 4's rule for
-      check runs. Log the command and its result as `demonstrate`. A result that shows
-      the defect goes on. A result that contradicts the item's premise, such as the
+      than the slowest baseline check of step 4 took. When the described test does not
+      exist yet, write it first, run it before the source change, and stage and commit
+      it with the group's change. Run it under step 4's rule for check runs. Log the
+      command and its result as `demonstrate`. A result that shows the defect goes on. A result that contradicts the item's premise, such as the
       described test passing at baseline, stops the group: show the result and ask
       whether to skip the item. With no such check, or for an item whose evidence is
-      already a run, log `demonstrate: none` with the reason and go on. When the
-      described test does not exist yet, write it first, run it before the source
-      change, and stage and commit it with the group's change. An item skipped here, or
-      a group declined at sub-step 8, leaves that test in the checkout: name its path to
-      the user.
+      already a run, log `demonstrate: none` with the reason and go on. An item
+      skipped here, or a group declined at sub-step 8, leaves a test written here in the
+      checkout: name its path to the user.
    3. Make the group's change in the checkout.
    4. Run `git -C <repo> ls-files --eol -- <files>` again. Each file's working-tree line
       endings (`w/crlf`, `w/lf`, mixed) must be what they were; restore them before

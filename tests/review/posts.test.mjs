@@ -467,6 +467,19 @@ describe('leak', () => {
     expect(run('leak', '--user', 'alice', missing), 1, [`posts: cannot read the draft ${missing}`]);
   });
 
+  test('R379: refuses a draft that holds a NUL, as UTF-16 text does, with a byte order mark or without', () => {
+    const dir = caseDir();
+    const text = summary('See C:/Users/alice/x.js and ask alice');
+    const marked = join(dir, '01-a.md');
+    const bare = join(dir, '02-b.md');
+    writeFileSync(marked, Buffer.from(`\uFEFF${text}`, 'utf16le'));
+    writeFileSync(bare, Buffer.from(text, 'utf16le'));
+    expect(run('leak', '--home', 'C:/Users/alice', '--user', 'alice', marked, bare), 1, [
+      `posts: cannot read the draft ${marked}: it holds a NUL, so it is not UTF-8`,
+      `posts: cannot read the draft ${bare}: it holds a NUL, so it is not UTF-8`,
+    ]);
+  });
+
   test('names every draft it cannot read, and prints nothing of the others', () => {
     const [held] = draftsOf({ '01-a.md': 'The user alice wrote this.' });
     const dir = caseDir();

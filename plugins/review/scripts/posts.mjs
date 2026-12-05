@@ -48,7 +48,7 @@
 // leaks, else 0.
 //
 // A refusal prints one line "posts: <reason>", or for leak one for each draft it cannot read, in the order given, and
-// exits 1, with nothing else printed.
+// exits 1, with nothing else printed. A file that holds a NUL, as UTF-16 text does, cannot be read.
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -73,11 +73,14 @@ const lf = (text) => text.replace(/\r\n?/g, '\n');
 export const normalize = (text) => lf(text).split('\n').map((l) => l.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '');
 
 function readText(path, what) {
+  let text;
   try {
-    return readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
+    text = readFileSync(path, 'utf8');
   } catch {
     return refuse(`cannot read ${what} ${path}`);
   }
+  if (text.includes('\0')) refuse(`cannot read ${what} ${path}: it holds a NUL, so it is not UTF-8`);
+  return text.replace(/^\uFEFF/, '');
 }
 
 // A draft file's header and body, or a refusal naming the file.

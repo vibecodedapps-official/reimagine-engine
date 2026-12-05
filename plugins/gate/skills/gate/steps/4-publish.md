@@ -10,7 +10,7 @@ Otherwise take `date -u +%Y-%m-%dT%H:%M:%SZ`. Write this run's entry in `runs` w
 
 ## The manifest
 
-The audit reads the verdict from a manifest. This run's value is:
+The verdict is kept in a manifest for the record; the audit does not read it. This run's value is:
 
 ```
 {"verdict": "<state>", "passes": <n>, "record": "<absolute path of passes.json>"}

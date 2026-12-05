@@ -121,7 +121,7 @@ barrier miss. SKILL.md and `common.md` apply throughout and are not restated her
       barrier", names by absolute path `audit-brief.md`, `common.md`,
       `audit-evidence.md`, the scope file `scope/<scope>.md`, the output file
       `pass1/<scope>.md` and the scratch folder `tmp/agents/pass1-<scope>-<n>/`, `<n>`
-      counting the scope's top-ups from 1, and gives each missed digest and map path with
+      the next free number (SKILL.md, Agent launch rules, rule 3), and gives each missed digest and map path with
       its hash and the scope's questions. The agent definition holds the top-up duties.
    5. A top-up succeeded when the file ends with `status: complete`, holds a top-up
       section, and keeps the saved report: strip CR from every line, take the saved copy

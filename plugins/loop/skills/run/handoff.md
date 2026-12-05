@@ -67,7 +67,7 @@ Keys, in this order:
 - `owner`: the login of the first assignee, else `none`.
 - `parent` (optional, GitHub only): the parent issue as `github:<nameWithOwner>#<number>`. Omit the key when the issue has no parent or the read failed.
 - `links` (optional, GitHub only): entries `  - closed by: github:<owner>/<repo>#<n>`, one per closing pull request; `none` only when the read succeeded and returned none. Omit the key when the read failed.
-- `bundles`: the names of the bundles holding this input's commits, comma-separated.
+- `bundles`: the names of the bundles holding this input's commits, comma-separated, else the first bundle.
 - `problem`: Step 1's reading of the problem.
 - `decision`: the approach the plan took.
 - `commits`: `  - <bundle> <sha>: <commit subject>` for each commit this record's runs made, attributed to this input; the sha is 7 to 40 lowercase hex characters copied from git output; `none` when there is none.

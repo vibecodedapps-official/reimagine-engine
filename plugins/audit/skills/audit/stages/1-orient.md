@@ -501,7 +501,8 @@ branch to it in the manifest."
            in the brief. `160000` is a submodule, listed with its commit and not
            exported. A blob starting `version https://git-lfs.github.com/spec/v1` is
            written as the pointer file and listed as a pointer, not the object. A path
-           with a newline is not written and is listed.
+           with a newline, or with a component that is empty, `.`, `..`, or `.git` or
+           `git~1` in any letter case, is not written and is listed.
         `cat-file` reads objects only, so no checkout filter, driver or attribute runs.
         Never use `git archive` (it honors `export-ignore` and `export-subst`),
         `git checkout-index` (it runs filters), a checkout, a switch or a worktree.

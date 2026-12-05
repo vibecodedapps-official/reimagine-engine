@@ -19,7 +19,7 @@ The brief is the implementer's whole prompt:
 - The instruction files to read first and the conventions of SKILL.md, Approval scope, rule 1. A rule the host loaded for those files binds too.
 - The checkout path. Every path in the brief is absolute.
 - The line endings to keep, from `git ls-files --eol` on the group's files: an `eol=` attribute is matched; `text` or `text=auto` with no `eol=` allows any ending; otherwise the majority ending of the file's directory, else of the repository. An implementer never changes the endings of a file it edits.
-- The scope: change nothing outside the group's files but a new test file named for one of them, add nothing the findings do not ask for but, where the repository has tests, a test of each fix that fails without it, and report anything else instead of editing it. No git command that writes, no install, no `gh`, and no background command, since one that ends later wakes the call again.
+- The scope: change nothing outside the group's files but a test file named for one of them, add nothing the findings do not ask for but, where the repository has tests, a test of each fix that fails without it, and report anything else instead of editing it. No git command that writes, no install, no `gh`, and no background command, since one that ends later wakes the call again.
 - The subagent budget in minutes, and the reply wanted: the files changed, the tests added and anything it could not do.
 
 ## Snapshots
@@ -34,7 +34,7 @@ A notice for an implementer call that already returned, its own completion notic
 
 ## Reading the fix
 
-After every call has returned, list the changed paths with `git status --porcelain --untracked-files=all` and read them: `git diff -- <paths>` for tracked files, the file itself for a new one, then `git ls-files --eol -- <paths>`. A new file with the wrong line ending goes back to its implementer once, after a snapshot. A new test file a reply names is in its group's files and in the diff the pass reviewed. A changed file outside every group's files is restored as Snapshots restores a path, and named in the report.
+After every call has returned, list the changed paths with `git status --porcelain --untracked-files=all` and read them: `git diff -- <paths>` for tracked files, the file itself for a new one, then `git ls-files --eol -- <paths>`. A new file with the wrong line ending goes back to its implementer once, after a snapshot. A test file a reply names is in its group's files, and a new one in the diff the pass reviewed. A changed file outside every group's files is restored as Snapshots restores a path, and named in the report.
 
 Then work out the round's `files`, the changed paths, repository-relative with forward slashes, and its `changes`, every kind that applies, in these words only. The diff the pass reviewed is the files of `git diff --name-only <merge-base>...HEAD`, read before the commit. A round that changed nothing has `[]` for both.
 

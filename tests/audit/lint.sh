@@ -68,6 +68,9 @@
 #   `#### live <finding id> | live claim <n>` to the fence's end, is the same in
 #   skills/audit/live.md and skills/audit/report.md after leading blanks and CRs are
 #   removed (requirement 402).
+# - The claims-verdicts.md entry, the fenced lines from `- claim <n> [<kind>] ` to the
+#   fence's end, is the same in skills/audit/handoff.md and
+#   skills/audit/stages/8-report.md, compared the same way.
 # - agents/merger.md has the tools Read, Grep and Write and no other, in any order.
 #   skills/audit/stages/7-converge.md names
 #   awk 'END { print NR }', and its step 6 and steps 3 and 4 of
@@ -506,6 +509,8 @@ same_block() {
 }
 # The report's Live checks block is the same in live.md and report.md.
 same_block "Live checks block" '#### live <finding id> | live claim <n>' skills/audit/live.md skills/audit/report.md
+# A claims-verdicts.md entry is the same where stage 8 writes it and where handoff reads it.
+same_block "claims-verdicts entry" '- claim <n> [<kind>] <source file>:<line> <handoff ref or ->: <true | false | not verified | not reproducible here | contested>; finding: <C<n>, ... or none>; evidence: <pointer>' skills/audit/handoff.md skills/audit/stages/8-report.md
 
 # Each merger prompt gives the line counts.
 # step <file> <regex>: print the numbered step whose first line matches the regex, up

@@ -27,7 +27,7 @@ $ARGUMENTS
 
 Anything else: tell the user these are the accepted forms, and stop. Do not run anything.
 
-Put no text from the user into a command except the options list, written with no spaces.
+Put no text from the user into a command except the options list, written with no spaces. In `apply` and `decline`, `<id>` is the twelve characters on the `plan:` line of the last plan output you showed, so the script acts on that plan and no other.
 
 Run each command with the Bash tool, which the `allowed-tools` line pre-approves.
 
@@ -51,12 +51,12 @@ If a command prints a line that starts with `rules:` and exits with an error, sh
 ## Step 2: ask, then act
 
 - If the output says `change: none`, say nothing will change, and go to step 3.
-- If the argument is `--decline` and the output says `change: ready`, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" decline "${CLAUDE_PLUGIN_DATA}"` without asking. The user already said so. Show the output verbatim, and go to step 3.
+- If the argument is `--decline` and the output says `change: ready`, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" decline "${CLAUDE_PLUGIN_DATA}" <id>` without asking. The user already said so. Show the output verbatim, and go to step 3.
 - Otherwise ask the user once whether to make this change. Recommend what the `recommend:` line says.
   - `apply` or `decline`: ask apply or decline.
   - `adopt`: offer three choices: adopt (recommended), apply anyway, or decline.
-- On apply, or on apply anyway, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" apply "${CLAUDE_PLUGIN_DATA}"`.
-- On decline, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" decline "${CLAUDE_PLUGIN_DATA}"`.
+- On apply, or on apply anyway, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" apply "${CLAUDE_PLUGIN_DATA}" <id>`.
+- On decline, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" decline "${CLAUDE_PLUGIN_DATA}" <id>`.
 - On adopt, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" plan "${CLAUDE_PLUGIN_DATA}" --adopt`, adding `--options <list>` only when the arguments gave `--options <list>`, with the user's list written with no spaces. Show that output verbatim in a fenced code block. If it says `change: ready`, this is a different change, so ask once more, apply or decline, and run `apply` or `decline` as above. If it says `change: none`, say nothing will change.
 
 Show the output of each `apply` and `decline` verbatim in a fenced code block.

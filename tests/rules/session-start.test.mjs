@@ -103,7 +103,7 @@ test('R41: session-start prints the literal notice with the path of the target',
 test('R41: session-start prints nothing for a current block made by plan and apply', sandbox((s) => {
   const planned = s.spawn('plan', s.data);
   assert.equal(planned.status, 0);
-  assert.equal(s.spawn('apply', s.data).status, 0);
+  assert.equal(s.spawn('apply', s.data, planned.stdout.match(/^plan: ([0-9a-f]{12})$/m)?.[1]).status, 0);
   const r = s.spawn('session-start', s.data);
   assert.equal(r.stdout, '');
   assert.equal(r.status, 0);
@@ -112,8 +112,9 @@ test('R41: session-start prints nothing for a current block made by plan and app
 test('R41: session-start prints nothing after the stale text is declined', sandbox((s) => {
   writeFileSync(s.claude, OLD_RULES);
   assert.equal(s.spawn('session-start', s.data).stdout, `${s.notice()}\n`);
-  assert.equal(s.spawn('plan', s.data).status, 0);
-  assert.equal(s.spawn('decline', s.data).status, 0);
+  const planned = s.spawn('plan', s.data);
+  assert.equal(planned.status, 0);
+  assert.equal(s.spawn('decline', s.data, planned.stdout.match(/^plan: ([0-9a-f]{12})$/m)?.[1]).status, 0);
   const r = s.spawn('session-start', s.data);
   assert.equal(r.stdout, '');
   assert.equal(r.status, 0);

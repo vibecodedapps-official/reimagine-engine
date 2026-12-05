@@ -327,7 +327,15 @@ function sandbox(fn) {
     s.claude = join(s.claudeDir, 'CLAUDE.md');
     s.env = { CLAUDE_CONFIG_DIR: s.claudeDir };
     mkdirSync(s.home);
-    s.run = (verb, rest = [], { now = AT, platform = 'linux' } = {}) => main([verb, s.data, ...rest], { env: s.env, platform, now, home: s.home });
+    // One session: it takes the id from the plan: line of its last plan and gives it to apply and decline, as the skill does.
+    s.run = (verb, rest = [], { now = AT, platform = 'linux' } = {}) => {
+      const given = ['apply', 'decline'].includes(verb) && !rest.length ? [s.planId ?? '000000000000'] : rest;
+      const out = main([verb, s.data, ...given], { env: s.env, platform, now, home: s.home });
+      if (verb !== 'plan' && verb !== 'remove') return out;
+      const i = out.findIndex((l) => l.startsWith('plan: '));
+      s.planId = i < 0 ? undefined : out[i].slice(6);
+      return out.filter((_, k) => k !== i);
+    };
     // The script as a process, on the real platform, with the sandbox as its config and home.
     s.procEnv = () => ({ ...process.env, ...s.env, HOME: s.home, USERPROFILE: s.home });
     s.spawn = (verb, rest = []) => spawnSync(process.execPath, [SCRIPT, verb, s.data, ...rest], { env: s.procEnv(), encoding: 'utf8' });
@@ -466,6 +474,30 @@ test('R27: a file created after the plan, where none was, is a change too', sand
   assert.throws(() => s.run('apply'),
     { message: `${s.claude} changed after the diff was shown, so nothing was written; run /rules again` });
   assert.equal(bytes(s.claude), 'new\n');
+}));
+
+test('R27, R32: apply and decline take the id plan printed, and a plan saved after it, or before plans had an id, is refused', sandbox((s) => {
+  put(s.claude, 'mine\n');
+  const raw = (verb, ...rest) => main([verb, s.data, ...rest], { env: s.env, platform: 'win32', now: AT, home: s.home });
+  const idOf = (out) => out[out.indexOf('change: ready') - 1].match(/^plan: ([0-9a-f]{12})$/)[1];
+  const first = idOf(raw('plan', '--options', 'core,windows'));
+  const second = idOf(raw('plan', '--options', 'core'));
+  assert.notEqual(first, second);
+  const other = 'the saved plan is not the one this session was shown, so nothing was written; run /rules again';
+  for (const verb of ['apply', 'decline']) {
+    assert.throws(() => raw(verb, first), { message: other });
+    assert.throws(() => raw(verb), { message: `${verb} takes the id on the plan: line that plan printed` });
+    assert.throws(() => raw(verb, second, second), { message: `${verb} takes the id on the plan: line that plan printed` });
+  }
+  assert.equal(bytes(s.claude), 'mine\n');
+  assert.equal(existsSync(join(s.data, 'rules-state.json')), false);
+  const { id, ...old } = s.planFile();
+  assert.equal(id, second);
+  put(join(s.data, 'rules-plan.json'), JSON.stringify(old));
+  assert.throws(() => raw('apply', second), { message: other });
+  assert.equal(idOf(raw('plan', '--options', 'core')), second);
+  assert.deepEqual(raw('apply', second), [`rules: wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120000`]);
+  assert.ok(bytes(s.claude).includes(' options=core join=blank '));
 }));
 
 test('R27: apply with no saved plan, or after the plan was used, refuses', sandbox((s) => {
@@ -622,8 +654,9 @@ test('R35: an @ import in the target is noted and left as it is', sandbox((s) =>
 test('R30: two applies started at once are serialized, so one writes and the other finds no plan', sandbox(async (s) => {
   // Claude sends the two apply calls in one message, so the processes run side by side.
   const env = s.procEnv();
+  let id;
   const apply = () => new Promise((done) => {
-    const child = spawn(process.execPath, [SCRIPT, 'apply', s.data], { env });
+    const child = spawn(process.execPath, [SCRIPT, 'apply', s.data, id], { env });
     let stdout = '';
     child.stdout.on('data', (d) => { stdout += d; });
     child.on('close', (status) => done({ status, stdout }));
@@ -633,7 +666,9 @@ test('R30: two applies started at once are serialized, so one writes and the oth
   for (let i = 0; i < 10; i++) {
     rmSync(s.claudeDir, { recursive: true, force: true });
     rmSync(s.data, { recursive: true, force: true });
-    assert.equal(s.spawn('plan').status, 0);
+    const planned = s.spawn('plan');
+    assert.equal(planned.status, 0);
+    id = planned.stdout.match(/^plan: ([0-9a-f]{12})$/m)?.[1];
     const both = await Promise.all([apply(), apply()]);
     const won = both.filter((r) => r.status === 0), lost = both.filter((r) => r.status === 1);
     assert.equal(won.length, 1, `round ${i}`);
@@ -660,7 +695,7 @@ test('R30: a step waits while another holds the lock, and takes over a lock left
   assert.equal(existsSync(join(s.data, 'rules-plan.json')), true);
   mkdirSync(lock);
   utimesSync(lock, new Date('2020-01-01T00:00:00Z'), new Date('2020-01-01T00:00:00Z'));
-  assert.deepEqual(s.run('apply'), [`rules: wrote ${s.claude}`]);
+  assert.deepEqual(s.run('apply', [s.planFile().id]), [`rules: wrote ${s.claude}`]);
   assert.equal(existsSync(lock), false);
 }));
 

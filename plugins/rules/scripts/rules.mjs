@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // House rules: keeps one marked block of rules in the user's CLAUDE.md. Usage: node rules.mjs <verb> <dataDir> [args]
 //   status         print the block's state and the options in use
-//   plan           show the change and save it; takes --options <list> and --adopt
-//   remove         show the removal of the block and save it
-//   apply          write the saved change (a backup first), or delete a file this plugin created
-//   decline        record the saved change's digest so the session notice stays quiet; a saved removal is dropped and nothing recorded
+//   plan           show the change and save it under an id; takes --options <list> and --adopt
+//   remove         show the removal of the block and save it under an id
+//   apply          takes that id: write the saved change (a backup first), or delete a file this plugin created
+//   decline        takes that id: record the saved change's digest so the session notice stays quiet; a saved removal is
+//                  dropped and nothing recorded
 //   session-start  print one notice line when the block is stale and not declined; never writes
 // Everything above main() is pure: it takes file text, options and rule texts.
 // Instruction files are read as latin1, so every byte outside the block (a BOM, a stray non-UTF-8 byte) survives.
@@ -516,6 +517,8 @@ const readJson = (path) => { try { return JSON.parse(readFileSync(path, 'utf8'))
 export const loadState = (dataDir) => ({ created: false, declined: [], ...readJson(join(dataDir, STATE_FILE)) });
 const save = (dataDir, file, value) => { mkdirSync(dataDir, { recursive: true }); writeAtomic(join(dataDir, file), `${JSON.stringify(value, null, 2)}\n`, undefined, 'utf8', 0o600); };
 const stamp = (now) => now.toISOString().replace(/\D/g, '').slice(0, 14);
+// The id is the plan's own hash, so apply and decline act on the plan this session showed and on no plan saved over it.
+const planId = (plan) => createHash('sha256').update(JSON.stringify(plan)).digest('hex').slice(0, 12);
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 // Each step but status and session-start reads, changes and writes the shared plan and state files, and Claude may run two
@@ -555,7 +558,7 @@ function writeAtomic(path, text, backup, encoding = 'latin1', mode = existsSync(
   }
 }
 
-function report(t, plan) {
+function report(t, plan, id) {
   const shown = (text) => Buffer.from(text, 'latin1').toString('utf8');
   const lines = [`target: ${t.path}`];
   const declined = plan.declined ? ' (you declined this text before)' : '';
@@ -581,7 +584,7 @@ function report(t, plan) {
     decline: ov?.k ? [`note: ${ov.k} of ${ov.total} rules come from imports; applying duplicates them; declining leaves this file unchanged`] : [],
   }[plan.recommend] ?? [];
   const proposed = diff(shown(t.text ?? ''), shown(plan.after), t.path, `${t.path} (proposed)`);
-  return [...lines, 'change: ready', `recommend: ${plan.recommend}`, ...advice, proposed];
+  return [...lines, `plan: ${id}`, 'change: ready', `recommend: ${plan.recommend}`, ...advice, proposed];
 }
 
 // The notice line for the session hook, or '' when there is none. A block is stale when it is unedited and its digest
@@ -618,8 +621,10 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
   const t = targets(env, home);
   const state = loadState(dataDir);
   if (verb === 'apply' || verb === 'decline') {
-    const p = readJson(join(dataDir, PLAN_FILE)) ?? {};
+    if (rest.length !== 1 || !/^[0-9a-f]{12}$/.test(rest[0])) refuse(`${verb} takes the id on the plan: line that plan printed`);
+    const { id, ...p } = readJson(join(dataDir, PLAN_FILE)) ?? {};
     if (!p.path) refuse('there is no planned change; run /rules again');
+    if (id !== rest[0] || planId(p) !== id) refuse('the saved plan is not the one this session was shown, so nothing was written; run /rules again');
     if (verb === 'decline') {
       if (p.remove) { save(dataDir, PLAN_FILE, {}); return [`rules: kept the block in ${p.path}; the file was not changed`]; }
       state.declined = [...new Set([...state.declined, p.digest])].filter(Boolean);
@@ -675,9 +680,10 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
     return [`state: ${plan.state} ${t.path}${plan.options ? ` options=${plan.options.join(',')}${kept ? '' : ' (default)'}` : ''}`,
       `options recorded: ${kept ? 'yes' : 'no'}`];
   }
-  save(dataDir, PLAN_FILE, plan.after === null ? {} : { path: t.path, before: fileHash(t.text), after: Buffer.from(plan.after, 'latin1').toString('base64'),
-    digest: plan.digest, options: plan.options, remove: verb === 'remove' });
-  return report(t, plan);
+  const saved = plan.after === null ? null : { path: t.path, before: fileHash(t.text), after: Buffer.from(plan.after, 'latin1').toString('base64'),
+    digest: plan.digest, options: plan.options, remove: verb === 'remove' };
+  save(dataDir, PLAN_FILE, saved ? { ...saved, id: planId(saved) } : {});
+  return report(t, plan, saved && planId(saved));
 }
 
 // Node resolves the entry point through symlinks, so compare with the resolved path.

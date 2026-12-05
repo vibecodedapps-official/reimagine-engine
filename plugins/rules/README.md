@@ -29,7 +29,7 @@ After an update of the plugin, run `/reload-plugins` in every session that was o
 
 ## Use
 
-Run `/rules` (also reachable as `/rules:rules`). It shows the change as a diff and asks before it writes. Once per change.
+Run `/rules` (also reachable as `/rules:rules`). It shows the change as a diff and asks before it writes. Once per change. Only the change you were shown is written: where another session planned a change after it, your yes is refused and you run `/rules` again.
 
 - `/rules`: add the block, or update it when the plugin's rules are newer.
 - `/rules --remove`: take the block out.

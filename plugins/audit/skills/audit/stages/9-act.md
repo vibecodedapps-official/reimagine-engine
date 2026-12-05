@@ -190,7 +190,11 @@ compaction, read the item ids and `--per-item` from the block recorded there.
       the defect goes on. A result that contradicts the item's premise, such as the
       described test passing at baseline, stops the group: show the result and ask
       whether to skip the item. With no such check, or for an item whose evidence is
-      already a run, log `demonstrate: none` with the reason and go on.
+      already a run, log `demonstrate: none` with the reason and go on. When the
+      described test does not exist yet, write it first, run it before the source
+      change, and stage and commit it with the group's change. An item skipped here, or
+      a group declined at sub-step 8, leaves that test in the checkout: name its path to
+      the user.
    3. Make the group's change in the checkout.
    4. Run `git -C <repo> ls-files --eol -- <files>` again. Each file's working-tree line
       endings (`w/crlf`, `w/lf`, mixed) must be what they were; restore them before

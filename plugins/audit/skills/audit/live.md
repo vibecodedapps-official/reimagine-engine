@@ -234,9 +234,11 @@ anything; running resume again completes the work.
   `SHA256SUMS`, one that does not list exactly `<line>.txt` for each such entry in line
   order, or a copy that is missing or does not match it.
   `assemble` and `import` run the same checks first, so a retried `--live` never commits
-  another import over broken state. A retired import is not checked. The way out is a
-  resume with `--from 5` or lower, which retires the imports, then importing the results
-  again.
+  another import over broken state. A retired import is not checked. For a malformed
+  derived file or result copy, the way out is a resume with `--from 5` or lower, which
+  retires the imports, then importing the results again. `retire` reads
+  `live/retired.md` first, so a malformed line there is repaired by hand to
+  `<k> retired <time>: <reason>`.
 - `carry <run dir> <id>`. `<id>` is `X<n>` or `L<n>`; anything else is a usage error,
   exit 2. It cuts the block that starts at the line beginning `### <id>: ` in
   `ledger/6.md` (`X`) or `ledger/7.md` (`L`) and runs to the next `## ` line or

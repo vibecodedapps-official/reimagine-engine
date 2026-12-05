@@ -178,7 +178,7 @@ The style holds what shapes every reply; `skills/draft/SKILL.md` holds what appl
 
 ### Refactor
 
-`/rules:refactor` reviews a whole repository against `core.md` as shipped and the repository's own instruction files (R331), and ends in a report of findings grouped into bundles, one loop run each (R332). Subagents review one area each against the items that describe a file, a test or a diff, and a second pass challenges each finding. On one yes it writes a ticket file per bundle in the repository's ignored scratch directory, else the plugin data directory, and prints `reimagine loop <path>, thorough` for each; it never runs the loop (R333, decision 167).
+`/rules:refactor` reviews a whole repository against `core.md` as shipped and the repository's own instruction files (R331), and ends in a report of findings grouped into bundles, one loop run each (R332). Subagents review one area each against the items that describe a file, a test or a diff, and a second pass challenges each finding. On one yes it writes a ticket file per bundle in the repository's ignored scratch directory, else the plugin data directory, and prints `reimagine loop "<path>", primary "<repository root>", thorough` for each; it never runs the loop (R333, decision 167).
 
 ## The `loop` plugin
 

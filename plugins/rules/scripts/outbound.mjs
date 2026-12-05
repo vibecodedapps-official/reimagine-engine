@@ -55,15 +55,15 @@ export function finder(list) {
 }
 
 const VALUE = String.raw`((?:"[^"]*"|'[^']*'|[^\s"';|&)])+)`;
-const unquote = (v) => v.replace(/"([^"]*)"|'([^']*)'/g, (_, a, b) => a ?? b);
+const unquote = (v, ps = false) => v.replace(ps ? /"([^"]*)"|'((?:[^']|'')*)'/g : /"([^"]*)"|'([^']*)'/g, (_, a, b) => a ?? (ps ? b.replaceAll("''", "'") : b));
 const all = (command, source, flags = 'dg') => [...command.matchAll(new RegExp(source, flags))];
 const fileOption = (name, value) => /file/i.test(name.replace(/profile/gi, '')) && !/names?$/i.test(name) && !/^(?:out|output|log)[-_]?file/i.test(name)
   && !(/^file$/i.test(name) && /\.ps1$/i.test(value));
 
-// The files a command names: after a message or body option, after any option whose name holds file when own is true, as @<file>, after cat, Get-Content, gc, type or a .NET ReadAllText, ReadAllLines or ReadLines call, and after a < redirect. loud: its loss warns.
-export function namedFiles(command, own = false) {
+// The files a command names: after a message or body option, after any option whose name holds file when own is true, as @<file>, after cat, Get-Content, gc, type or a .NET ReadAllText, ReadAllLines or ReadLines call, and after a < redirect. loud: its loss warns. With ps a doubled quote in a single-quoted path is also read as one, as PowerShell reads it, that path staying in the searched command.
+export function namedFiles(command, own = false, ps = false) {
   const out = [];
-  const add = (m, loud, mention = false, g = 1) => { const v = unquote(m[g]); if (v && v !== '-') out.push({ file: v, loud, mention, span: m.indices[g] }); };
+  const add = (m, loud, mention = false, g = 1) => { const v = unquote(m[g]), p = ps && unquote(m[g], true); if (v && v !== '-') out.push({ file: v, loud, mention, span: m.indices[g] }); if (p && p !== v) out.push({ file: p, loud: false, mention: true, span: m.indices[g] }); };
   // A value with = is a file after the four long options; after -F it may be a field, so it is read where a file of that name is there, with no warning, and stays in the searched command. -F counts after one to three lower-case letters too, as -qF, where git takes an = after it as part of the file's name.
   for (const m of all(command, String.raw`(?<=^|\s)(-F|--file|--body-file|--notes-file|--input)(?:=|\s+)${VALUE}`)) { const eq = unquote(m[2]).includes('='); add(m, m[1] !== '-F' || !eq, eq, 2); }
   for (const [i, source] of [String.raw`(?<=^|\s)-F(?=[^\s=-])${VALUE}`, String.raw`(?<=^|\s)-[a-z]{1,3}F(?:\s+|(?=[^\s-]))${VALUE}`].entries()) for (const m of all(command, source)) add(m, false, i > 0 || unquote(m[1]).includes('=')); // two searches, so a cluster that ends a quoted text takes no -F<file> after it from the first; the word after a cluster may be text joined to -m, so it stays in the searched command
@@ -71,7 +71,7 @@ export function namedFiles(command, own = false) {
   if (own) for (const m of all(command, String.raw`(?<=^|\s)--?([A-Za-z][\w-]*)(?:=|:\s*|\s+)(?!-)${VALUE}`)) if (!/^--(?:file|body-file|notes-file)(?:=|\s)/.test(m[0]) && fileOption(m[1], unquote(m[2]))) add(m, false, false, 2);
   // An @<file> may be the text itself, a mention or a raw field, so its path is never left out of the search. Options before a path are passed over, one with its value included: cat -- x, Get-Content -Encoding utf8 x.
   for (const m of all(command, String.raw`(?<=^|[\s=])@([^\s"'@{(;|&)]+)`)) add(m, false, true);
-  for (const [i, source] of [String.raw`(?<![${EDGE}])(?:cat|Get-Content|gc|type)\s+(?:(?:--|-\w+(?:\s+(?!-)[^\s"';|&)]+)?)\s+)*(?!-)${VALUE}`, String.raw`\[(?:System\.)?IO\.File\]::Read(?:AllText|AllLines|Lines)\(\s*("[^"]*"|'[^']*'|[^\s"',;|&)]+)`].entries()) for (const m of all(command, source, 'dgi')) add(m, false, i > 0); // a .NET call may stand as text, so its path stays in the searched command
+  for (const [i, source] of [String.raw`(?<![${EDGE}])(?:cat|Get-Content|gc|type)\s+(?:(?:--|-\w+(?:\s+(?!-)[^\s"';|&)]+)?)\s+)*(?!-)${VALUE}`, String.raw`\[(?:System\.)?IO\.File\]::Read(?:AllText|AllLines|Lines)\(\s*("[^"]*"|'(?:[^']|'')*'|[^\s"',;|&)]+)`].entries()) for (const m of all(command, source, 'dgi')) add(m, false, i > 0); // a .NET call may stand as text, so its path stays in the searched command
   for (const m of all(command, String.raw`(?<![<\w])<(?!<)\s*${VALUE}`)) add(m, false);
   return out;
 }
@@ -230,7 +230,7 @@ export function check(input, list, path, { home, platform, tmp = tmpdir(), env =
   const texts = [], notes = [], kept = dirs.map((d) => d.span).filter(typed);
   if (posts) {
     const seen = new Set();
-    for (const { file, loud, mention, span } of namedFiles(command, own)) {
+    for (const { file, loud, mention, span } of namedFiles(command, own, tool === 'PowerShell')) {
       let read = false;
       for (const full of new Set([cwd, ...dirs.map((d) => d.dir)].map((base) => local(file, base)))) {
         let both;

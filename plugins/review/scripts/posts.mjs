@@ -23,7 +23,7 @@
 // compare prints one line per draft, in name order, and exits 0:
 //   posted <draft> <comment id>          one comment equal to the draft
 //   twice <draft> <comment id>,<id>...   two or more equal comments
-//   differs <draft> <comment id>         the comment its posted id names holds another text
+//   differs <draft> <comment id>         the comment its posted id names holds another text, whatever else is equal
 //   missing <draft>                      no comment equal to it
 // Equal means the same text once each line's trailing white space and the text's trailing blank lines are dropped and
 // CRLF or CR is read as LF; leading and inner white space count. A comment draft is compared with the threads at its path
@@ -183,11 +183,11 @@ export function compare(drafts, threads) {
     const scope = d.kind === 'summary' ? kind : kind.filter((t) => t.path === d.path && t.line === d.line);
     const equal = scope.flatMap((t) => t.comments).filter((c) => c.body === body);
     const own = d.posted === null ? null : kind.flatMap((t) => t.comments).find((c) => c.id === d.posted) ?? null;
-    if (own && same(own.body, body) && !equal.includes(own)) equal.unshift(own);
     const ids = (list) => list.map((c) => c.id ?? '-').join(',');
+    if (own && !same(own.body, body)) return `differs ${d.name} ${ids([own])}`;
+    if (own && !equal.includes(own)) equal.unshift(own);
     if (equal.length > 1) return `twice ${d.name} ${ids(equal)}`;
     if (equal.length === 1) return `posted ${d.name} ${ids(equal)}`;
-    if (own) return `differs ${d.name} ${ids([own])}`;
     return `missing ${d.name}`;
   });
 }

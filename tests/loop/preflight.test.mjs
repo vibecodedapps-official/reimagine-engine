@@ -50,6 +50,12 @@ test('R82: Step 0.5 asks git about .reimagine/ with its trailing slash, so an ex
   assert.ok(!text.includes('`git check-ignore -q .reimagine`'));
 });
 
+test('R80: Step 0.3 lists the flagged paths with -z, so a path git would quote is read as it is', () => {
+  const text = section(PREFLIGHT, '0.3 Clean tree, flagged files, worktree');
+  const lists = ticks(text).filter((span) => span.startsWith('git ls-files -v'));
+  assert.deepEqual(lists, ['git ls-files -v -z']);
+});
+
 test('R80: Step 0 and worktree.md create the worktree with the same command, at the start commit', () => {
   for (const text of [WORKTREE, PREFLIGHT]) assert.ok(text.includes('`git worktree add --detach <path> <start commit>`'));
 });

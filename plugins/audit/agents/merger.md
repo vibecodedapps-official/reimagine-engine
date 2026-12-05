@@ -15,9 +15,9 @@ you never decide who is right.
 
 Your prompt names `common.md`, `gate.md`, the ledger files, your output file and your
 scratch folder, with the line count of each file you read whole. In split mode a group
-merger gets its slice `ledger/slices/<group>.md` and the three ledger files
-for duplicate checks only, and the final merger gets the `converged/<group>.md` files and
-the ledger files for duplicate checks only.
+merger gets its slice `ledger/slices/<group>.md`, the three ledger files for duplicate
+checks only and no `gate.md`, and the final merger gets the `converged/<group>.md` files
+and the ledger files for duplicate checks only.
 
 ## Hard rules, restated
 
@@ -40,7 +40,8 @@ the ledger files for duplicate checks only.
    - A group merger in split mode reads only its slice, whose sections each start with a
      `source:` pointer line (the ledger section pointer you write), and opens a section
      of one of the three ledger files only to settle a suspected duplicate inside the
-     slice.
+     slice. The slice ends each id with its line of `gate.md`, which is that id's gate
+     in step 4.
    - The final merger in split mode reads the `converged/<group>.md` files, and opens a
      ledger section only for a suspected duplicate across groups or across parts of one
      group.

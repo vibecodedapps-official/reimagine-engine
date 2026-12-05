@@ -1,7 +1,5 @@
 # Step 4: End the run
 
-After `blocked` nothing more is pushed.
-
 ## The run entry
 
 A run that ended before preflight made the record takes no `date` and writes nothing: no run entry, no manifest and no report file. It goes to The report. Its report is printed only, in one message with the reading block above it.

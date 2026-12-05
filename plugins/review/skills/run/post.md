@@ -1,6 +1,6 @@
 # The posting step
 
-`<record>`, `<round>` and `git <c>` are those of `SKILL.md`, Record and workspace. A record with no drafts, or a draft that the round's `reading.md` does not record as shown whole, ends the step with one line saying to run the review first.
+`<record>`, `<round>`, `<worktree>` and `git <c>` are those of `SKILL.md`, Record and workspace, and `<scripts>` that of its Scripts paragraph. A record with no drafts, or a draft that the round's `reading.md` does not record as shown whole, ends the step with one line saying to run the review first.
 
 ## The forge
 

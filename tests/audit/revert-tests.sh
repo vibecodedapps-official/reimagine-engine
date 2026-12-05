@@ -46,7 +46,8 @@
 #    the test file would start during the stop (15n); on Windows, TERM to bg while the run
 #    ends a passed file's program by id (15o)
 # 16 a partial clone is refused without fetching; a promisor remote set to true alone is
-#    refused too, and one set to false is not   17 a tab path is not used
+#    refused too, and one set to false is not unless the remote has a partial clone filter
+#    17 a tab path is not used
 # 18 forkdone, from the script's own text: bash's `child setpgid` line is dropped and any
 #    other fork-time line kept (18a); a job started outside its own group fails the start
 #    with exit 2 (18b); bg with a directory at `<result>.fork` fails with exit 2 and leaves no
@@ -420,8 +421,8 @@ verdicts '- `tests/test_stubborn.sh`: does not pass at head (timed out)\n'
 status tests/test_stubborn.sh > "$tmp/st"
 # On Windows the group has no TERM and no grace: it is ended by id at the deadline. The
 # duration includes that stop, a PowerShell start among it, so the bound of 2 to 59 seconds
-# shows only that the group was stopped; the absence of a grace is checked on the other
-# systems.
+# shows that the group was stopped, not that it got no grace; no other case checks that on
+# this path.
 if [ -n "$win_t" ]; then
 	grep -qxE -- '- Exit status: timed out after ([2-9]|[1-5][0-9]) seconds \(exit status 0\)' "$tmp/st" ||
 		mismatch "$case_id: status [$(cat "$tmp/st")]"
@@ -433,6 +434,7 @@ fi
 # 5d. 5b's repo with the low tick: the KILL comes ten ticks, 1 second, after the deadline,
 # a duration the default can never give, so the grace is ten ticks.
 case_id="case 5d"
+# On Windows the bound shows only that the group was stopped, as in 5b.
 run "$R" 'command\ttrap "" TERM; sh\nrun\ttests/test_*.sh\ntimeout\t2\n'
 ok
 verdicts '- `tests/test_stubborn.sh`: does not pass at head (timed out)\n'
@@ -766,6 +768,12 @@ g "$root" clone -q --filter=blob:none --no-checkout --branch feature "file://$ro
 	mismatch "$case_id: partial clone failed"
 g "$root/partial" update-ref refs/heads/main refs/remotes/origin/main
 find "$root/partial/.git/objects/pack" -name '*.pack' -type f | sort > "$tmp/packs.before"
+run "$root/partial" "$run_keys"
+fails 'revert-tests: partial clones are not supported'
+find "$root/partial/.git/objects/pack" -name '*.pack' -type f | sort > "$tmp/packs.after"
+cmp -s "$tmp/packs.before" "$tmp/packs.after" || mismatch "$case_id: pack files changed"
+case_id="case 16, partial clone with its promisor key set to false"
+g "$root/partial" config remote.origin.promisor false
 run "$root/partial" "$run_keys"
 fails 'revert-tests: partial clones are not supported'
 find "$root/partial/.git/objects/pack" -name '*.pack' -type f | sort > "$tmp/packs.after"

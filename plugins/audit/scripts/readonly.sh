@@ -168,9 +168,10 @@ collect() {
 	fi
 	# A git read of an object a partial clone lacks would fetch it. The reads name no
 	# file, so they cover every configuration source. A promisor remote counts when its
-	# value is true, or when git cannot read the value as a boolean.
+	# value is true, or when git cannot read the value as a boolean; a remote with a
+	# partial clone filter counts whatever its promisor value.
 	pc=
-	git -C "$cdir" config --get-regexp '^extensions\.partialclone$' > /dev/null 2>&1 < /dev/null && pc=1
+	git -C "$cdir" config --get-regexp '^(extensions\.partialclone|remote\..*\.partialclonefilter)$' > /dev/null 2>&1 < /dev/null && pc=1
 	pv=$(git -C "$cdir" config --type=bool --get-regexp '^remote\..*\.promisor$' 2> /dev/null < /dev/null)
 	case $? in
 	0) printf '%s\n' "$pv" | grep -q ' true$' && pc=1 ;;

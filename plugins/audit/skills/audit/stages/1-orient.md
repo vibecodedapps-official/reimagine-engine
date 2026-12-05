@@ -62,7 +62,7 @@ branch to it in the manifest."
       - Every path absolute. Every `repo`, reference `path` and source of truth `path`
         is a git checkout: store `git -C <path> rev-parse --show-toplevel`. For each
         such top level `<repo>`, when
-        `git -C <repo> config --get-regexp '^extensions\.partialclone$'` exits 0, or
+        `git -C <repo> config --get-regexp '^(extensions\.partialclone|remote\..*\.partialclonefilter)$'` exits 0, or
         `git -C <repo> config --type=bool --get-regexp '^remote\..*\.promisor$'` prints a
         line that ends in ` true` or exits above 1, stop with one line per repository,
         `<repo>: partial clones are not supported`: an agent's `git show` or `git diff`

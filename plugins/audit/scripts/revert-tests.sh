@@ -630,9 +630,9 @@ if [ ! -s "$w/path.pat" ]; then
 fi
 
 # A promisor remote counts when its value is true, or when git cannot read the value as a
-# boolean.
+# boolean; a remote with a partial clone filter counts whatever its promisor value.
 pc=
-g config --get-regexp '^extensions\.partialclone$' > /dev/null && pc=1
+g config --get-regexp '^(extensions\.partialclone|remote\..*\.partialclonefilter)$' > /dev/null && pc=1
 pv=$(g config --type=bool --get-regexp '^remote\..*\.promisor$' 2> /dev/null)
 case $? in
 0) printf '%s\n' "$pv" | grep -q ' true$' && pc=1 ;;

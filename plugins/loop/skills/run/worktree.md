@@ -28,6 +28,6 @@ Record two roots in `run.md`:
 
 ## At the end
 
-Keep the worktree. After a plan-only run, a later run on the branch reuses it as Creating it says. After a build the worktree is on the branch, so the next run starts inside it or names it with "primary <path>". The report names it and the command `git worktree remove <path>`. When a handoff names the worktree, it must stay until the audit has run.
+Keep the worktree. After a plan-only run, a later run on the branch reuses it as Creating it says. After a build the worktree is on the branch, so the next run names it with "primary <path>". The report names it and the command `git worktree remove <path>`. When a handoff names the worktree, it must stay until the audit has run.
 
 Return to Step 0.3 in `steps/0-preflight.md`.

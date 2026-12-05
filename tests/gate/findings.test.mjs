@@ -433,12 +433,30 @@ describe('review outputs', { concurrency }, () => {
     failed(await run(dir, '1', 'findings.json', 'reply.md', 'bad.md'), 1, ['findings: bad.md: no fenced json array of findings'], dir);
   });
 
-  test('the last qualifying array wins', async () => {
-    const reply = `\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}]\n\`\`\`\n\n\`\`\`json\n[${FINDING_JSON('two.mjs', 'Second')}]\n\`\`\`\n`;
-    const dir = kase([], { 'reply.md': reply });
+  test('the same array printed twice is read once, with the text around the last', async () => {
+    const block = `\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}]\n\`\`\``;
+    const dir = kase([], { 'reply.md': `${block}\n\nAgain:\n\n${block}\n` });
     const summary = succeeded(await run(dir, '1', 'findings.json', 'reply.md'));
-    assert.deepEqual(summary.findings.map((f) => f.id), ['two.mjs|second']);
-    assert.equal(summary.reviews[0].notes.before, '```json\n[' + FINDING_JSON('one.mjs', 'First') + ']\n```');
+    assert.deepEqual(summary.findings.map((f) => f.id), ['one.mjs|first']);
+    assert.equal(summary.reviews[0].notes.before, block + '\n\nAgain:');
+  });
+
+  test('two arrays that hold different findings are a bad review, and the other outputs are still read', async () => {
+    const sample = '[{"file": "path/to/file.ext", "line": 1, "summary": "the problem"}]';
+    const reply = `\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}, ${FINDING_JSON('two.mjs', 'Second')}]\n\`\`\`\n\nFormat reminder:\n\n\`\`\`json\n${sample}\n\`\`\`\n`;
+    const dir = kase([], { 'reply.md': reply, 'bad.md': 'No array here.\n' });
+    failed(
+      await run(dir, '1', 'findings.json', 'reply.md', 'bad.md'),
+      1,
+      ['findings: reply.md: two arrays hold different findings', 'findings: bad.md: no fenced json array of findings'],
+      dir,
+    );
+  });
+
+  test('a later array that holds fewer of the findings is a bad review too', async () => {
+    const reply = `\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}, ${FINDING_JSON('two.mjs', 'Second')}]\n\`\`\`\n\n\`\`\`json\n[${FINDING_JSON('one.mjs', 'First')}]\n\`\`\`\n`;
+    const dir = kase([], { 'reply.md': reply });
+    failed(await run(dir, '1', 'findings.json', 'reply.md'), 1, ['findings: reply.md: two arrays hold different findings'], dir);
   });
 
   test('an empty array before the findings array is not the review', async () => {
@@ -459,11 +477,11 @@ describe('review outputs', { concurrency }, () => {
     );
   });
 
-  test('an earlier array with a malformed element is not read when a later array qualifies', async () => {
-    const reply = `\`\`\`json\n[${FINDING_JSON('a.mjs', 'Sample')}, 7]\n\`\`\`\n\n\`\`\`json\n[${FINDING_JSON('b.mjs', 'Real')}]\n\`\`\`\n`;
+  test('two arrays with the same findings are one review, though an earlier one holds a malformed element', async () => {
+    const reply = `\`\`\`json\n[${FINDING_JSON('a.mjs', 'Real')}, 7]\n\`\`\`\n\n\`\`\`json\n[${FINDING_JSON('a.mjs', 'Real')}]\n\`\`\`\n`;
     const dir = kase([], { 'reply.md': reply });
     const summary = succeeded(await run(dir, '1', 'findings.json', 'reply.md'));
-    assert.deepEqual(summary.findings.map((f) => f.id), ['b.mjs|real']);
+    assert.deepEqual(summary.findings.map((f) => f.id), ['a.mjs|real']);
   });
 
   test('an unclosed json fence after the findings array leaves the array read', async () => {

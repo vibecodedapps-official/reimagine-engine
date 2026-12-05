@@ -18,6 +18,7 @@
 // Everything above main() but renameLedger is pure: it takes text and objects.
 import { readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 export const USAGE = 'usage: node findings.mjs <pass> <findings.json> <review-output>... | node findings.mjs --check <pass> <findings.json>';
@@ -56,13 +57,15 @@ const isFinding = (f) => isObject(f) && typeof f.file === 'string' && typeof f.s
 
 // Takes the last fenced json block whose content is an array that is empty or holds a finding, and drops its other
 // elements; the fence may be indented and its info string in any case, and an unclosed fence ends the scan.
-// Returns { findings, dropped, emptyAfter, before, after }, dropped being the 1-based position and JSON text of each dropped element,
-// emptyAfter whether the array read is empty after an earlier one that held a finding, with the trimmed text on each
-// side of the fence lines, or null.
+// Returns { findings, dropped, emptyAfter, differ, before, after }, dropped being the 1-based position and JSON text of each dropped element,
+// emptyAfter whether the array read is empty after an earlier one that held a finding, differ whether two arrays that
+// held findings held different ones, with the trimmed text on each side of the fence lines, or null.
 export function parse(result) {
   const lines = result.split('\n');
   let found = null;
   let sawFinding = false;
+  let differ = false;
+  let prior = null;
   for (let i = 0; i < lines.length; i++) {
     if (!/^\s*```json/i.test(lines[i])) continue;
     let j = i + 1;
@@ -78,9 +81,15 @@ export function parse(result) {
       const dropped = value.flatMap((f, k) => (isFinding(f) ? [] : [{ position: k + 1, text: JSON.stringify(f).slice(0, 200) }]));
       found = { findings: value.filter(isFinding), dropped, emptyAfter: value.length === 0 && sawFinding, before: lines.slice(0, i).join('\n').trim(), after: lines.slice(j + 1).join('\n').trim() };
     }
-    if (Array.isArray(value) && value.some(isFinding)) sawFinding = true;
+    if (Array.isArray(value) && value.some(isFinding)) {
+      const held = value.filter(isFinding);
+      if (prior !== null && !isDeepStrictEqual(prior, held)) differ = true;
+      prior = held;
+      sawFinding = true;
+    }
     i = j;
   }
+  if (found) found.differ = differ;
   return found;
 }
 
@@ -251,6 +260,7 @@ function readReview(path) {
   if (isError) throw new Fail(1, `findings: ${name}: is_error is true`);
   if (!parsed) throw new Fail(1, `findings: ${name}: no fenced json array of findings`);
   if (parsed.emptyAfter) throw new Fail(1, `findings: ${name}: an empty array follows one that holds findings`);
+  if (parsed.differ) throw new Fail(1, `findings: ${name}: two arrays hold different findings`);
   const notes = { before: parsed.before, after: parsed.after, text: [parsed.before, parsed.after].filter(Boolean).join('\n\n') };
   const warnings = parsed.dropped.map((d) => `findings: warning: ${name}: element ${d.position} is not a finding and is dropped: ${d.text}`);
   return { name, review: { output: name, ...meta, notes }, findings: parsed.findings, warnings };

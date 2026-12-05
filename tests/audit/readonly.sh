@@ -47,7 +47,8 @@
 # 42 that branch gets a commit and a changed remote config
 # 43 a second worktree whose folder is gone, its branch moved in the audited checkout
 # 44 a partial clone, as a submodule or at the top level, by a promisor remote or by
-#    extensions.partialclone; a promisor remote set to false is no partial clone
+#    extensions.partialclone or a remote's partial clone filter; a promisor remote set to
+#    false alone is no partial clone
 # 45 a call with the wrong arguments
 #
 # Prints one line per mismatch, then `readonly test: ok` when there were none. Exit 0
@@ -723,7 +724,8 @@ expect "case 43" 1 "blocked refs + $sha2 commit\trefs/heads/sibling\nblocked ref
 
 # 44. a partial clone, as a checked-out submodule or at the top level: refused, since a git
 # read of an object it lacks would fetch it. A promisor remote set to false is not one; a
-# value git cannot read as a boolean is.
+# value git cannot read as a boolean is, and so is a remote with a partial clone filter
+# whatever its promisor value.
 case_id="case 44"
 fresh
 add_sub
@@ -744,6 +746,10 @@ git -C "$A" config remote.origin.promisor false
 git -C "$A" config extensions.partialclone origin
 ro snapshot "$A" "$R" "$R/b2"
 expect "case 44, extensions.partialclone" 2 '' 'readonly: partial clones are not supported\n'
+git -C "$A" config --unset extensions.partialclone
+git -C "$A" config remote.origin.partialclonefilter blob:none
+ro snapshot "$A" "$R" "$R/b3"
+expect "case 44, partial clone filter with promisor false" 2 '' 'readonly: partial clones are not supported\n'
 
 # 45. a call with the wrong arguments: the usage on stderr and exit 4, not 2, so the run
 # can tell its own slip from a boundary that could not be checked.

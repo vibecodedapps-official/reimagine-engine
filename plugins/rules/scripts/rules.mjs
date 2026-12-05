@@ -647,8 +647,11 @@ function run(verb, dataDir, rest, { env, platform, now, home }) {
     }
     let backup;
     if (before !== null) {
-      backup = `${p.path}.reimagine-backup-${stamp(now)}`;
-      try { copyFileSync(p.path, backup, constants.COPYFILE_EXCL); } catch (e) { refuse(`could not back up ${p.path} to ${backup} (${e.code}); nothing was written`); }
+      // A name already taken, as by an apply in the same second, gets the next free number.
+      for (let n = 1; ; n++) {
+        backup = `${p.path}.reimagine-backup-${stamp(now)}${n > 1 ? `-${n}` : ''}`;
+        try { copyFileSync(p.path, backup, constants.COPYFILE_EXCL); break; } catch (e) { if (e.code !== 'EEXIST') refuse(`could not back up ${p.path} to ${backup} (${e.code}); nothing was written`); }
+      }
     } else mkdirSync(dirname(p.path), { recursive: true });
     writeAtomic(p.path, after, backup);
     // A file written over that holds no block is the user's, even where /rules once created one there.

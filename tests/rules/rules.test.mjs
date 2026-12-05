@@ -487,14 +487,18 @@ test('R29: an existing file is backed up with the time in its name, and no tempo
   assert.deepEqual(readdirSync(s.data).sort(), ['rules-plan.json', 'rules-state.json']);
 }));
 
-test('R29: a backup that already exists is never overwritten, and nothing is written', sandbox((s) => {
+test('R29: a backup name already taken, as by an apply in the same second, gets the next free number, and no backup is overwritten', sandbox((s) => {
   put(s.claude, 'mine\n');
   put(`${s.claude}.reimagine-backup-20261003120000`, 'older backup\n');
   s.run('plan');
-  assert.throws(() => s.run('apply'),
-    { message: `could not back up ${s.claude} to ${s.claude}.reimagine-backup-20261003120000 (EEXIST); nothing was written` });
-  assert.equal(bytes(s.claude), 'mine\n');
+  assert.deepEqual(s.run('apply'), [`rules: wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120000-2`]);
   assert.equal(bytes(`${s.claude}.reimagine-backup-20261003120000`), 'older backup\n');
+  assert.equal(bytes(`${s.claude}.reimagine-backup-20261003120000-2`), 'mine\n');
+  const written = bytes(s.claude);
+  s.run('remove');
+  assert.deepEqual(s.run('apply'), [`rules: wrote ${s.claude}; the backup is ${s.claude}.reimagine-backup-20261003120000-3`]);
+  assert.equal(bytes(`${s.claude}.reimagine-backup-20261003120000-3`), written);
+  assert.equal(bytes(s.claude), 'mine\n');
 }));
 
 test('R29, R31: a missing file is created and recorded, and remove deletes it with no backup', sandbox((s) => {

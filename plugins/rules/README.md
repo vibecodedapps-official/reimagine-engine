@@ -156,7 +156,7 @@ Put your own lines outside the block, above the begin marker or below the end ma
 
 ## Backups
 
-Before it changes an existing file, the script copies it to `<path>.reimagine-backup-<YYYYMMDDHHMMSS>`.
+Before it changes an existing file, the script copies it to `<path>.reimagine-backup-<YYYYMMDDHHMMSS>`, with `-2`, `-3` and so on added where that name is taken.
 
 ## Startup notice
 

@@ -27,7 +27,7 @@ Say it in plain words:
 
 Inputs in the request:
 
-- `PR <n>`, `#<n>`, or a pull request URL.
+- `PR <n>`, `#<n>`, or a pull request URL. A pull request merged by a merge commit is read against its base as it was just before the merge.
 - `in <path>`: the repository. The default is the session's repository.
 - `branch <b> against <base>`: audit a branch instead of a pull request.
 - `tickets <id>, <id>`: the tickets the work answers to.

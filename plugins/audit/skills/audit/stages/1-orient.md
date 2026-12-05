@@ -250,7 +250,7 @@ branch to it in the manifest."
 
    k. **Pull requests.** For each `github:` pull request, create `forge/<bundle>/` and
       run, as the only command of its Bash call,
-      `gh pr view <n> -R <host>/<owner>/<repo> --json number,url,title,body,state,headRefName,headRefOid,baseRefName,baseRefOid,closingIssuesReferences,reviews,comments > forge/<bundle>/pr.json`.
+      `gh pr view <n> -R <host>/<owner>/<repo> --json number,url,title,body,state,headRefName,headRefOid,baseRefName,baseRefOid,mergeCommit,closingIssuesReferences,reviews,comments > forge/<bundle>/pr.json`.
       Read each field from the file with `jq`, for example
       `jq -r .headRefOid forge/<bundle>/pr.json`. Under `/audit:resume`, when
       `forge/<bundle>/pr.json.new` exists and its `url` names this bundle's host, owner,
@@ -272,7 +272,8 @@ branch to it in the manifest."
         resolves to; a `working-tree` bundle's head is built in step 1c, and without a
         manifest `branch` 0e's two checks run now against `headRefName`. The base ref is
         `<remote>/<baseRefName>` for a GitHub pull request, else `base`; its sha, the
-        pinned base, is resolved locally in step 3. `baseRefOid` is the base as GitHub
+        pinned base, is resolved locally in step 3, which also covers a merged pull
+        request. `baseRefOid` is the base as GitHub
         last evaluated it, kept for information only.
 
    l. **Manifest.** Show the merged, normalized manifest to the user as one fenced JSON
@@ -418,8 +419,16 @@ branch to it in the manifest."
 3. **Shas.** For each bundle record:
    - the head (0k; a `working-tree` bundle's is the `head` of step 1c, with its `parent`
      and `tree`) and the pinned base, `git -C <repo> rev-parse <ref>^{commit}` of the
-     base ref after step 1a, never `baseRefOid`. `<base>` and `<head>` below are these
-     shas;
+     base ref after step 1a, never `baseRefOid`. When
+     `git -C <repo> merge-base --is-ancestor <head> <base>` exits 0, the base already
+     holds the head and `<base>...<head>` is empty. For a pull request whose `state` is
+     `MERGED` and whose merge commit `<m>`, `jq -r '.mergeCommit.oid // empty'` of
+     `pr.json`, holds the head in its second parent
+     (`git -C <repo> merge-base --is-ancestor <head> <m>^2` exits 0), the pinned base is
+     `git -C <repo> rev-parse <m>^1`, the base just before the merge. Any other such
+     bundle ends the run `blocked` with `bundle <name>: the base already holds the head`.
+     A pull request merged by a squash or a rebase leaves the head out of the base and
+     keeps the base ref's sha. `<base>` and `<head>` below are these shas;
    - the merge-base, `git -C <repo> merge-base <base> <head>`;
    - the base commits since the merge-base, `git -C <repo> log --oneline <head>..<base>`;
    - the files changed on both sides: the intersection of
@@ -682,7 +691,8 @@ branch to it in the manifest."
          patterns, and:
          - for a GitHub pull request, `headRefOid` as the head (with a line when it
            differs from the local `HEAD`) and `baseRefOid` labeled "base as GitHub last
-           evaluated it", for information only; resume compares the head and the
+           evaluated it", for information only, and for a merged one the merge commit
+           whose first parent is the pinned base; resume compares the head and the
            pinned base;
          - the run-once list: the patterns, then per file its status letter and score,
            its path, `from <old path>` for `R` and `C`, and `exists at merge-base` or

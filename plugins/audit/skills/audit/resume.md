@@ -57,7 +57,8 @@ when the invocation block says `command: resume`; the rules of
      file is empty, stop resume with one line: the forge cannot be queried. That is never
      a changed head. The head is `headRefOid` read from the file with `jq`; the base is
      the sha of the local remote-tracking ref `<remote>/<baseRefName>`, `<remote>` chosen
-     as stage 1 chooses it from the file's `url`. The pull request's `baseRefOid` is a
+     as stage 1 chooses it from the file's `url`, or for a pull request merged by a merge
+     commit the first parent of that commit, as stage 1 step 3 resolves it. The pull request's `baseRefOid` is a
      cached value and is not compared. Step 5 projects this same file; there is no
      second query.
    - Any other bundle: the shas its `branch` and `base` refs resolve to.

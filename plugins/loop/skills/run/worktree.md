@@ -24,7 +24,7 @@ Record two roots in `run.md`:
 - The worktree switches to the branch at Step 3.7.2, after Step 0.2 fast-forwarded a behind local branch with `git fetch . refs/remotes/<remote>/<branch>:refs/heads/<branch>`.
 - Name `<checkout>` as the only checkout in every implementer brief.
 - Diff reviews read `<record>/diff.patch`, written from `git -C <checkout> diff <merge-base>` after `git -C <checkout> add -N`. Step 5 uses the `opus` stand-in, because `code-review` reviews only the session's checkout.
-- Step 7.2 opens the pull request with `cd <checkout> && gh pr create --head <branch> --body-file <record>/pr-body.md ...`, with `<record>` as an absolute path.
+- Step 7.2 opens the pull request with `cd <checkout> && gh pr create --head <branch> --body-file <absolute path to the body file> ...`, naming the run's body file.
 
 ## At the end
 

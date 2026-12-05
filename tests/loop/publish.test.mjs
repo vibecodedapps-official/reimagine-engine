@@ -30,7 +30,7 @@ test('R92: every step file after Step 0 applies the reuse rule of the record', (
 test('R116, R118: every gh command that posts a body passes it with --body-file and an absolute path, and the pull request is opened against <base>', () => {
   let shown = 0;
   for (const file of FILES) {
-    for (const [, command] of read(file).matchAll(/`(gh (?:pr (?:create|edit|comment)|issue (?:create|comment)) [^`]+)`/g)) {
+    for (const [, command] of read(file).matchAll(/`(?:cd [^`]+? && )?(gh (?:pr (?:create|edit|comment)|issue (?:create|comment)) [^`]+)`/g)) {
       shown++;
       assert.ok(command.includes('--body-file <absolute path'), `${file} shows ${command} without --body-file <absolute path>`);
     }

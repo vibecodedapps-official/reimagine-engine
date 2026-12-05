@@ -92,3 +92,9 @@ test('R117: the pull request body has its sections in order, and the continued c
   const comment = PR_BODY.split('\n## Continued pull request comment\n')[1].split('```\n')[1];
   assert.deepEqual(comment.trim().split('\n'), ['## Issues', '<ref>: complete', '<ref>: partial']);
 });
+
+test('the Azure DevOps search passes its query to --wiql', () => {
+  const queries = commands(TICKETS, 'az boards query ');
+  assert.ok(queries.length > 0, 'tickets.md shows no az boards query');
+  for (const query of queries) assert.match(query, / --wiql "SELECT [^"]+ FROM WorkItems WHERE [^"]+"$/, `${query} gives --wiql no query`);
+});

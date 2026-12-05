@@ -45,7 +45,7 @@ A difference ends the run `blocked`, naming the branch and the two shas. Never f
 
 For a continued branch, also run Step 0.2's pull request query again before the first push. A pull request that was recorded and is missing from the open list (closed or merged), one with a different base branch, a pull request opened since Step 0, several open pull requests, or a list of 100 entries (incomplete) ends the run `blocked`.
 
-When the one open pull request of a continued branch is not this loop's own (`record.md`, steps.json, item 2), ask before the first push whether to post the run's comment on it, since invoking approves a comment only on a pull request this loop opened. Any answer but a clear yes is a denial, which ends the run `prepared` as the opening says.
+When the one open pull request of a continued branch is not this loop's own (`record.md`, steps.json, item 2), ask before the run's first push, or before the comment when the run pushes nothing, whether to post the run's comment on it, since invoking approves a comment only on a pull request this loop opened. Any answer but a clear yes is a denial, which ends the run `prepared` as the opening says.
 
 Push with `git -C <checkout> push -u <remote> <branch>`. When it returns, take `date -u +%Y-%m-%dT%H:%M:%SZ`, run `git -C <checkout> rev-parse HEAD`, and keep both as the last push time and the last pushed sha. Do the same after every later push.
 
@@ -65,7 +65,7 @@ A pull request opened on a continued branch lists, under "Before merging", the c
 
 1. When it is this loop's own, update its body once in this run. Write the body for the whole branch from the `## Pull request body` template, covering every input of every run of the record, to the run's body file, then run `gh pr edit <pr> --body-file <absolute path>`. A commit on the branch that no run made and no slice's `commit` names is listed under "Before merging" as not the loop's, and as not reviewed when it was made after the record's last Step 5 pass, so that the `head` of Step 5's entry in `steps.json` does not hold it. This is the run's only edit of that body, except the one in 7.3, item 3, after a repair; in a multi-repository run it also carries the sibling links (`multi-repo.md`).
 2. Write the continued pull request comment from the `## Continued pull request comment` template to `<record>/comment-<n>.md`, numbered as `record.md` says, then post it: `gh pr comment <pr> --body-file <absolute path to comment-<n>.md>`. This is the run's one comment on the pull request.
-3. When it is not this loop's own, the comment asked for before the push is all: never edit its body.
+3. When it is not this loop's own, the comment asked for is all: never edit its body.
 
 Write no `runs[].pr` for a pull request this run did not open. Log in `run.md` the pull request, the body edit and the comment as each returns, with its file and the head it describes. A run with nothing to push and no ticket newly filed or found repeats no body edit and no comment that `run.md` logs for that head.
 

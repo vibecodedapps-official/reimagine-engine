@@ -291,7 +291,7 @@ The record is keyed by branch, not by run, so a second invocation finds it:
   "branch": "feat/68-4567-export",
   "tickets": ["github:owner/app#68", "ado:org/project#4567"],
   "runs": [
-    { "n": 1, "started": "2026-10-14T18:02:11Z", "ended": "2026-10-14T19:40:02Z", "state": "done", "pr": "github:owner/app#73" },
+    { "n": 1, "started": "2026-10-14T18:02:11Z", "ended": "2026-10-14T19:40:02Z", "state": "done", "prs": ["github:owner/app#73"] },
     { "n": 2, "started": "2026-10-15T09:00:40Z", "ended": null, "state": "running" }
   ],
   "steps": {
@@ -302,7 +302,7 @@ The record is keyed by branch, not by run, so a second invocation finds it:
 }
 ```
 
-An entry is written `running` with its inputs when the step starts and `complete` only after its outputs exist, through a temporary file and a rename. It is the only record of completion; `run.md` is the narrative. Inputs are file hashes and shas, except that Steps 1 and 2 record each open input's version (`updatedAt` of a GitHub issue, `rev` of an Azure DevOps work item, `SystemModstamp` of a Salesforce case, the hash of a file or a description), since `inputs.md` gains a section every run and its hash would never match. `pr` is written only by the run that opened the pull request, so a later run edits only a body this loop wrote.
+An entry is written `running` with its inputs when the step starts and `complete` only after its outputs exist, through a temporary file and a rename. It is the only record of completion; `run.md` is the narrative. Inputs are file hashes and shas, except that Steps 1 and 2 record each open input's version (`updatedAt` of a GitHub issue, `rev` of an Azure DevOps work item, `SystemModstamp` of a Salesforce case, the hash of a file or a description), since `inputs.md` gains a section every run and its hash would never match. `prs` lists only the pull requests a run opened, one per repository, so a later run edits only a body this loop wrote, in each repository.
 
 A run on an existing record:
 

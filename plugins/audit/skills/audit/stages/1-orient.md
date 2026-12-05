@@ -79,7 +79,8 @@ branch to it in the manifest."
       - Group names: each `groups[].name` is slugged, with no length cap. Stop with
         `groups: <name> slugs to nothing` when the slug is empty; with
         `groups: <name> is a reserved scope name` when it is `tests`, `hygiene`,
-        `tests-hygiene`, `interactions`, `combined` or `unticketed`; with
+        `tests-hygiene`, `interactions`, `combined`, `unticketed`, `converged`, `late`,
+        `ungrouped` or `second-opinion`, or starts `second-opinion-`; with
         `groups: <a> and <b> share the slug <s>` when two entries share one; and with
         `groups: <name> collides with the top-up files of <scope>` when it equals
         `<scope>-topup` or `<scope>-maptopup` for another entry's slug or a reserved

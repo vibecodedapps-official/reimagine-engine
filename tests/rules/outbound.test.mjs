@@ -955,6 +955,9 @@ test('R405: -F and a message after other letters of a short-option cluster are r
   denied(w.shell('git commit -qF msg.txt'), 'zqxlisted', file, w);
   denied(w.shell('git commit -qFmsg.txt'), 'zqxlisted', file, w);
   denied(w.shell('git commit -aqF msg.txt'), 'zqxlisted', file, w);
+  // git takes an = after a cluster's -F as the first character of the file's name.
+  writeFileSync(join(w.work, '=msg.txt'), 'subject\n\nzqxlisted in the body\n');
+  denied(w.shell('git commit -qF=msg.txt'), 'zqxlisted', `the file ${join(w.work, '=msg.txt')}`, w);
   denied(w.shell('git commit --allow-empty -qmzqxlisted'), 'zqxlisted', 'the command', w);
   denied(w.shell('git commit -amzqxlisted'), 'zqxlisted', 'the command', w);
   denied(w.shell('git commit -aqmzqxlisted'), 'zqxlisted', 'the command', w);

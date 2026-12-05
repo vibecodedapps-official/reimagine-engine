@@ -178,7 +178,10 @@ compaction, read the item ids and `--per-item` from the block recorded there.
       the user's words. No group commit is made for a fix the new head already holds.
 
 7. **One commit per group,** one group at a time, in each repository it touches:
-   1. Record `git -C <repo> ls-files --eol -- <files>` for each file the group touches.
+   1. Run the second check of step 2 again. A line it prints is a change no committed
+      group made, such as a declined group's staged change, which the next commit would
+      take in: stop, show it and ask. Then record
+      `git -C <repo> ls-files --eol -- <files>` for each file the group touches.
    2. **Show the defect first.** For each item of the group whose evidence is reading
       rather than a run, run, before the change, a check that covers it or the test its
       `demonstrated` field describes, when one can show the defect and runs no longer

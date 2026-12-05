@@ -12,7 +12,8 @@ You forward this request to the audit skill. Take the steps below in order, and 
 $ARGUMENTS
 </user-text>
 
-   - Split the words into tokens at spaces. Text the user put in quotes stays one token.
+   - Split the words into tokens at spaces. Text the user put in quotes stays one token,
+     without its quote marks.
    - A flag is a token that starts with `--`. The flags are `--from` and `--live`, each at most
      once, each with one value: the next token, which does not start with `--`. Reject any other
      flag, a repeated flag and a missing value.

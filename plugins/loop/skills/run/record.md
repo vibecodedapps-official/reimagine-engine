@@ -82,7 +82,7 @@ No run rewrites a file a prior run wrote, except `steps.json`, `plan.md` (append
 5. Each step records its inputs, and every start recomputes them:
    - `"0"`: `base`, the base commit, and `head`, the branch tip Step 0.2 found, or `none` for a branch that does not exist yet.
    - `"1"` and `"2"`: one key per input the step takes up, which is every input of the run that is not done (An existing record), keyed by its normalized id, or by `text-<k>.md` for a description. The value is the input's version: for a GitHub issue its `updatedAt` from `gh issue view <n> --json updatedAt`; for an Azure DevOps work item its `rev`; for a Salesforce case its `SystemModstamp`; for a file or a description the hash of the file or of its `text-<k>.md`. A version the tool does not give is `unknown`, which equals nothing, so the step runs.
-   - `"3"` and `"4"`: `plan.md`, by its hash.
+   - `"3"` and `"4"`: `plan.md`, by its hash. Step 3 writes the hash again with its `complete` entry, since its review log changes the file.
    - `"5"`, `"6"` and `"7"`: `plan.md`, by its hash, and `head`, the output of `git rev-parse HEAD` in the checkout in use.
 6. Write an entry as `running`, with its inputs, when the step starts. Write it `complete` only after every output exists. Mark a step you do not take `skipped` (Step 7 in a plan-only run, for example). Mark a step that ended without its outputs `failed`. A step reused by Reuse and resume keeps its entry as it is.
 7. In Step 0 the entry is written at the end of 0.5, once `inputs.md` exists, and marked `complete` at 0.6.

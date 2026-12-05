@@ -2,6 +2,18 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.66 - 2026-12-04
+
+- `/rules` writes only the change it showed you. `plan` and `remove` print the plan's id on a `plan:` line, and `apply` and `decline` take that id and refuse a saved plan with another, as when another session planned since, so you run `/rules` again; a plan saved by an earlier version has no id and is refused the same way. Each data folder holds one saved plan, so where another session planned a change after yours was shown, your yes applied that other change.
+- `/rules` leaves a block that a newer version of the plugin wrote as it is: its state is `newer`, nothing is written, the note says to update the plugin, and the session start gives no notice. Such a block was called older than the plugin, the session start said to run `/rules`, and `/rules` offered to write this version's text over it.
+- A second apply in the same second, such as a remove applied right after an update, makes its backup under the next free name, with `-2`, `-3` and so on added. It was refused with EEXIST and nothing was written.
+- The outbound check reads the file in `git commit -qF=msg.txt`, which git reads as the file `=msg.txt`. A cluster's `-F` followed by `=` named no file to the check, so a listed string in that message went out.
+- Under PowerShell the outbound check also reads a single-quoted path with a doubled quote as PowerShell does, `'O''Brien.txt'` as the file `O'Brien.txt`, wherever it reads a named file, and still reads it as Bash would. It read only `OBrien.txt`, or in a .NET read call the file `O`, so a listed string in the file the command reads went out.
+- `/rules:refactor` prints `reimagine loop "<ticket path>", primary "<repository root>", thorough`. The path was bare and no repository was named, so a path with a space could be split and a loop run from another folder built in that folder's repository.
+- A ticket from `/rules:refactor` carries a check named only in an instruction file as a change that adds it to the `checks` of `.reimagine.json`, and a new `checks` list names the other checks too. Such a check was listed in the ticket and never run, since the loop runs only the checks it finds itself.
+- `/rules:refactor` asks each reviewer and refuter to read with the Read, Grep and Glob tools and each `git` read as a call of its own, and to name what a refused call left unchecked. The subagents sent compound shell reads and `git grep`, which the permission mode refused, and the report rested on weaker checks in those areas without saying which.
+- `rules.mjs` and `outbound.mjs` export only what a test or another script imports, and `outbound.mjs` takes the word edge of its patterns from `chain.mjs`, which defined the same set. What the scripts do is as before.
+
 ## rules 0.1.65 - 2026-12-04
 
 - House rules: a check passes only when it also measures what the request is for. A fix made a job stop early and answer success, the step that runs it passed with the job unfinished, and the work was reported done. An installed block reads stale once; run `/rules`.

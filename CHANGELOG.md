@@ -2,6 +2,16 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## reimagine 0.1.0 - 2026-12-06
+
+- A new plugin with one typed command, `/reimagine`, over the loop, the gate and the audit. A change went through three commands, each with its own request grammar, and what to run next was worked out by hand from three records. The command takes ticket ids, a pull request, a branch, a manifest or words for new work, reads what the three stages recorded on this machine for that change, and asks one question: the recommended stage first, then the other options, each with what its start approves and what the run may cost. It then starts that one stage with a request in the stage's own grammar, and the same line typed again picks up the next stage. It starts only when typed, writes no file, and posts, pushes and commits nothing itself.
+- `scripts/state.mjs` holds the table from state to recommendation and prints the state, the row and each option as JSON. A record counts only for the head it names, and a stage with no record shows as `no record on this machine`.
+
+## loop 0.1.42 - 2026-12-06
+
+- The loop opens its pull request as a draft: `gh pr create` ends in `--draft`, the report calls the pull request a draft and gives `gh pr ready <n>`, and the loop never marks it ready. A pull request the loop opened was ready for review at once, so reviewers were notified before the gate and the audit had run on it. "not a draft" in the request, or `"draft": false` in `.reimagine.json`, opens it ready as before.
+- On a draft the run opened, the CI watch names a required check that only a workflow started by `ready_for_review` gives as owed once the pull request is marked ready, and does not wait for it. Without that, a run that opened a draft would wait out the CI budget for a check that cannot start.
+
 ## audit 0.1.39 - 2026-12-06
 
 - Stage 1 stops on a group named `<scope>-<digits>` for another group's slug or a reserved name, with `groups: <name> collides with the relaunch folders of <scope>`. A launch after the first of a stage and scope takes the scratch folder `<stage>-<scope>-<n>`, so with the groups `g1` and `g1-2` the second later launch of `g1` in pass one took `pass1-g1-2`, the folder of the first launch of `g1-2`, and two agents shared one scratch folder.

@@ -473,3 +473,15 @@ test('R430: the audit\'s branch request names the refs the row was judged on, th
   // A base given as <remote>/<branch> is not prefixed again.
   assert.equal(audit('--base', 'origin/main'), 'branch origin/feat/x against origin/main');
 });
+
+test('R430: a loop record whose branch exists nowhere, as after a plan-only run, continues by its record', () => {
+  const { dir } = repo(true);
+  git(dir, 'switch', '-q', 'main');
+  git(dir, 'branch', '-q', '-D', 'feat/x');
+  loopRecord(dir, 'plan-only');
+  const o = row(dir, '--branch', 'feat/x');
+  assert.equal(o.row, 4);
+  assert.equal(o.recommended.request, 'continue feat/x, base main');
+  assert.equal(o.recommended.words, false);
+  assert.equal(o.recommended.line, '/loop:run continue feat/x, base main');
+});

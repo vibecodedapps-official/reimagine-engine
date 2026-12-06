@@ -249,9 +249,10 @@ const branchName = branch && tracking ? remote + '/' + branch : branch;
 const auditRequest = auditManifest ? quoted(auditManifest) : pr ? 'PR ' + pr.number : branch && base ? 'branch ' + branchName + ' against ' + baseName : null;
 // /audit:resume finds a run in the registry alone.
 const resumable = audit && audit.listed && audit.head === head && ['partial', 'blocked', 'running'].includes(audit.state);
+// The loop continues a branch by its record, also one that exists nowhere yet, as after a plan-only run.
 const make = {
   // words: the loop needs tickets or words for the work, since no record of the branch holds any.
-  loop: () => ({ stage: 'loop', skill: 'loop:run', request: branch && tip && row > 2 ? withBase('continue ' + branch) : null, words: !loop || row <= 2 }),
+  loop: () => ({ stage: 'loop', skill: 'loop:run', request: branch && (loop || tip) && row > 2 ? withBase('continue ' + branch) : null, words: !loop || row <= 2 }),
   plan: () => ({ stage: 'loop', skill: 'loop:run', request: null, words: true, add: 'plan only' }),
   gate: () => ({ stage: 'gate', skill: 'gate:gate', request: gateRequest }),
   audit: () => (resumable ? { stage: 'audit', skill: 'audit:resume', request: audit.run } : { stage: 'audit', skill: 'audit:run', request: auditRequest }),

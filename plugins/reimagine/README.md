@@ -37,7 +37,8 @@ Each option gives the stage's cap: the loop's run budget, the gate's budget and 
 - It reads this machine only. A stage run on another machine shows as `no record on this machine`.
 - A gate or audit record counts only for the head it names.
 - An audit run is matched to a change by its pull request, so a branch with no pull request never reaches row 9. An unfinished run is resumed only when the audit's registry lists it; otherwise a new run is offered.
-- The base branch is the one in the request, else `base` in `.reimagine.json`, else the remote's default branch, else `main`. With none found it asks.
+- The base branch is the one in the request, else `base` in `.reimagine.json`, else the remote's default branch, else `main`. With none found it asks. A pull request keeps its own base: a base typed beside it is not used, and the command says so.
+- On the base branch, the one in the request or the one a stage finds by itself, and on a detached HEAD, nothing names a change: it asks for a ticket or a pull request and starts nothing.
 - On a host other than GitHub the loop opens no pull request; the gate then runs on the branch checked out in the session's repository.
 - A stage's plugin that is not installed is named with its install line, and nothing starts.
 

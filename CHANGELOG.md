@@ -2,6 +2,17 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## reimagine 0.1.1 - 2026-12-06
+
+- The loop's `continue <branch>` and the gate's `this branch` end in `base <branch>` where the request or the pull request gave a base the stage would not find by itself. A loop start that continues nothing carries `base <branch>` alone. With another base in the request, the default branch is still no change. The base did not reach the stage, and the loop's preflight ends blocked on an open pull request with another base.
+- The gate and the audit take a manifest only when one of its bundles names the pull request, or with none known the branch. A manifest left by earlier work on the branch sent the stage to another change.
+- The audit's `branch <b> against <base>` names the remote's ref for the base where the row was judged on it. A local branch of the base's name that is behind the remote stood for the base.
+- A loop record whose branch exists nowhere, as after a plan-only run, is continued by `continue <branch>`; it had no request and no line. A branch with no loop record and no copy on the remote is no longer offered to continue, since the loop's preflight refuses it.
+- The lines on what a start approves follow each stage's own statement: the loop's body edits and its tickets for open items, the audit's registry and its question before a fetch, every bundle's branch for a gate run on a manifest, and what a plan-only run still does.
+- `scripts/state.mjs` reads a record of any JSON shape, and one that starts with a byte order mark, where it ended with a stack trace or read no record.
+- The skill writes a ticket in double quotes for the script, since a shell reads a bare `#12` as a comment, and hands the gate a manifest as `the manifest "<path>"`, the form the gate reads.
+- The skill reads the current branch's pull request when the request is "this branch" or nothing, keeps the words that name the change out of the stage's kept words, gives each option's approval and cost whole, starts nothing when the question is closed without an answer, and says that a pull request's base stands where a typed base names another branch. Its text left each of these open.
+
 ## reimagine 0.1.0 - 2026-12-06
 
 - A new plugin with one typed command, `/reimagine`, over the loop, the gate and the audit. A change went through three commands, each with its own request grammar, and what to run next was worked out by hand from three records. The command takes ticket ids, a pull request, a branch, a manifest or words for new work, reads what the three stages recorded on this machine for that change, and asks one question: the recommended stage first, then the other options, each with what its start approves and what the run may cost. It then starts that one stage with a request in the stage's own grammar, and the same line typed again picks up the next stage. It starts only when typed, writes no file, and posts, pushes and commits nothing itself.

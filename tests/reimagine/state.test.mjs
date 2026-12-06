@@ -443,6 +443,10 @@ test('R430: a base the request gave goes to the loop and to a gate run on the br
   assert.equal(run(dir, 'row', dir, '--base', 'develop').out.recommended.request, 'this branch');
   // A base given as <remote>/<branch> goes on as the branch.
   assert.equal(run(dir, 'row', dir, '--base', 'origin/main').out.recommended.request, 'this branch, base main');
+  // Also when the remote it names is not the branch's own.
+  git(dir, 'remote', 'add', 'upstream', dir);
+  git(dir, 'update-ref', 'refs/remotes/upstream/main', git(dir, 'rev-parse', 'main'));
+  assert.equal(run(dir, 'row', dir, '--base', 'upstream/main').out.recommended.request, 'this branch, base main');
 });
 
 test('R430: the gate and the audit take a manifest only when one of its bundles names the change: the pull request, or with none the branch', () => {
@@ -508,7 +512,7 @@ test('R428: what a start approves is the stage\'s own statement: the loop\'s edi
   let o = row(dir, ...open(tip));
   assert.equal(o.recommended.approves, 'fix commits on the branch and pushes of it');
   assert.equal(o.next.find((n) => n.stage === 'audit').approves, 'nothing outside its run directory and its registry of runs; it asks before each fetch');
-  assert.equal(o.next.find((n) => n.stage === 'loop').approves, 'a branch, commits, a push of that branch, one pull request per repository and edits of its body, comments on that pull request and on the source tickets, and for each open item a ticket opened or commented on, with a record attached');
+  assert.equal(o.next.find((n) => n.stage === 'loop').approves, 'a branch, commits, a push of that branch, one pull request per repository, edits of that pull request\'s body, one comment a run on it, comments on the source tickets, and for each open item a ticket opened or commented on, with a record attached');
   loopRecord(dir, 'done');
   put(dir, '.reimagine/loop/feat-x/audit-manifest.json', { bundles: [{ repo: dir, pr: 'github:owner/app#5' }, { repo: dir + '-api', pr: 'github:owner/api#8' }] });
   o = row(dir, ...open(tip));

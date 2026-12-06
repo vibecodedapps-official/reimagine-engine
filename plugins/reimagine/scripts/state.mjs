@@ -103,7 +103,9 @@ const base = opt.base ?? (typeof config.base === 'string' && config.base ? confi
 // request gave that differs goes on to the stage in its form, base <branch>; a base given as <remote>/<branch> goes on
 // as the branch.
 const ownBase = (typeof config.base === 'string' && config.base ? config.base : null) ?? (remoteHead ? remoteHead.slice(remote.length + 1) : null);
-const bareBase = opt.base && opt.base.startsWith(remote + '/') ? opt.base.slice(remote.length + 1) : opt.base;
+const remotes = [...new Set([remote, ...(git('remote') ?? '').split('\n').filter(Boolean)])];
+const named = opt.base ? remotes.find((r) => opt.base.startsWith(r + '/')) : null;
+const bareBase = named ? opt.base.slice(named.length + 1) : opt.base;
 const withBase = (request) => (bareBase && bareBase !== ownBase ? request + ', base ' + bareBase : request);
 const localTip = branch ? rev('refs/heads/' + branch) : null;
 const tracking = branch ? rev('refs/remotes/' + remote + '/' + branch) : null;
@@ -202,7 +204,7 @@ else row = 8;
 
 // What starting each stage approves with no further question, in the stage's own terms.
 const APPROVES = {
-  loop: 'a branch, commits, a push of that branch, one pull request per repository and edits of its body, comments on that pull request and on the source tickets, and for each open item a ticket opened or commented on, with a record attached',
+  loop: 'a branch, commits, a push of that branch, one pull request per repository, edits of that pull request\'s body, one comment a run on it, comments on the source tickets, and for each open item a ticket opened or commented on, with a record attached',
   gate: 'fix commits on the branch and pushes of it',
   // A manifest gives the gate every bundle's branch.
   manifest: 'fix commits on the branch of each bundle of the manifest and pushes of them',

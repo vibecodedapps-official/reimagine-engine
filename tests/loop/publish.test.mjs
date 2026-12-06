@@ -27,7 +27,7 @@ test('R92: every step file after Step 0 applies the reuse rule of the record', (
   }
 });
 
-test('R116, R118: every gh command that posts a body passes it with --body-file and an absolute path, and the pull request is opened against <base>', () => {
+test('R116, R118: every gh command that posts a body passes it with --body-file and an absolute path, and the pull request is opened against <base> as a draft', () => {
   let shown = 0;
   for (const file of FILES) {
     for (const [, command] of read(file).matchAll(/`(?:cd [^`]+? && )?(gh (?:pr (?:create|edit|comment)|issue (?:create|comment)) [^`]+)`/g)) {
@@ -40,7 +40,7 @@ test('R116, R118: every gh command that posts a body passes it with --body-file 
   for (const file of ['steps/7-publish.md', 'SKILL.md', 'report.md']) {
     const creates = [...read(file).matchAll(/`(gh pr create --title [^`]+)`/g)].map((m) => m[1]);
     assert.ok(creates.length > 0, `${file} shows no gh pr create`);
-    for (const create of creates) assert.ok(create.includes('--base <base>'), `${file} shows ${create} without --base <base>`);
+    for (const create of creates) assert.ok(create.endsWith('--base <base> --draft'), `${file} shows ${create} without --base <base> --draft`);
     assert.ok(read(file).includes('`--head <branch>`'), `${file} names no --head <branch> for a continued branch`);
   }
 });

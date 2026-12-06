@@ -444,3 +444,21 @@ test('R430: a base the request gave goes to the loop and to a gate run on the br
   // A base given as <remote>/<branch> goes on as the branch.
   assert.equal(run(dir, 'row', dir, '--base', 'origin/main').out.recommended.request, 'this branch, base main');
 });
+
+test('R430: the gate and the audit take a manifest only when one of its bundles names the change: the pull request, or with none the branch', () => {
+  const { dir, tip } = repo();
+  loopRecord(dir, 'done');
+  put(dir, '.reimagine/loop/feat-x/audit-manifest.json', { bundles: [{ repo: dir, pr: 'github:owner/app#9' }] });
+  let o = row(dir, ...open(tip));
+  assert.equal(o.row, 5);
+  assert.equal(o.recommended.request, 'PR 5');
+  assert.equal(o.next.find((n) => n.stage === 'audit').request, 'PR 5');
+  // With no pull request known, a manifest that names another change by its pull request is not taken either.
+  o = row(dir);
+  assert.equal(o.recommended.request, 'this branch, base main');
+  assert.equal(o.next.find((n) => n.stage === 'audit').request, 'branch feat/x against main');
+  put(dir, '.reimagine/loop/feat-x/audit-manifest.json', { bundles: [{ repo: dir, branch: 'feat/x', base: 'origin/main' }] });
+  o = row(dir);
+  assert.match(o.recommended.request, /^the manifest "[^"\\]+\/\.reimagine\/loop\/feat-x\/audit-manifest\.json"$/);
+  assert.match(o.next.find((n) => n.stage === 'audit').request, /^"[^"\\]+\/\.reimagine\/loop\/feat-x\/audit-manifest\.json"$/);
+});

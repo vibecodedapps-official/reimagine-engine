@@ -237,11 +237,11 @@ const cost = (stage) => {
     + (done ? '; the last finished audit run here, ' + done.run + ', took ' + count(done.minutes, 'minute') + ' from its first agent to its last' : '; no finished audit run on this machine to compare');
 };
 const quoted = (path) => '"' + path + '"';
-const gateRequest = loop?.manifest ? 'the manifest ' + quoted(loop.manifest) : pr ? 'PR ' + pr.number : branch && branch === current ? withBase('this branch') : null;
-// The audit matches a run to a change by its pull request, so with a pull request a manifest is taken only when one
-// of its bundles names that pull request.
-const namesPr = (path) => !pr || (json(path)?.bundles ?? []).some((b) => String(b?.pr ?? '').endsWith('#' + pr.number));
-const auditManifest = [loop?.manifest, gate?.manifest].find((m) => m && namesPr(m)) ?? null;
+// A manifest counts for a change when one of its bundles names it: the pull request, or with none known the branch.
+// The audit matches a run to a change by its pull request, and the gate commits to and pushes every bundle's branch.
+const names = (path) => (json(path)?.bundles ?? []).some((b) => (pr ? String(b?.pr ?? '').endsWith('#' + pr.number) : b?.branch === branch));
+const gateRequest = loop?.manifest && names(loop.manifest) ? 'the manifest ' + quoted(loop.manifest) : pr ? 'PR ' + pr.number : branch && branch === current ? withBase('this branch') : null;
+const auditManifest = [loop?.manifest, gate?.manifest].find((m) => m && names(m)) ?? null;
 const auditRequest = auditManifest ? quoted(auditManifest) : pr ? 'PR ' + pr.number : branch && base ? 'branch ' + branch + ' against ' + base : null;
 // /audit:resume finds a run in the registry alone.
 const resumable = audit && audit.listed && audit.head === head && ['partial', 'blocked', 'running'].includes(audit.state);

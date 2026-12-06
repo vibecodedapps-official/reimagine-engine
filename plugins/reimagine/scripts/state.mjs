@@ -103,7 +103,7 @@ const base = opt.base ?? (typeof config.base === 'string' && config.base ? confi
 // request gave that differs goes on to the stage in its form, base <branch>; a base given as <remote>/<branch> goes on
 // as the branch.
 const ownBase = (typeof config.base === 'string' && config.base ? config.base : null) ?? (remoteHead ? remoteHead.slice(remote.length + 1) : null);
-const remotes = [...new Set([remote, ...(git('remote') ?? '').split('\n').filter(Boolean)])];
+const remotes = [...new Set([remote, ...(git('config', '--get-regexp', '^remote\\..*\\.url$') ?? '').split('\n').filter(Boolean).map((line) => line.split(' ')[0].slice(7, -4))])];
 const named = opt.base ? remotes.find((r) => opt.base.startsWith(r + '/')) : null;
 const bareBase = named ? opt.base.slice(named.length + 1) : opt.base;
 const withBase = (request) => (bareBase && bareBase !== ownBase ? request + ', base ' + bareBase : request);

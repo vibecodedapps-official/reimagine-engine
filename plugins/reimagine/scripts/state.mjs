@@ -93,6 +93,12 @@ const remoteHead = git('symbolic-ref', '--short', 'refs/remotes/' + remote + '/H
 const base = opt.base ?? (typeof config.base === 'string' && config.base ? config.base : null)
   ?? (remoteHead ? remoteHead.slice(remote.length + 1) : null)
   ?? (rev('refs/remotes/' + remote + '/main') || rev('refs/heads/main') ? 'main' : null);
+// The base a stage finds with no word of the request: the configuration's, else the remote's default branch. One the
+// request gave that differs goes on to the stage in its form, base <branch>; a base given as <remote>/<branch> goes on
+// as the branch.
+const ownBase = (typeof config.base === 'string' && config.base ? config.base : null) ?? (remoteHead ? remoteHead.slice(remote.length + 1) : null);
+const bareBase = opt.base && opt.base.startsWith(remote + '/') ? opt.base.slice(remote.length + 1) : opt.base;
+const withBase = (request) => (bareBase && bareBase !== ownBase ? request + ', base ' + bareBase : request);
 const localTip = branch ? rev('refs/heads/' + branch) : null;
 const tracking = branch ? rev('refs/remotes/' + remote + '/' + branch) : null;
 const head = opt.head ?? tracking ?? localTip;
@@ -231,7 +237,7 @@ const cost = (stage) => {
     + (done ? '; the last finished audit run here, ' + done.run + ', took ' + count(done.minutes, 'minute') + ' from its first agent to its last' : '; no finished audit run on this machine to compare');
 };
 const quoted = (path) => '"' + path + '"';
-const gateRequest = loop?.manifest ? 'the manifest ' + quoted(loop.manifest) : pr ? 'PR ' + pr.number : branch && branch === current ? 'this branch' : null;
+const gateRequest = loop?.manifest ? 'the manifest ' + quoted(loop.manifest) : pr ? 'PR ' + pr.number : branch && branch === current ? withBase('this branch') : null;
 // The audit matches a run to a change by its pull request, so with a pull request a manifest is taken only when one
 // of its bundles names that pull request.
 const namesPr = (path) => !pr || (json(path)?.bundles ?? []).some((b) => String(b?.pr ?? '').endsWith('#' + pr.number));
@@ -241,7 +247,7 @@ const auditRequest = auditManifest ? quoted(auditManifest) : pr ? 'PR ' + pr.num
 const resumable = audit && audit.listed && audit.head === head && ['partial', 'blocked', 'running'].includes(audit.state);
 const make = {
   // words: the loop needs tickets or words for the work, since no record of the branch holds any.
-  loop: () => ({ stage: 'loop', skill: 'loop:run', request: branch && tip && row > 2 ? 'continue ' + branch : null, words: !loop || row <= 2 }),
+  loop: () => ({ stage: 'loop', skill: 'loop:run', request: branch && tip && row > 2 ? withBase('continue ' + branch) : null, words: !loop || row <= 2 }),
   plan: () => ({ stage: 'loop', skill: 'loop:run', request: null, words: true, add: 'plan only' }),
   gate: () => ({ stage: 'gate', skill: 'gate:gate', request: gateRequest }),
   audit: () => (resumable ? { stage: 'audit', skill: 'audit:resume', request: audit.run } : { stage: 'audit', skill: 'audit:run', request: auditRequest }),

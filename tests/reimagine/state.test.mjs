@@ -100,8 +100,8 @@ test('R427 row 3: a record still running recommends nothing and offers that stag
   const o = row(dir, ...open(tip));
   assert.equal(o.row, 3);
   assert.deepEqual(stages(o), [null, 'loop']);
-  assert.equal(o.next[0].request, 'continue feat/x');
-  assert.equal(o.next[0].line, '/loop:run continue feat/x');
+  assert.equal(o.next[0].request, 'continue feat/x, base main');
+  assert.equal(o.next[0].line, '/loop:run continue feat/x, base main');
 });
 
 test('R427 row 4: a loop that ended blocked recommends the loop on the same branch', () => {
@@ -110,7 +110,7 @@ test('R427 row 4: a loop that ended blocked recommends the loop on the same bran
   const o = row(dir, ...open(tip));
   assert.equal(o.row, 4);
   assert.deepEqual(stages(o), ['loop', 'gate', null]);
-  assert.equal(o.recommended.request, 'continue feat/x');
+  assert.equal(o.recommended.request, 'continue feat/x, base main');
 });
 
 test('R427 row 5: commits and no gate record recommend the gate, and a small change puts the stop first', () => {
@@ -219,9 +219,9 @@ test('R427, R430: the loop option continues the branch, and asks for tickets or 
   let o = row(dir, ...open(tip));
   assert.equal(o.row, 5);
   const loop = o.next.find((n) => n.stage === 'loop');
-  assert.equal(loop.request, 'continue feat/x');
+  assert.equal(loop.request, 'continue feat/x, base main');
   assert.equal(loop.words, true);
-  assert.equal(loop.line, '/loop:run continue feat/x, [your tickets or words]');
+  assert.equal(loop.line, '/loop:run continue feat/x, base main, [your tickets or words]');
   loopRecord(dir, 'done');
   o = row(dir, ...open(tip));
   assert.equal(o.next.find((n) => n.stage === 'loop').words, false);
@@ -416,4 +416,31 @@ test('R425: the fields the script reads are fields the three plugins write', () 
   assert.ok(readFileSync(join(root, 'plugins/loop/skills/run/record.md'), 'utf8').includes('`interrupted`'));
   for (const state of ['pass', 'pass-with-deferred', 'unconverged', 'blocked', 'stopped']) assert.ok(readFileSync(join(root, 'plugins/gate/skills/gate/SKILL.md'), 'utf8').includes('`' + state + '`'), state);
   assert.ok(source.includes("'pass-with-deferred'"));
+});
+
+test('R430: a base the request gave goes to the loop and to a gate run on the branch as base <branch>, and is left out where the stage finds the same base or takes a pull request', () => {
+  const { dir, tip } = repo();
+  git(dir, 'branch', 'develop', 'main');
+  loopRecord(dir, 'blocked');
+  let o = run(dir, 'row', dir, '--base', 'develop').out;
+  assert.equal(o.row, 4);
+  assert.equal(o.recommended.request, 'continue feat/x, base develop');
+  assert.equal(o.recommended.line, '/loop:run continue feat/x, base develop');
+  rmSync(join(dir, '.reimagine/loop'), { recursive: true });
+  o = run(dir, 'row', dir, '--base', 'develop').out;
+  assert.equal(o.row, 5);
+  assert.equal(o.recommended.request, 'this branch, base develop');
+  assert.equal(o.recommended.line, '/gate this branch, base develop');
+  // A pull request keeps its own base, which the gate reads from it.
+  assert.equal(run(dir, 'row', dir, '--base', 'develop', ...open(tip)).out.recommended.request, 'PR 5');
+  // The base a stage finds by itself is not repeated: the configuration's, else the remote's default branch.
+  put(dir, '.reimagine.json', { base: 'develop' });
+  assert.equal(run(dir, 'row', dir, '--base', 'develop').out.recommended.request, 'this branch');
+  rmSync(join(dir, '.reimagine.json'));
+  git(dir, 'update-ref', 'refs/remotes/origin/main', git(dir, 'rev-parse', 'main'));
+  git(dir, 'update-ref', 'refs/remotes/origin/develop', git(dir, 'rev-parse', 'develop'));
+  git(dir, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/develop');
+  assert.equal(run(dir, 'row', dir, '--base', 'develop').out.recommended.request, 'this branch');
+  // A base given as <remote>/<branch> goes on as the branch.
+  assert.equal(run(dir, 'row', dir, '--base', 'origin/main').out.recommended.request, 'this branch, base main');
 });

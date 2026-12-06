@@ -189,6 +189,9 @@ test('R427 row 8, R430: an unfinished audit run at the current head is resumed b
   assert.equal(o.recommended.skill, 'audit:resume');
   assert.equal(o.recommended.request, '2026-10-26-0900-app-5');
   assert.equal(o.recommended.line, '/audit:resume 2026-10-26-0900-app-5');
+  // The registry may spell the folder another way than the scan does; the run is still one run.
+  put(dir, 'no-config/plugins/data/audit-inline/runs.json', [{ run_id: '2026-10-26-0900-app-5', path: dir.replace(/\\/g, '/') + '/.scratch/./audit/2026-10-26-0900-app-5', primary_repo: git(dir, 'rev-parse', '--show-toplevel'), created: '2026-10-26T09:00:00Z', state: 'partial' }]);
+  assert.equal(row(dir, ...open(tip)).recommended.skill, 'audit:resume');
 });
 
 test('R427: a finished audit at the current head counts over a newer unfinished one, and a running one at another head is not row 3', () => {
@@ -242,6 +245,9 @@ test('R427: the base is the request, else the configuration, else main; with non
   assert.equal(r.out.base, 'trunk');
   assert.equal(r.out.on_base, true);
   assert.equal(run(dir, 'row', dir, '--base', 'feat/x').out.base, 'feat/x');
+  git(dir, 'update-ref', 'refs/remotes/origin/trunk', git(dir, 'rev-parse', 'trunk'));
+  r = run(dir, 'row', dir, '--branch', 'feat/x', '--base', 'origin/trunk');
+  assert.equal(r.out.changed_lines, 1);
 });
 
 test('R427 row 9: a finished audit at the current head recommends nothing; one at another head leaves row 8', () => {

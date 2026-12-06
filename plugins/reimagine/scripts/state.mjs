@@ -100,7 +100,8 @@ const isAncestor = (a, b) => spawnSync('git', ['-C', rootArg, 'merge-base', '--i
 let ahead = null;
 if (localTip && head && localTip !== head && rev(head)) ahead = isAncestor(head, localTip) ? 'local' : isAncestor(localTip, head) ? 'remote' : 'diverged';
 
-const baseRef = base ? (rev('refs/remotes/' + remote + '/' + base) ?? rev('refs/heads/' + base)) : null;
+// A manifest gives a base as <remote>/<branch>.
+const baseRef = base ? (rev('refs/remotes/' + remote + '/' + base) ?? rev('refs/heads/' + base) ?? rev('refs/remotes/' + base)) : null;
 const tip = (head && rev(head)) || localTip;
 const changed = (from, to) => {
   const out = from && to ? git('diff', '--numstat', from + '...' + to) : null;
@@ -138,7 +139,8 @@ const dataRoot = join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'
 for (const d of dirs(dataRoot).filter((name) => name.startsWith('audit-'))) {
   for (const entry of json(join(dataRoot, d, 'runs.json')) ?? []) {
     if (!entry || !entry.path || !roots.some((r) => norm(r) === norm(entry.primary_repo ?? ''))) continue;
-    const dir = [...auditDirs.keys()].find((k) => norm(k) === norm(entry.path)) ?? local(entry.path);
+    // A run id names one run, so an entry stands for the scanned folder of its name, however its path is spelled.
+    const dir = [...auditDirs.keys()].find((k) => norm(k) === norm(entry.path) || basename(k) === basename(local(entry.path))) ?? local(entry.path);
     auditDirs.set(dir, entry.state ?? null);
     listedDirs.add(dir);
   }

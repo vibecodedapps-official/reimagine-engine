@@ -106,7 +106,8 @@ const ownBase = (typeof config.base === 'string' && config.base ? config.base : 
 const remotes = [...new Set([remote, ...(git('config', '--get-regexp', '^remote\\..*\\.url$') ?? '').split('\n').filter(Boolean).map((line) => line.split(' ')[0].slice(7, -4))])];
 const named = opt.base && !rev('refs/heads/' + opt.base) ? remotes.find((r) => opt.base.startsWith(r + '/')) : null;
 const bareBase = named ? opt.base.slice(named.length + 1) : opt.base;
-const withBase = (request) => (bareBase && bareBase !== ownBase ? request + ', base ' + bareBase : request);
+const baseOnly = bareBase && bareBase !== ownBase ? 'base ' + bareBase : null;
+const withBase = (request) => (baseOnly ? request + ', ' + baseOnly : request);
 const localTip = branch ? rev('refs/heads/' + branch) : null;
 const tracking = branch ? rev('refs/remotes/' + remote + '/' + branch) : null;
 const head = opt.head ?? tracking ?? localTip;
@@ -264,8 +265,8 @@ const resumable = audit && audit.listed && audit.head === head && ['partial', 'b
 const continues = Boolean(branch && (loop || tracking || pr));
 const make = {
   // words: the loop needs tickets or words for the work, since no record of the branch holds any.
-  loop: () => ({ stage: 'loop', skill: 'loop:run', request: continues && row > 2 ? withBase('continue ' + branch) : null, words: !loop || row <= 2 }),
-  plan: () => ({ stage: 'loop', skill: 'loop:run', request: null, words: true, add: 'plan only' }),
+  loop: () => ({ stage: 'loop', skill: 'loop:run', request: continues && row > 2 ? withBase('continue ' + branch) : baseOnly, words: !loop || row <= 2 }),
+  plan: () => ({ stage: 'loop', skill: 'loop:run', request: baseOnly, words: true, add: 'plan only' }),
   gate: () => ({ stage: 'gate', skill: 'gate:gate', request: gateRequest }),
   audit: () => (resumable ? { stage: 'audit', skill: 'audit:resume', request: audit.run } : { stage: 'audit', skill: 'audit:run', request: auditRequest }),
   stop: () => ({ stage: null }),

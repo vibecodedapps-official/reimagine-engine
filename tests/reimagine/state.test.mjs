@@ -81,7 +81,7 @@ test('R427 row 1: a branch with no commit and no record recommends the loop, the
   assert.equal(o.row, 1);
   assert.deepEqual(stages(o), ['loop', 'loop', null]);
   assert.equal(o.recommended.skill, 'loop:run');
-  assert.equal(o.recommended.request, null);
+  assert.equal(o.recommended.request, 'base main');
   assert.equal(o.next[0].add, 'plan only');
   assert.equal(o.next[0].approves, "no branch, no commit, no comment and nothing published: a plan-only run stops after the plan review; it fetches the base, writes the loop's record and its exclude lines, and may add a worktree beside the checkout");
 });
@@ -226,7 +226,7 @@ test('R427, R430: the loop option continues the branch, and asks for tickets or 
   o = row(dir, ...open(tip));
   assert.equal(o.next.find((n) => n.stage === 'loop').words, false);
   o = row(dir, '--branch', 'feat/x', '--pr', '5', '--pr-state', 'MERGED', '--head', tip);
-  assert.equal(o.next[1].request, null);
+  assert.equal(o.next[1].request, 'base main');
   assert.equal(o.next[1].words, true);
 });
 
@@ -325,8 +325,8 @@ test('R423: on the base branch with no pull request nothing names a change, and 
   assert.equal(o.on_base, false);
   assert.equal(o.row, 1);
   assert.equal(o.branch, null);
-  assert.equal(o.recommended.line, '/loop:run [your tickets or words]');
-  assert.equal(o.next[0].line, '/loop:run [your tickets or words], plan only');
+  assert.equal(o.recommended.line, '/loop:run base main, [your tickets or words]');
+  assert.equal(o.next[0].line, '/loop:run base main, [your tickets or words], plan only');
 });
 
 test('R427: with no pull request the head is the remote-tracking ref, the base comes from the remote, and a local branch ahead is said', () => {
@@ -431,6 +431,11 @@ test('R430: a base the request gave goes to the loop and to a gate run on the br
   assert.equal(o.row, 5);
   assert.equal(o.recommended.request, 'this branch, base develop');
   assert.equal(o.recommended.line, '/gate this branch, base develop');
+  // A loop start that continues nothing carries the base alone: new work, and its plan-only run.
+  o = run(dir, 'row', dir, '--new', '--base', 'develop').out;
+  assert.equal(o.recommended.request, 'base develop');
+  assert.equal(o.recommended.line, '/loop:run base develop, [your tickets or words]');
+  assert.equal(o.next[0].line, '/loop:run base develop, [your tickets or words], plan only');
   // A pull request keeps its own base, which the gate reads from it.
   assert.equal(run(dir, 'row', dir, '--base', 'develop', ...open(tip)).out.recommended.request, 'PR 5');
   // The base a stage finds by itself is not repeated: the configuration's, else the remote's default branch.
@@ -499,8 +504,8 @@ test('R430: a branch with no loop record and no copy on the remote is not offere
   let o = row(dir);
   assert.equal(o.row, 5);
   let loop = o.next.find((n) => n.stage === 'loop');
-  assert.equal(loop.request, null);
-  assert.equal(loop.line, '/loop:run [your tickets or words]');
+  assert.equal(loop.request, 'base main');
+  assert.equal(loop.line, '/loop:run base main, [your tickets or words]');
   assert.ok(o.notes.includes(NOTE), o.notes.join('; '));
   // On the remote, or with a pull request, which only a pushed branch has, it continues.
   assert.equal(row(dir, ...open(tip)).next.find((n) => n.stage === 'loop').request, 'continue feat/x, base main');

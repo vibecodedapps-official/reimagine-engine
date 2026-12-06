@@ -4,7 +4,7 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 
 ## reimagine 0.1.1 - 2026-12-06
 
-- The loop's `continue <branch>` and the gate's `this branch` end in `base <branch>` where the request or the pull request gave a base the stage would not find by itself. A loop start that continues nothing carries `base <branch>` alone. The base did not reach the stage, and the loop's preflight ends blocked on an open pull request with another base.
+- The loop's `continue <branch>` and the gate's `this branch` end in `base <branch>` where the request or the pull request gave a base the stage would not find by itself. A loop start that continues nothing carries `base <branch>` alone. With another base in the request, the default branch is still no change. The base did not reach the stage, and the loop's preflight ends blocked on an open pull request with another base.
 - The gate and the audit take a manifest only when one of its bundles names the pull request, or with none known the branch. A manifest left by earlier work on the branch sent the stage to another change.
 - The audit's `branch <b> against <base>` names the remote's ref for the base where the row was judged on it. A local branch of the base's name that is behind the remote stood for the base.
 - A loop record whose branch exists nowhere, as after a plan-only run, is continued by `continue <branch>`; it had no request and no line. A branch with no loop record and no copy on the remote is no longer offered to continue, since the loop's preflight refuses it.

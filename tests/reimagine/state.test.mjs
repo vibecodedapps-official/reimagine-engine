@@ -226,7 +226,8 @@ test('R427, R430: the loop option continues the branch, and asks for tickets or 
   o = row(dir, ...open(tip));
   assert.equal(o.next.find((n) => n.stage === 'loop').words, false);
   o = row(dir, '--branch', 'feat/x', '--pr', '5', '--pr-state', 'MERGED', '--head', tip);
-  assert.equal(o.next[1].request, 'base main');
+  // A new loop run after a merged pull request does not take that pull request's base.
+  assert.equal(o.next[1].request, null);
   assert.equal(o.next[1].words, true);
 });
 
@@ -327,6 +328,10 @@ test('R423: on the base branch with no pull request nothing names a change, and 
   assert.equal(o.branch, null);
   assert.equal(o.recommended.line, '/loop:run base main, [your tickets or words]');
   assert.equal(o.next[0].line, '/loop:run base main, [your tickets or words], plan only');
+  // Another base in the request does not make the branch a stage finds as its base a change.
+  git(dir, 'branch', 'develop', 'main');
+  put(dir, '.reimagine.json', { base: 'main' });
+  assert.equal(run(dir, 'row', dir, '--base', 'develop').out.on_base, true);
 });
 
 test('R427: with no pull request the head is the remote-tracking ref, the base comes from the remote, and a local branch ahead is said', () => {

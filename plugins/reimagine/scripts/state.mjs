@@ -265,7 +265,7 @@ const resumable = audit && audit.listed && audit.head === head && ['partial', 'b
 const continues = Boolean(branch && (loop || tracking || pr));
 const make = {
   // words: the loop needs tickets or words for the work, since no record of the branch holds any.
-  loop: () => ({ stage: 'loop', skill: 'loop:run', request: continues && row > 2 ? withBase('continue ' + branch) : baseOnly, words: !loop || row <= 2 }),
+  loop: () => ({ stage: 'loop', skill: 'loop:run', request: continues && row > 2 ? withBase('continue ' + branch) : row === 2 ? null : baseOnly, words: !loop || row <= 2 }),
   plan: () => ({ stage: 'loop', skill: 'loop:run', request: baseOnly, words: true, add: 'plan only' }),
   gate: () => ({ stage: 'gate', skill: 'gate:gate', request: gateRequest }),
   audit: () => (resumable ? { stage: 'audit', skill: 'audit:resume', request: audit.run } : { stage: 'audit', skill: 'audit:run', request: auditRequest }),
@@ -316,7 +316,7 @@ if ((recommended === 'loop' || next.includes('loop')) && branch && tip && row > 
 if ((recommended === 'gate' || next.includes('gate')) && !gateRequest) notes.push('the gate needs a pull request, or ' + (branch ?? 'the branch') + ' checked out here');
 
 console.log(JSON.stringify({
-  root: top, branch, base, current, on_base: !opt.new && !pr && (!branch || branch === base),
+  root: top, branch, base, current, on_base: !opt.new && !pr && (!branch || branch === base || branch === ownBase),
   head, head_source: headSource, local_tip: localTip, commits, changed_lines: size, pull_request: pr,
   loop, gate, audit, row, reason: REASON[row], recommended: recommended ? option(recommended) : null, next: next.map(option),
   lines: [

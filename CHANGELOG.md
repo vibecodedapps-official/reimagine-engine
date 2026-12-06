@@ -11,6 +11,7 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 - The lines on what a start approves follow each stage's own statement: the loop's body edits and its tickets for open items, the audit's registry and its question before a fetch, every bundle's branch for a gate run on a manifest, and what a plan-only run still does.
 - `scripts/state.mjs` reads a record of any JSON shape, and one that starts with a byte order mark, where it ended with a stack trace or read no record.
 - The skill writes a ticket in double quotes for the script, since a shell reads a bare `#12` as a comment, and hands the gate a manifest as `the manifest "<path>"`, the form the gate reads.
+- The skill reads the current branch's pull request when the request is "this branch" or nothing, keeps the words that name the change out of the stage's kept words, gives each option's approval and cost whole, and starts nothing when the question is closed without an answer. Its text left each of these open.
 
 ## reimagine 0.1.0 - 2026-12-06
 

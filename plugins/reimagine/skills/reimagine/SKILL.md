@@ -28,14 +28,14 @@ Read the request as the first of these that fits. Keep its other words unchanged
 - Words that describe new work.
 - Nothing: the current branch.
 
-Tickets and words that describe work are the request's work words; a pull request, a branch name and a manifest path are not. With no pull request, `base <branch>` in the request is the base of the state read, its `--base`, and no kept word: the option's `request` carries it where the stage needs it. With a pull request the `--base` is the pull request's own, and a typed base stays a kept word for the stage to judge.
+Tickets and words that describe work are the request's work words; a pull request, a branch name and a manifest path are not. The words that name the change, such as `PR 73`, a branch name or "this branch", are not among the other words kept for the stage, since the option's `request` names the change for it. With no pull request, `base <branch>` in the request is the base of the state read, its `--base`, and no kept word: the option's `request` carries it where the stage needs it. With a pull request the `--base` is the pull request's own, and a typed base stays a kept word for the stage to judge.
 
 ## 2. The change
 
 `<root>` is the repository's toplevel, from `git rev-parse --show-toplevel`.
 
 1. Tickets. Run `node "<scripts>/state.mjs" find "<root>" "<ticket>"...`, each ticket as typed and in double quotes, since a shell reads a bare `#12` as a comment, a ticket file as its absolute path. One match gives the branch. Several are listed with their states, and you ask which. With none, for a GitHub issue read `gh issue view <n> --json state,title,closedByPullRequestsReferences` and take each pull request it lists through item 2: one open pull request is the change, several are listed and you ask which, and none means no change yet.
-2. A pull request, given or found. Read `gh pr view <n> --json number,state,isDraft,headRefName,headRefOid,baseRefName,url`. For a branch with no number, read `gh pr list --head <branch> --state all --json number,state,isDraft,headRefOid,baseRefName` and take the open one, else the newest. The state read takes its `headRefName` as `--branch` and its `baseRefName` as `--base`. Where the host is not GitHub or the read fails, go on without a pull request, and say so and that the pull request is the user's to open with that host's tooling.
+2. A pull request, given or found. Read `gh pr view <n> --json number,state,isDraft,headRefName,headRefOid,baseRefName,url`. For a branch with no number, read `gh pr list --head <branch> --state all --json number,state,isDraft,headRefOid,baseRefName` and take the open one, else the newest. The current branch, asked for by "this branch" or by nothing, is such a branch: `git rev-parse --abbrev-ref HEAD` gives its name. The state read takes its `headRefName` as `--branch` and its `baseRefName` as `--base`. Where the host is not GitHub or the read fails, go on without a pull request, and say so and that the pull request is the user's to open with that host's tooling.
 3. A manifest. Take each of its bundles in its `repo`: one that names a `pr` through item 2, one that names a `branch` with `--branch` and its `base`. Read the state of each. The bundle with the lowest row number decides, leaving out the bundles on row 2 unless every bundle is there. The gate and the audit then take the manifest in place of the `request` the script prints: the gate as `the manifest "<path>"`, the only form it reads a manifest in, and the audit as the path in double quotes.
 4. Words for new work, or tickets that gave no change: the state read takes `--new`.
 
@@ -62,11 +62,11 @@ Print `lines`, then the `notes` together as one line. Then ask one question with
 - Then each `next` option, in order.
 - The tool's own free answer is the user's.
 
-Each option that starts a stage gives its `line`, then `approves` and `cost` in the script's words. A gate or audit option whose `line` is `null` cannot start from here: show it with the note that says what it needs, and start nothing for it. The answer stands for invoking that stage by name: it approves what `approves` says and nothing more, and the stage still prints its own permission statement and asks its own questions.
+Each option that starts a stage gives its `line`, then `approves` and `cost` in the script's words, each whole and unchanged: `cost` keeps its part on the last finished run. A gate or audit option whose `line` is `null` cannot start from here: show it with the note that says what it needs, and start nothing for it. The answer stands for invoking that stage by name: it approves what `approves` says and nothing more, and the stage still prints its own permission statement and asks its own questions.
 
 An own answer that names a stage starts that stage with the words given. Any other own answer is a new request, read from section 1.
 
-Where no one can answer, or the session has no question tool, print the lines, the recommendation with its reason, and the `line` of every option, and start nothing.
+Where no one can answer, where the question is closed without an answer, or where the session has no question tool, print the lines, the recommendation with its reason, and the `line` of every option, and start nothing.
 
 ## 5. The start
 

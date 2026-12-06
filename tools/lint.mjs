@@ -20,7 +20,7 @@ const run = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 const CATALOG = '.claude-plugin/marketplace.json';
-const NAMES = ['rules', 'loop', 'audit', 'primer', 'gate', 'guard', 'review'];
+const NAMES = ['rules', 'loop', 'audit', 'primer', 'gate', 'guard', 'review', 'reimagine'];
 const RETIRED = ['repo-docs'];
 const LOOP_SKILL = 'plugins/loop/skills/run/SKILL.md';
 const LOOP_DIR = 'plugins/loop/skills/run/';
@@ -30,6 +30,7 @@ const PRIMER_SKILL = 'plugins/primer/skills/primer/SKILL.md';
 const GATE_SKILL = 'plugins/gate/skills/gate/SKILL.md';
 const GUARD_SKILL = 'plugins/guard/skills/guard/SKILL.md';
 const REVIEW_SKILL = 'plugins/review/skills/run/SKILL.md';
+const REIMAGINE_SKILL = 'plugins/reimagine/skills/reimagine/SKILL.md';
 const STYLE = 'plugins/rules/output-styles/concise-plain.md';
 const CHAT = 'plugins/rules/chat/instructions.md';
 const CORE = 'plugins/rules/rules/core.md';
@@ -60,6 +61,7 @@ const EXECUTABLES = [
   'plugins/guard/scripts/guard.mjs',
   'plugins/guard/scripts/ask.mjs',
   'plugins/review/scripts/posts.mjs',
+  'plugins/reimagine/scripts/state.mjs',
 ];
 const GUARD_RUNS = ['status', 'list', 'plan', 'denials'].map((verb) => `Bash(node "\${CLAUDE_PLUGIN_ROOT}/scripts/guard.mjs" ${verb} *)`);
 const GATE_RUNS = ['split', 'findings', 'next', 'resume'].map((name) => `Bash(node "\${CLAUDE_PLUGIN_ROOT}/scripts/${name}.mjs" *)`);
@@ -440,6 +442,10 @@ function skillFailures(ctx) {
   if (review !== null && !String(reviewFm.get('description') ?? '').includes('reimagine review')) {
     out.push(`${REVIEW_SKILL}: description does not name "reimagine review"`);
   }
+
+  const reimagineFm = frontmatter(ctx.text(REIMAGINE_SKILL));
+  if (reimagineFm.get('name') !== 'reimagine') out.push(`${REIMAGINE_SKILL}: frontmatter name is ${reimagineFm.get('name') || 'missing'}, not reimagine`);
+  if (reimagineFm.get('disable-model-invocation') !== 'true') out.push(`${REIMAGINE_SKILL}: frontmatter lacks disable-model-invocation: true`);
 
   if (!String(frontmatter(ctx.text(AUDIT_SKILL)).get('description') ?? '').includes('reimagine audit')) {
     out.push(`${AUDIT_SKILL}: description does not name "reimagine audit"`);

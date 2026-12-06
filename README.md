@@ -1,6 +1,6 @@
 # reimagine-engine
 
-A suite of seven Claude Code plugins, built on three ideas: achieve more with less; say how, not what; take work from development to production in bulk.
+A suite of eight Claude Code plugins, built on three ideas: achieve more with less; say how, not what; take work from development to production in bulk.
 
 - `rules`: one block of working rules in your `CLAUDE.md` that every session loads, covering when to ask, how to test and what done means; plus the Concise Plain output style, a refactor review and a handoff prompt skill.
 - `loop`: plan, build, review and publish a bundle of tickets as one reviewed pull request per repository, resuming on the same branch when run again.
@@ -9,15 +9,16 @@ A suite of seven Claude Code plugins, built on three ideas: achieve more with le
 - `primer`: maintains a repository's instruction files, which give each session its commands and constraints, and checks them against the code.
 - `guard`: lists the repositories auto mode trusts, which allows a push or a pull request there, or has the host ask first where you set `ask`; `/guard` shows each settings change before writing it.
 - `review`: a review of a pull request someone else wrote, ending in drafted comments for its author and a summary for the person who gates the merge, posted only on a later request, each post approved by name.
+- `reimagine`: one typed command, `/reimagine`, over the loop, the gate and the audit: it reads what the three recorded on this machine for a change, recommends the next stage, asks, and starts that one stage.
 
-Status: all seven plugins are released from `main`, each with its own version and tag `<plugin>--v<version>`.
+Status: all eight plugins are released from `main`, each with its own version and tag `<plugin>--v<version>`.
 
 ## Requirements
 
 - Claude Code 2.1.296 or later (the version the design was checked on).
 - Node 22 or later.
 - For guard: `git` and the `claude` command on the PATH, since it runs both as child processes; its design was checked on Claude Code 2.1.318.
-- For review: `git`, and on GitHub `gh` with a login.
+- For review and reimagine: `git`, and on GitHub `gh` with a login.
 - On Windows, Git for Windows (the audit scripts run under its `sh`, and primer and guard run `git`).
 - For the audit's live checks, work-item validation and collision check: `jq` (on Windows, `winget install jqlang.jq`; on macOS, `brew install jq`, or the `/usr/bin/jq` that macOS 15 and later ship). Without it the audit still runs and says what it skipped.
 
@@ -34,6 +35,7 @@ Without a GitHub SSH key on the machine, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`
 /plugin install gate@reimagine-engine
 /plugin install guard@reimagine-engine
 /plugin install review@reimagine-engine
+/plugin install reimagine@reimagine-engine
 ```
 
 Each plugin works alone. After installing `rules`, run `/rules` (also reachable as `/rules:rules`) and answer the question it asks; then pick the output style with `/output-style rules:Concise Plain`, which holds for the current project. After installing `guard`, `/guard add <path>` adds a repository to its list and shows the change before writing it.
@@ -43,6 +45,7 @@ Each plugin works alone. After installing `rules`, run `/rules` (also reachable 
 - Rules refactor: run `/rules:refactor` in a repository for a read-only review of the whole tree against the house rules, grouped into bundles; on your yes it writes one ticket file per bundle and prints the `reimagine loop` line for each.
 - Handoff prompt: ask for a handoff prompt, or run `/rules:handoff-prompt`, to get a prompt that carries this session's work to a later one, from a summary or a single idea, for you to paste.
 - Draft check: a session that writes a message for someone else runs `/rules:draft` on the finished text before it shows it; the skill strikes detail no reader will use and verifies what the draft states.
+- Reimagine: type `/reimagine` followed by ticket ids, `PR 73`, a branch name or words for new work, or nothing for the current branch. It shows what the loop, the gate and the audit recorded on this machine for that change and asks which stage to start, the recommended one first, each with what its start approves and what it may cost; then it starts that one stage. Type the same line again for the next stage. See `plugins/reimagine/README.md` for the table of states.
 - Loop: say `reimagine loop #12 and #15` or `run the loop on AB#4567, plan only`, or type `/loop:run` followed by the same words. There are no flags; the skill prints how it read your request before it does anything. The bare `/loop` is Claude Code's own interval skill, not this one.
 - Audit: say `reimagine audit PR 123 and 124 in app, tickets AB#4567 and AB#4580`, or pass the manifest a loop run wrote.
 - Gate: say `reimagine gate PR 73`, `gate this branch` or `gate the manifest <path>`, or type `/gate` followed by the same words. There are no flags.
@@ -67,6 +70,7 @@ claude plugin update primer@reimagine-engine
 claude plugin update gate@reimagine-engine
 claude plugin update guard@reimagine-engine
 claude plugin update review@reimagine-engine
+claude plugin update reimagine@reimagine-engine
 ```
 
 In a session, `/plugin marketplace update reimagine-engine` refreshes the catalog and `/plugin` opens the plugin manager, whose Installed tab updates a plugin; `/plugin update` is not a session command. An alpha install moves to 0.1.0 the same way; the alpha version sorts below it. Restart the session afterwards. When the house rules changed, a one-line notice at startup says to run `/rules`.
@@ -83,6 +87,7 @@ Run `/rules --remove` first if you want the block out of your `CLAUDE.md`; it gi
 /plugin uninstall gate@reimagine-engine
 /plugin uninstall guard@reimagine-engine
 /plugin uninstall review@reimagine-engine
+/plugin uninstall reimagine@reimagine-engine
 ```
 
 Uninstalling a plugin from the last scope that holds it also deletes its data directory and what the plugin keeps there, such as the audit's run registry and runs, review's records and guard's denial record. `claude plugin uninstall --keep-data <plugin>@reimagine-engine`, from a shell, keeps the directory.

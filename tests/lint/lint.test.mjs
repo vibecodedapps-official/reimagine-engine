@@ -87,7 +87,7 @@ const shown = (r) => `status ${r.status}\nstdout:\n${r.stdout}\nstderr:\n${r.std
 
 const passes = (r) => {
   assert.equal(r.status, 0, shown(r));
-  assert.match(r.stdout, /^lint: ok \(\d+ files, 7 plugins\)\n$/, shown(r));
+  assert.match(r.stdout, /^lint: ok \(\d+ files, 8 plugins\)\n$/, shown(r));
 };
 
 const fails = (r, n, messages) => {
@@ -127,7 +127,7 @@ const changelog = (list) => '# Changelog\n\n' + list.map((h) => `${h}\n\n`).join
 
 // The suite checks the rules, not the release state: the copy holds every plugin at 0.1.0-alpha.1, one heading each.
 const pin = (dir) => {
-  for (const name of ['rules', 'loop', 'audit', 'primer', 'gate', 'guard', 'review']) setVersion(dir, name, '0.1.0-alpha.1');
+  for (const name of ['rules', 'loop', 'audit', 'primer', 'gate', 'guard', 'review', 'reimagine']) setVersion(dir, name, '0.1.0-alpha.1');
   for (const path of ['plugins/audit/skills/audit/SKILL.md', 'plugins/audit/skills/audit/resume.md', 'plugins/audit/skills/audit/stages/1-orient.md']) {
     put(dir, path, read(dir, path).split('\n').map((l) => (l.includes('plugin_version') ? l.replace(/\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]*[0-9A-Za-z])?/g, '0.1.0-alpha.1') : l)).join('\n'));
   }
@@ -168,7 +168,7 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
 
   after(() => rmSync(base, { recursive: true, force: true }));
 
-  test('R218: a clean copy prints lint: ok (<f> files, 7 plugins) and exits 0', async () => {
+  test('R218: a clean copy prints lint: ok (<f> files, 8 plugins) and exits 0', async () => {
     passes(await lint(caseDir()));
   });
 
@@ -333,18 +333,18 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     'plugins/rules/.claude-plugin/plugin.json: version 0.1.1-01 is not semver',
   ]);
 
-  negative('R1: .claude-plugin/marketplace.json: entry <name> is not one of rules, loop, audit, primer, gate, guard, review', (dir) => {
+  negative('R1: .claude-plugin/marketplace.json: entry <name> is not one of rules, loop, audit, primer, gate, guard, review, reimagine', (dir) => {
     editJson(dir, catalog, (c) => { c.plugins.push({ name: 'extra', source: './plugins/loop', description: 'x', version: '0.1.0-alpha.1' }); });
     append(dir, 'README.md', '/plugin install extra@reimagine-engine\n/plugin uninstall extra@reimagine-engine\n');
   }, 2, [
-    '.claude-plugin/marketplace.json: entry extra is not one of rules, loop, audit, primer, gate, guard, review',
+    '.claude-plugin/marketplace.json: entry extra is not one of rules, loop, audit, primer, gate, guard, review, reimagine',
     '.claude-plugin/marketplace.json: entry extra source ./plugins/loop is not a plugin directory ./plugins/extra',
   ]);
-  negative('R268: .claude-plugin/marketplace.json: a repo-docs entry is not one of rules, loop, audit, primer, gate, guard, review', (dir) => {
+  negative('R268: .claude-plugin/marketplace.json: a repo-docs entry is not one of rules, loop, audit, primer, gate, guard, review, reimagine', (dir) => {
     editJson(dir, catalog, (c) => { c.plugins.push({ name: 'repo-docs', source: './plugins/loop', description: 'x', version: '0.1.0-alpha.1' }); });
     append(dir, 'README.md', '/plugin install repo-docs@reimagine-engine\n/plugin uninstall repo-docs@reimagine-engine\n');
   }, 2, [
-    '.claude-plugin/marketplace.json: entry repo-docs is not one of rules, loop, audit, primer, gate, guard, review',
+    '.claude-plugin/marketplace.json: entry repo-docs is not one of rules, loop, audit, primer, gate, guard, review, reimagine',
     '.claude-plugin/marketplace.json: entry repo-docs source ./plugins/loop is not a plugin directory ./plugins/repo-docs',
   ]);
   negative('R219: .claude-plugin/marketplace.json: entry <name> source <source> is not a plugin directory ./plugins/<name>', (dir) => {
@@ -362,12 +362,12 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
   negative('R219: plugins/<dir>: no catalog entry', (dir) => {
     editJson(dir, catalog, (c) => { c.plugins = c.plugins.filter((p) => p.name !== 'loop'); });
   }, 1, ['plugins/loop: no catalog entry']);
-  negative('R1: .claude-plugin/marketplace.json: lists <names>; a release catalog lists rules, loop, audit, primer, gate, guard, review', (dir) => {
-    for (const name of ['rules', 'loop', 'primer', 'gate', 'guard', 'review']) setVersion(dir, name, '0.1.0');
+  negative('R1: .claude-plugin/marketplace.json: lists <names>; a release catalog lists rules, loop, audit, primer, gate, guard, review, reimagine', (dir) => {
+    for (const name of ['rules', 'loop', 'primer', 'gate', 'guard', 'review', 'reimagine']) setVersion(dir, name, '0.1.0');
     editJson(dir, catalog, (c) => { c.plugins = c.plugins.filter((p) => p.name !== 'audit'); });
   }, 2, [
     'plugins/audit: no catalog entry',
-    '.claude-plugin/marketplace.json: lists rules, loop, primer, gate, guard, review; a release catalog lists rules, loop, audit, primer, gate, guard, review',
+    '.claude-plugin/marketplace.json: lists rules, loop, primer, gate, guard, review, reimagine; a release catalog lists rules, loop, audit, primer, gate, guard, review, reimagine',
   ]);
 
   negative('R14: <manifest>: version <v> is not semver', (dir) => {
@@ -453,6 +453,16 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
       '  - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/guard.mjs" plan *)\n  - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/guard.mjs" apply *)\n');
     bump(dir, 'guard');
   }, 1, [`${guardSkill}: allowed-tools entry Bash(node "\${CLAUDE_PLUGIN_ROOT}/scripts/guard.mjs" apply *) is not a status, list, plan or denials run of guard.mjs`]);
+
+  const reimagineSkill = 'plugins/reimagine/skills/reimagine/SKILL.md';
+  negative('R422: <file>: frontmatter lacks disable-model-invocation: true (reimagine)', (dir) => {
+    edit(dir, reimagineSkill, 'disable-model-invocation: true\n', '');
+    bump(dir, 'reimagine');
+  }, 1, [`${reimagineSkill}: frontmatter lacks disable-model-invocation: true`]);
+  negative('R421: <file>: frontmatter name is <name>, not reimagine', (dir) => {
+    edit(dir, reimagineSkill, '\nname: reimagine\n', '\nname: next\n');
+    bump(dir, 'reimagine');
+  }, 1, [`${reimagineSkill}: frontmatter name is next, not reimagine`]);
 
   negative('R45: <file>: frontmatter name is <name>, not run', (dir) => {
     edit(dir, 'plugins/loop/skills/run/SKILL.md', '\nname: run\n', '\nname: go\n');
@@ -709,10 +719,10 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
   }, 1, [`${extra}:2: not ASCII`]);
 
   negative('R4: <file>: not the Apache License 2.0 text with Copyright 2026 vibecodedapps.net (root)', (dir) => {
-    for (const path of ['LICENSE', 'plugins/rules/LICENSE', 'plugins/loop/LICENSE', 'plugins/audit/LICENSE', 'plugins/primer/LICENSE', 'plugins/gate/LICENSE', 'plugins/guard/LICENSE', 'plugins/review/LICENSE']) {
+    for (const path of ['LICENSE', 'plugins/rules/LICENSE', 'plugins/loop/LICENSE', 'plugins/audit/LICENSE', 'plugins/primer/LICENSE', 'plugins/gate/LICENSE', 'plugins/guard/LICENSE', 'plugins/review/LICENSE', 'plugins/reimagine/LICENSE']) {
       edit(dir, path, 'Copyright 2026 vibecodedapps.net', 'Copyright 2026 someone');
     }
-    for (const name of ['rules', 'loop', 'audit', 'primer', 'gate', 'guard', 'review']) settle(dir, name);
+    for (const name of ['rules', 'loop', 'audit', 'primer', 'gate', 'guard', 'review', 'reimagine']) settle(dir, name);
   }, 1, ['LICENSE: not the Apache License 2.0 text with Copyright 2026 vibecodedapps.net']);
   negative('R4: <file>: not the Apache License 2.0 text with Copyright 2026 vibecodedapps.net (plugin differs)', (dir) => {
     append(dir, 'plugins/loop/LICENSE', 'x\n');

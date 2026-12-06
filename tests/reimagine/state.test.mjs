@@ -517,3 +517,29 @@ test('R428: what a start approves is the stage\'s own statement: the loop\'s edi
   const fresh = repo(true);
   assert.equal(row(fresh.dir).next[0].approves, 'no branch, no commit, no comment and nothing published: a plan-only run stops after the plan review; it fetches the base, writes the loop\'s record and its exclude lines, and may add a worktree beside the checkout');
 });
+
+test('R425: a record file of any JSON shape is read without a stack trace, and one that starts with a byte order mark is read as it is written', () => {
+  const { dir, tip } = repo();
+  const files = ['.reimagine/loop/feat-x/steps.json', '.reimagine/gate/feat-x/passes.json', '.reimagine/loop/feat-x/audit-manifest.json', '.reimagine/gate/feat-x/audit-manifest.json',
+    RUN + '/stages.json', RUN + '/forge/app/pr.json', 'no-config/plugins/data/audit-inline/runs.json', '.reimagine.json'];
+  const run1 = '"runs":[{"n":1,"started":"2026-10-25T09:00:00Z","ended":"2026-10-25T09:30:00Z","state":"pass"}]';
+  const shapes = ['null', '5', '"text"', '{}', '[null]', '[5]', '[{}]',
+    '{"branch":"feat/x","runs":5,"passes":{},"tickets":5,"bundles":{},"stages":[null],"steps":"x","gate":5,"timeouts":"x"}',
+    '{"branch":"feat/x","runs":[null],"passes":[null],"tickets":[null],"bundles":[null],"stages":{"4":{"agents":[null]},"5":"x"}}',
+    '{"branch":"feat/x",' + run1 + ',"passes":[{"n":1,"run":1,"head":"' + tip + '","reviews":[null,5,{"total_cost_usd":"x"}]}],"tickets":[5],"bundles":[5,"x"],"stages":{"4":{"status":"complete","agents":[5]}},"number":5,"headRefOid":"' + tip + '"}'];
+  for (const shape of shapes) {
+    for (const f of files) put(dir, f, shape);
+    for (const args of [['row', dir, '--base', 'main', ...open(tip)], ['row', dir, '--base', 'main'], ['row', dir, '--new'], ['find', dir, '#12']]) {
+      const r = run(dir, ...args);
+      assert.equal(r.status, 0, args[0] + ' with ' + shape + '\n' + r.stderr);
+    }
+  }
+  for (const f of files) rmSync(join(dir, f));
+  put(dir, '.reimagine/loop/feat-x/steps.json', '\uFEFF' + JSON.stringify({ branch: 'feat/x', tickets: ['github:owner/app#12'], runs: [{ n: 1, started: '2026-10-14T18:00:00Z', ended: '2026-10-14T18:49:00Z', state: 'done' }] }));
+  put(dir, '.reimagine/gate/feat-x/passes.json', '\uFEFF' + JSON.stringify({ branch: 'feat/x', runs: [{ n: 1, started: '2026-10-25T09:00:00Z', ended: '2026-10-25T09:30:00Z', state: 'pass' }], passes: [{ n: 1, run: 1, head: tip, reviews: [] }] }));
+  const o = row(dir, ...open(tip));
+  assert.equal(o.loop.state, 'done');
+  assert.equal(o.gate.state, 'pass');
+  assert.equal(o.row, 8);
+  assert.deepEqual(run(dir, 'find', dir, '#12').out.matches.map((m) => m.branch), ['feat/x']);
+});

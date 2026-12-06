@@ -13,7 +13,7 @@ allowed-tools:
 
 # reimagine
 
-You choose the next stage for one change and start it. The loop builds a change and publishes its pull request, the gate reviews and fixes it, the audit reports on it. You read the state, ask one question, start one stage and stop there. You write no file, and you post, push and commit nothing yourself. The request is the words that came after `/reimagine`. In a command shown here, a placeholder for a path, such as `<root>`, stands for the absolute path, and each command shows it in double quotes; on Windows write it in the `C:/` form.
+You choose the next stage for one change and start it. The loop builds a change and publishes its pull request, the gate reviews and fixes it, the audit reports on it. You read the state, ask one question, start one stage and stop there. You write no file, and you post, push and commit nothing yourself. The request is the words that came after `/reimagine`. In a command shown here, a placeholder for a path, such as `<root>`, stands for the absolute path, and each command shows it in double quotes; on Windows write it in the `C:/` form. Only `git rev-parse`, the three `gh` reads and the script are pre-approved, each in the Bash tool, as shown, with the paths written out: no variable and no command substitution. All else follows the session's permission mode.
 
 Scripts. The session's shell has no plugin-root variable. Resolve the scripts directory with no tool call, from the skill's base directory the Skill tool printed: two levels above it, then `scripts`. Every command that runs a script writes that absolute path, shown here as `<scripts>`, never the variable.
 

@@ -83,6 +83,7 @@ test('R427 row 1: a branch with no commit and no record recommends the loop, the
   assert.equal(o.recommended.skill, 'loop:run');
   assert.equal(o.recommended.request, null);
   assert.equal(o.next[0].add, 'plan only');
+  assert.equal(o.next[0].approves, "nothing outside the loop's record: a plan-only run stops after the plan review with the checkout unchanged");
 });
 
 test('R427 row 2: a merged pull request recommends nothing and offers the audit and a new loop run', () => {
@@ -270,10 +271,10 @@ test('R429: the gate option gives the caps and the minutes, passes and dollars o
   gateRecord(dir, 'unconverged', tip, base);
   put(dir, '.reimagine.json', { gate: { budget: 180 } });
   const o = row(dir, ...open(tip));
-  assert.equal(o.recommended.cost, 'ceiling: 180 minutes and 4 passes; the last finished gate run here, on feat/x, 1 changed lines, took 30 minutes and 2 passes, 2.46 dollars of reviews');
+  assert.equal(o.recommended.cost, 'ceiling: 180 minutes and 4 passes; the last finished gate run here, on feat/x, 1 changed line, took 30 minutes and 2 passes, 2.46 dollars of reviews');
   assert.equal(o.recommended.approves, 'fix commits on the branch and pushes of it');
   assert.equal(o.next[0].cost, 'ceiling: a run budget of 240 minutes; no finished loop run on this machine to compare');
-  assert.equal(o.next[1].cost, 'ceiling: the audit tier, low at 1 changed lines; no finished audit run on this machine to compare');
+  assert.equal(o.next[1].cost, 'ceiling: the audit tier, low at 1 changed line; no finished audit run on this machine to compare');
 });
 
 test('R429: the loop and audit options give the minutes of the last finished run, the loop with its changed lines', () => {
@@ -282,10 +283,10 @@ test('R429: the loop and audit options give the minutes of the last finished run
   gateRecord(dir, 'pass', tip, tip);
   auditRun(join(dir, RUN), 'dddd');
   const o = row(dir, ...open(tip));
-  assert.equal(o.recommended.cost, 'ceiling: the audit tier, medium at 1 changed lines; the last finished audit run here, 2026-10-26-0900-app-5, took 41 minutes from its first agent to its last');
+  assert.equal(o.recommended.cost, 'ceiling: the audit tier, medium at 1 changed line; the last finished audit run here, 2026-10-26-0900-app-5, took 41 minutes from its first agent to its last');
   put(dir, '.reimagine.json', { timeouts: { run: 90 } });
   put(dir, '.reimagine/gate/feat-x/passes.json', { branch: 'feat/x', runs: [{ n: 1, started: '2026-10-25T09:00:00Z', ended: '2026-10-25T09:30:00Z', state: 'blocked' }], passes: [] });
-  assert.equal(row(dir, ...open(tip)).next[0].cost, 'ceiling: a run budget of 90 minutes; the last finished loop run here, on feat/x, 1 changed lines, took 49 minutes');
+  assert.equal(row(dir, ...open(tip)).next[0].cost, 'ceiling: a run budget of 90 minutes; the last finished loop run here, on feat/x, 1 changed line, took 49 minutes');
 });
 
 test('R425: an audit run the registry lists for this repository counts with the state the registry gives', () => {

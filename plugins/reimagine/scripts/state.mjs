@@ -47,6 +47,7 @@ const last = (list) => (Array.isArray(list) && list.length ? list[list.length - 
 const minutes = (run) => (run && run.started && run.ended ? Math.round((Date.parse(run.ended) - Date.parse(run.started)) / 60000) : null);
 const finished = (runs) => last((runs ?? []).filter((r) => r.ended && r.state !== 'running'));
 const short = (sha) => (sha ? sha.slice(0, 7) : 'none');
+const count = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 
 const records = (stage, file) => roots.flatMap((r) => dirs(join(r, '.reimagine', stage))
   .map((d) => ({ dir: join(r, '.reimagine', stage, d), data: json(join(r, '.reimagine', stage, d, file)) })))
@@ -192,6 +193,7 @@ const APPROVES = {
   loop: 'a branch, commits, a push of that branch, one pull request per repository, comments on that pull request and on the source tickets',
   gate: 'fix commits on the branch and pushes of it',
   audit: 'nothing outside its run directory',
+  plan: 'nothing outside the loop\'s record: a plan-only run stops after the plan review with the checkout unchanged',
 };
 const lastRun = (stage, file, mine) => {
   // This branch's record first, then the other records, the latest finished run first.
@@ -209,7 +211,7 @@ const cost = (stage) => {
     const b = found.rec.data.branch;
     const from = rev(found.rec.data.steps?.['0']?.inputs?.base);
     const lines = changed(from, rev('refs/remotes/' + remote + '/' + b) ?? rev('refs/heads/' + b));
-    return cap + '; the last finished loop run here, on ' + b + (lines ? ', ' + lines + ' changed lines' : '') + ', took ' + minutes(found.run) + ' minutes';
+    return cap + '; the last finished loop run here, on ' + b + (lines ? ', ' + count(lines, 'changed line') : '') + ', took ' + count(minutes(found.run), 'minute');
   }
   if (stage === 'gate') {
     const cap = 'ceiling: ' + (config.gate?.budget ?? 120) + ' minutes and ' + (config.gate?.['max-passes'] ?? 4) + ' passes';
@@ -218,15 +220,15 @@ const cost = (stage) => {
     const passes = (found.rec.data.passes ?? []).filter((p) => p.run === found.run.n);
     const usd = passes.flatMap((p) => p.reviews ?? []).reduce((sum, r) => sum + (Number(r.total_cost_usd) || 0), 0);
     const lines = changed(rev(found.rec.data.merge_base), rev(gateHead(found.rec.data)));
-    return cap + '; the last finished gate run here, on ' + found.rec.data.branch + (lines ? ', ' + lines + ' changed lines' : '') + ', took '
-      + minutes(found.run) + ' minutes and ' + passes.length + ' passes, ' + usd.toFixed(2) + ' dollars of reviews';
+    return cap + '; the last finished gate run here, on ' + found.rec.data.branch + (lines ? ', ' + count(lines, 'changed line') : '') + ', took '
+      + count(minutes(found.run), 'minute') + ' and ' + count(passes.length, 'pass').replace(/passs$/, 'passes') + ', ' + usd.toFixed(2) + ' dollars of reviews';
   }
   const tickets = loop ? loop.tickets.length : 1;
   const bundles = auditManifest ? (json(auditManifest)?.bundles?.length ?? 1) : 1;
   const tier = size === null ? 'set by the changed lines' : size < 500 && tickets <= 1 && bundles <= 1 ? 'low' : size < 5000 && tickets <= 5 && bundles <= 3 ? 'medium' : 'high';
   const done = allAudits.find((a) => a.minutes !== null && ['reported', 'partial'].includes(a.state));
-  return 'ceiling: the audit tier, ' + tier + (size === null ? '' : ' at ' + size + ' changed lines')
-    + (done ? '; the last finished audit run here, ' + done.run + ', took ' + done.minutes + ' minutes from its first agent to its last' : '; no finished audit run on this machine to compare');
+  return 'ceiling: the audit tier, ' + tier + (size === null ? '' : ' at ' + count(size, 'changed line'))
+    + (done ? '; the last finished audit run here, ' + done.run + ', took ' + count(done.minutes, 'minute') + ' from its first agent to its last' : '; no finished audit run on this machine to compare');
 };
 const quoted = (path) => '"' + path + '"';
 const gateRequest = loop?.manifest ? 'the manifest ' + quoted(loop.manifest) : pr ? 'PR ' + pr.number : branch && branch === current ? 'this branch' : null;
@@ -262,7 +264,7 @@ const option = (name) => {
   if (!o.stage) return o;
   const typed = { 'loop:run': '/loop:run', 'gate:gate': '/gate', 'audit:run': '/audit:run', 'audit:resume': '/audit:resume' }[o.skill];
   const words = [o.request, o.words ? '[your tickets or words]' : null, o.add].filter(Boolean).join(', ');
-  return { ...o, line: words ? typed + ' ' + words : null, approves: APPROVES[o.stage], cost: cost(o.stage) };
+  return { ...o, line: words ? typed + ' ' + words : null, approves: APPROVES[name === 'plan' ? 'plan' : o.stage], cost: cost(o.stage) };
 };
 const [recommended, next] = PLAN[row];
 const REASON = {

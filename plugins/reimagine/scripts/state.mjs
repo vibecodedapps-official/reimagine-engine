@@ -104,7 +104,7 @@ const base = opt.base ?? (typeof config.base === 'string' && config.base ? confi
 // as the branch.
 const ownBase = (typeof config.base === 'string' && config.base ? config.base : null) ?? (remoteHead ? remoteHead.slice(remote.length + 1) : null);
 const remotes = [...new Set([remote, ...(git('config', '--get-regexp', '^remote\\..*\\.url$') ?? '').split('\n').filter(Boolean).map((line) => line.split(' ')[0].slice(7, -4))])];
-const named = opt.base ? remotes.find((r) => opt.base.startsWith(r + '/')) : null;
+const named = opt.base && !rev('refs/heads/' + opt.base) ? remotes.find((r) => opt.base.startsWith(r + '/')) : null;
 const bareBase = named ? opt.base.slice(named.length + 1) : opt.base;
 const withBase = (request) => (bareBase && bareBase !== ownBase ? request + ', base ' + bareBase : request);
 const localTip = branch ? rev('refs/heads/' + branch) : null;

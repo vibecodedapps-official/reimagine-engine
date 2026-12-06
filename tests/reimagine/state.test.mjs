@@ -447,6 +447,9 @@ test('R430: a base the request gave goes to the loop and to a gate run on the br
   git(dir, 'remote', 'add', 'upstream', dir);
   git(dir, 'update-ref', 'refs/remotes/upstream/main', git(dir, 'rev-parse', 'main'));
   assert.equal(run(dir, 'row', dir, '--base', 'upstream/main').out.recommended.request, 'this branch, base main');
+  // A local branch whose name starts like a remote's is a branch.
+  git(dir, 'branch', 'upstream/next', 'main');
+  assert.equal(run(dir, 'row', dir, '--base', 'upstream/next').out.recommended.request, 'this branch, base upstream/next');
 });
 
 test('R430: the gate and the audit take a manifest only when one of its bundles names the change: the pull request, or with none the branch', () => {

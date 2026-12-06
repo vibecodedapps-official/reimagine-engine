@@ -463,15 +463,15 @@ test('R430: the gate and the audit take a manifest only when one of its bundles 
   assert.match(o.next.find((n) => n.stage === 'audit').request, /^"[^"\\]+\/\.reimagine\/loop\/feat-x\/audit-manifest\.json"$/);
 });
 
-test('R430: the audit\'s branch request names the refs the row was judged on, the remote\'s where the head and the base came from it', () => {
+test('R430: the audit\'s branch request names the remote\'s ref for the base where the row was judged on it, and the branch by its own name', () => {
   const { dir, tip } = repo();
   const audit = (...args) => run(dir, 'row', dir, ...args).out.next.find((n) => n.stage === 'audit').request;
   assert.equal(audit('--base', 'main'), 'branch feat/x against main');
   git(dir, 'update-ref', 'refs/remotes/origin/main', git(dir, 'rev-parse', 'main'));
   git(dir, 'update-ref', 'refs/remotes/origin/feat/x', tip);
-  assert.equal(audit('--base', 'main'), 'branch origin/feat/x against origin/main');
+  assert.equal(audit('--base', 'main'), 'branch feat/x against origin/main');
   // A base given as <remote>/<branch> is not prefixed again.
-  assert.equal(audit('--base', 'origin/main'), 'branch origin/feat/x against origin/main');
+  assert.equal(audit('--base', 'origin/main'), 'branch feat/x against origin/main');
 });
 
 test('R430: a loop record whose branch exists nowhere, as after a plan-only run, continues by its record', () => {

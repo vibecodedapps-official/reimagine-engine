@@ -46,12 +46,13 @@ const json = (path) => { try { return JSON.parse(readFileSync(path, 'utf8').repl
 const list = (value) => (Array.isArray(value) ? value.filter((v) => v && typeof v === 'object') : []);
 const object = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : null);
 const strings = (value) => (Array.isArray(value) ? value.filter((v) => typeof v === 'string') : []);
+const text = (value) => (typeof value === 'string' && value ? value : null);
 const dirs = (path) => { try { return readdirSync(path, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); } catch { return []; } };
 const slug = (branch) => branch.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/-+$/, '');
 const last = (value) => list(value).at(-1) ?? null;
 const minutes = (run) => (run && run.started && run.ended ? Math.round((Date.parse(run.ended) - Date.parse(run.started)) / 60000) : null);
 const finished = (runs) => last(list(runs).filter((r) => r.ended && r.state !== 'running'));
-const short = (sha) => (sha ? sha.slice(0, 7) : 'none');
+const short = (sha) => text(sha)?.slice(0, 7) ?? 'none';
 const count = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 
 const records = (stage, file) => roots.flatMap((r) => dirs(join(r, '.reimagine', stage))
@@ -73,7 +74,7 @@ if (verb === 'find') {
   const holds = (ids, t) => ids.some(test(t));
   const matches = records('loop', 'steps.json')
     .filter((rec) => rest.some((t) => holds(strings(rec.data.tickets), t)))
-    .map((rec) => ({ branch: rec.data.branch, record: rec.dir, state: last(rec.data.runs)?.state ?? null, tickets: strings(rec.data.tickets) }));
+    .map((rec) => ({ branch: text(rec.data.branch), record: rec.dir, state: text(last(rec.data.runs)?.state), tickets: strings(rec.data.tickets) }));
   console.log(JSON.stringify({ matches }, null, 2));
   process.exit(0);
 }
@@ -123,7 +124,7 @@ const changed = (from, to) => {
 const commits = baseRef && tip ? Number(git('rev-list', '--count', baseRef + '..' + tip)) : null;
 const size = changed(baseRef, tip);
 
-const state = (runs) => last(runs)?.state ?? null;
+const state = (runs) => text(last(runs)?.state);
 const own = (stage, file) => (branch ? records(stage, file).find((rec) => rec.data.branch === branch && basename(rec.dir) === slug(branch)) : null);
 
 const loopRec = own('loop', 'steps.json');
@@ -133,7 +134,7 @@ const loop = loopRec ? {
 } : null;
 
 const gateRec = own('gate', 'passes.json');
-const gateHead = (data) => { const p = last(data.passes); return p ? (p.head ?? p.reviewed ?? null) : null; };
+const gateHead = (data) => { const p = last(data.passes); return p ? (text(p.head) ?? text(p.reviewed)) : null; };
 const newestManifest = (dir) => {
   const n = (name) => Number(/-run(\d+)\.json$/.exec(name)?.[1] ?? 1);
   let names = [];
@@ -153,7 +154,7 @@ for (const d of dirs(dataRoot).filter((name) => name.startsWith('audit-'))) {
     if (!entry.path || !roots.some((r) => norm(r) === norm(entry.primary_repo ?? ''))) continue;
     // A run id names one run, so an entry stands for the scanned folder of its name, however its path is spelled.
     const dir = [...auditDirs.keys()].find((k) => norm(k) === norm(entry.path) || basename(k) === basename(local(entry.path))) ?? local(entry.path);
-    auditDirs.set(dir, entry.state ?? null);
+    auditDirs.set(dir, text(entry.state));
     listedDirs.add(dir);
   }
 }
@@ -179,7 +180,7 @@ for (const [dir, listed] of auditDirs) {
 allAudits.sort((a, b) => (a.run < b.run ? 1 : -1));
 const audits = opt.pr === undefined ? [] : allAudits.flatMap((a) => {
   const mine = a.prs.find((p) => String(p.number) === opt.pr);
-  return mine ? [{ run: a.run, path: a.path, state: a.state, listed: a.listed, head: mine.headRefOid ?? null, report: a.report, verdict: a.verdict }] : [];
+  return mine ? [{ run: a.run, path: a.path, state: a.state, listed: a.listed, head: text(mine.headRefOid), report: a.report, verdict: a.verdict }] : [];
 });
 // The run for the current head, a finished one first; else the newest run of the pull request, shown and never counted.
 const atHead = audits.filter((a) => a.head === head);

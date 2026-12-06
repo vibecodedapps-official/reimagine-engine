@@ -527,6 +527,8 @@ test('R425: a record file of any JSON shape is read without a stack trace, and o
     '{"branch":"feat/x","runs":5,"passes":{},"tickets":5,"bundles":{},"stages":[null],"steps":"x","gate":5,"timeouts":"x"}',
     '{"branch":"feat/x","runs":[null],"passes":[null],"tickets":[null],"bundles":[null],"stages":{"4":{"agents":[null]},"5":"x"}}',
     '{"branch":"feat/x",' + run1 + ',"passes":[{"n":1,"run":1,"head":"' + tip + '","reviews":[null,5,{"total_cost_usd":"x"}]}],"tickets":[5],"bundles":[5,"x"],"stages":{"4":{"status":"complete","agents":[5]}},"number":5,"headRefOid":"' + tip + '"}'];
+  shapes.push('{"branch":"feat/x","runs":[{"n":1,"started":5,"ended":5,"state":5}],"passes":[{"n":1,"run":1,"head":5,"reviewed":5,"reviews":5}],"tickets":"x","bundles":[{"pr":5,"branch":5}],"stages":{"4":{"status":5,"agents":[{"started":5,"ended":{}}]}},"number":5,"headRefOid":5,"merge_base":5,"base":5,"timeouts":{"run":{}},"gate":{"budget":[]}}',
+    '[{"path":5,"primary_repo":5,"state":5},{"path":{},"primary_repo":[]}]', '{"branch":5,"runs":[{"state":"pass","ended":"x","started":"y"}],"passes":[{"head":{}}],"steps":{"0":{"inputs":{"base":5}}}}');
   for (const shape of shapes) {
     for (const f of files) put(dir, f, shape);
     for (const args of [['row', dir, '--base', 'main', ...open(tip)], ['row', dir, '--base', 'main'], ['row', dir, '--new'], ['find', dir, '#12']]) {

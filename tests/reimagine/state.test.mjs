@@ -83,7 +83,7 @@ test('R427 row 1: a branch with no commit and no record recommends the loop, the
   assert.equal(o.recommended.skill, 'loop:run');
   assert.equal(o.recommended.request, null);
   assert.equal(o.next[0].add, 'plan only');
-  assert.equal(o.next[0].approves, "nothing outside the loop's record: a plan-only run stops after the plan review with the checkout unchanged");
+  assert.equal(o.next[0].approves, "no branch, no commit, no comment and nothing published: a plan-only run stops after the plan review; it fetches the base, writes the loop's record and its exclude lines, and may add a worktree beside the checkout");
 });
 
 test('R427 row 2: a merged pull request recommends nothing and offers the audit and a new loop run', () => {
@@ -501,4 +501,19 @@ test('R430: a branch with no loop record and no copy on the remote is not offere
   o = row(dir);
   assert.equal(o.next.find((n) => n.stage === 'loop').request, 'continue feat/x, base main');
   assert.equal(o.notes.includes(NOTE), false);
+});
+
+test('R428: what a start approves is the stage\'s own statement: the loop\'s edits and tickets, the gate\'s every bundle, the audit\'s registry, and what a plan-only run still does', () => {
+  const { dir, tip } = repo();
+  let o = row(dir, ...open(tip));
+  assert.equal(o.recommended.approves, 'fix commits on the branch and pushes of it');
+  assert.equal(o.next.find((n) => n.stage === 'audit').approves, 'nothing outside its run directory and its registry of runs; it asks before each fetch');
+  assert.equal(o.next.find((n) => n.stage === 'loop').approves, 'a branch, commits, a push of that branch, one pull request per repository and edits of its body, comments on that pull request and on the source tickets, and for each open item a ticket opened or commented on, with a record attached');
+  loopRecord(dir, 'done');
+  put(dir, '.reimagine/loop/feat-x/audit-manifest.json', { bundles: [{ repo: dir, pr: 'github:owner/app#5' }, { repo: dir + '-api', pr: 'github:owner/api#8' }] });
+  o = row(dir, ...open(tip));
+  assert.ok(o.recommended.request.startsWith('the manifest "'), o.recommended.request);
+  assert.equal(o.recommended.approves, 'fix commits on the branch of each bundle of the manifest and pushes of them');
+  const fresh = repo(true);
+  assert.equal(row(fresh.dir).next[0].approves, 'no branch, no commit, no comment and nothing published: a plan-only run stops after the plan review; it fetches the base, writes the loop\'s record and its exclude lines, and may add a worktree beside the checkout');
 });

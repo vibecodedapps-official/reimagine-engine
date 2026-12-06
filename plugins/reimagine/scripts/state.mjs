@@ -196,10 +196,12 @@ else row = 8;
 
 // What starting each stage approves with no further question, in the stage's own terms.
 const APPROVES = {
-  loop: 'a branch, commits, a push of that branch, one pull request per repository, comments on that pull request and on the source tickets',
+  loop: 'a branch, commits, a push of that branch, one pull request per repository and edits of its body, comments on that pull request and on the source tickets, and for each open item a ticket opened or commented on, with a record attached',
   gate: 'fix commits on the branch and pushes of it',
-  audit: 'nothing outside its run directory',
-  plan: 'nothing outside the loop\'s record: a plan-only run stops after the plan review with the checkout unchanged',
+  // A manifest gives the gate every bundle's branch.
+  manifest: 'fix commits on the branch of each bundle of the manifest and pushes of them',
+  audit: 'nothing outside its run directory and its registry of runs; it asks before each fetch',
+  plan: 'no branch, no commit, no comment and nothing published: a plan-only run stops after the plan review; it fetches the base, writes the loop\'s record and its exclude lines, and may add a worktree beside the checkout',
 };
 const lastRun = (stage, file, mine) => {
   // This branch's record first, then the other records, the latest finished run first.
@@ -277,7 +279,7 @@ const option = (name) => {
   if (!o.stage) return o;
   const typed = { 'loop:run': '/loop:run', 'gate:gate': '/gate', 'audit:run': '/audit:run', 'audit:resume': '/audit:resume' }[o.skill];
   const words = [o.request, o.words ? '[your tickets or words]' : null, o.add].filter(Boolean).join(', ');
-  return { ...o, line: words ? typed + ' ' + words : null, approves: APPROVES[name === 'plan' ? 'plan' : o.stage], cost: cost(o.stage) };
+  return { ...o, line: words ? typed + ' ' + words : null, approves: APPROVES[name === 'plan' ? 'plan' : o.stage === 'gate' && String(o.request).startsWith('the manifest ') ? 'manifest' : o.stage], cost: cost(o.stage) };
 };
 const [recommended, next] = PLAN[row];
 const REASON = {

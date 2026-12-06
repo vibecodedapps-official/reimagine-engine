@@ -249,10 +249,12 @@ const branchName = branch && tracking ? remote + '/' + branch : branch;
 const auditRequest = auditManifest ? quoted(auditManifest) : pr ? 'PR ' + pr.number : branch && base ? 'branch ' + branchName + ' against ' + baseName : null;
 // /audit:resume finds a run in the registry alone.
 const resumable = audit && audit.listed && audit.head === head && ['partial', 'blocked', 'running'].includes(audit.state);
-// The loop continues a branch by its record, also one that exists nowhere yet, as after a plan-only run.
+// The loop continues a branch by its record, also one that exists nowhere yet, as after a plan-only run. With no
+// record it takes a branch only where the remote holds it, which a pull request shows too.
+const continues = Boolean(branch && (loop || tracking || pr));
 const make = {
   // words: the loop needs tickets or words for the work, since no record of the branch holds any.
-  loop: () => ({ stage: 'loop', skill: 'loop:run', request: branch && (loop || tip) && row > 2 ? withBase('continue ' + branch) : null, words: !loop || row <= 2 }),
+  loop: () => ({ stage: 'loop', skill: 'loop:run', request: continues && row > 2 ? withBase('continue ' + branch) : null, words: !loop || row <= 2 }),
   plan: () => ({ stage: 'loop', skill: 'loop:run', request: null, words: true, add: 'plan only' }),
   gate: () => ({ stage: 'gate', skill: 'gate:gate', request: gateRequest }),
   audit: () => (resumable ? { stage: 'audit', skill: 'audit:resume', request: audit.run } : { stage: 'audit', skill: 'audit:run', request: auditRequest }),
@@ -299,6 +301,7 @@ if (headSource === 'remote-tracking ref') notes.push('the head is the remote-tra
 if (row === 5 && small) notes.push('under 500 changed lines the loop suggests no gate');
 if (row === 5 && gate) notes.push('the gate record holds a state this version does not know: ' + gate.state);
 if (!pr && branch && row >= 5) notes.push('no pull request was given; an audit record is matched by pull request alone');
+if ((recommended === 'loop' || next.includes('loop')) && branch && tip && row > 2 && !continues) notes.push('the branch has no loop record and is not on the remote, so the loop cannot continue it');
 if ((recommended === 'gate' || next.includes('gate')) && !gateRequest) notes.push('the gate needs a pull request, or ' + (branch ?? 'the branch') + ' checked out here');
 
 console.log(JSON.stringify({

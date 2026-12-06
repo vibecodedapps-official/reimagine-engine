@@ -485,3 +485,20 @@ test('R430: a loop record whose branch exists nowhere, as after a plan-only run,
   assert.equal(o.recommended.words, false);
   assert.equal(o.recommended.line, '/loop:run continue feat/x, base main');
 });
+
+test('R430: a branch with no loop record and no copy on the remote is not offered to the loop to continue', () => {
+  const { dir, tip } = repo();
+  const NOTE = 'the branch has no loop record and is not on the remote, so the loop cannot continue it';
+  let o = row(dir);
+  assert.equal(o.row, 5);
+  let loop = o.next.find((n) => n.stage === 'loop');
+  assert.equal(loop.request, null);
+  assert.equal(loop.line, '/loop:run [your tickets or words]');
+  assert.ok(o.notes.includes(NOTE), o.notes.join('; '));
+  // On the remote, or with a pull request, which only a pushed branch has, it continues.
+  assert.equal(row(dir, ...open(tip)).next.find((n) => n.stage === 'loop').request, 'continue feat/x, base main');
+  git(dir, 'update-ref', 'refs/remotes/origin/feat/x', tip);
+  o = row(dir);
+  assert.equal(o.next.find((n) => n.stage === 'loop').request, 'continue feat/x, base main');
+  assert.equal(o.notes.includes(NOTE), false);
+});

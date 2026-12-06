@@ -2,6 +2,11 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## audit 0.1.39 - 2026-12-06
+
+- Stage 1 stops on a group named `<scope>-<digits>` for another group's slug or a reserved name, with `groups: <name> collides with the relaunch folders of <scope>`. A launch after the first of a stage and scope takes the scratch folder `<stage>-<scope>-<n>`, so with the groups `g1` and `g1-2` the second later launch of `g1` in pass one took `pass1-g1-2`, the folder of the first launch of `g1-2`, and two agents shared one scratch folder.
+- A stage 6 that fails before its mandatory set is built records `missing_positions` as `null`, and the report says the set was never built and which ids lack a position is unknown. It recorded an empty list, which the report read as no mandatory id without a position though no id was checked. Stage 6 also removes `ledger/mandatory.txt` at its start, so the set of an earlier attempt that never wrote its entry is not taken for the new one.
+
 ## audit 0.1.38 - 2026-12-05
 
 - A pull request merged by a merge commit is audited against its base as it was just before the merge: stage 1 reads `mergeCommit` with the other pull request fields and pins the base at the merge commit's first parent, and resume resolves the base the same way. The base ref's tip already held the head, so every three-dot diff and list of changed files was empty and the run audited nothing. Any other bundle whose base already holds its head ends the run `blocked` with `bundle <name>: the base already holds the head`. A pull request merged by a squash or a rebase keeps the base ref's tip, as before.

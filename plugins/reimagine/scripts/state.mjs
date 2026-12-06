@@ -242,7 +242,11 @@ const quoted = (path) => '"' + path + '"';
 const names = (path) => (json(path)?.bundles ?? []).some((b) => (pr ? String(b?.pr ?? '').endsWith('#' + pr.number) : b?.branch === branch));
 const gateRequest = loop?.manifest && names(loop.manifest) ? 'the manifest ' + quoted(loop.manifest) : pr ? 'PR ' + pr.number : branch && branch === current ? withBase('this branch') : null;
 const auditManifest = [loop?.manifest, gate?.manifest].find((m) => m && names(m)) ?? null;
-const auditRequest = auditManifest ? quoted(auditManifest) : pr ? 'PR ' + pr.number : branch && base ? 'branch ' + branch + ' against ' + base : null;
+// The audit reads a ref as it is given, so a branch request names the refs the row was judged on: the remote's where
+// the head or the base came from a remote-tracking ref, which a clone with no local branch of that name still has.
+const baseName = base && rev('refs/remotes/' + remote + '/' + base) ? remote + '/' + base : base;
+const branchName = branch && tracking ? remote + '/' + branch : branch;
+const auditRequest = auditManifest ? quoted(auditManifest) : pr ? 'PR ' + pr.number : branch && base ? 'branch ' + branchName + ' against ' + baseName : null;
 // /audit:resume finds a run in the registry alone.
 const resumable = audit && audit.listed && audit.head === head && ['partial', 'blocked', 'running'].includes(audit.state);
 const make = {

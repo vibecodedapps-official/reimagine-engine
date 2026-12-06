@@ -41,7 +41,7 @@ Tickets and words that describe work are the request's work words; a pull reques
 
 ## 3. The state
 
-Run one read per change and take its output as it is. The table of rows is the script's, and the README shows it; do not work a row out yourself.
+Run one read per change, or two for the current branch as item 2 of section 2 says, and take each output as it is. The table of rows is the script's, and the README shows it; do not work a row out yourself.
 
 `node "<scripts>/state.mjs" row "<root>" [--new] [--branch <name>] [--base <base>] [--pr <n> --pr-state <STATE> --head <headRefOid> [--draft]]`
 

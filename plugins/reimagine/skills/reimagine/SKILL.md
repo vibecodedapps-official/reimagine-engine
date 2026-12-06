@@ -28,7 +28,7 @@ Read the request as the first of these that fits. Keep its other words unchanged
 - Words that describe new work.
 - Nothing: the current branch.
 
-Tickets and words that describe work are the request's work words; a pull request, a branch name and a manifest path are not. `base <branch>` in the request is the base of the state read, its `--base`, and no kept word: the option's `request` carries it where the stage needs it.
+Tickets and words that describe work are the request's work words; a pull request, a branch name and a manifest path are not. With no pull request, `base <branch>` in the request is the base of the state read, its `--base`, and no kept word: the option's `request` carries it where the stage needs it. With a pull request the `--base` is the pull request's own, and a typed base stays a kept word for the stage to judge.
 
 ## 2. The change
 

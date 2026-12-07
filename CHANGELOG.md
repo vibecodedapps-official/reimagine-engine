@@ -4,6 +4,7 @@ One changelog for the suite. Each plugin releases on its own line; a release get
 
 ## rules 0.1.67 - 2026-12-07
 
+- `allow in <folder>: <phrase>` in the outbound list allows a phrase for one plain `git commit` or `git push` made in that folder. An `allow:` line frees a phrase in every repository, so one repository that may hold a listed string could not be told from the rest. Every other command keeps the whole list, a forge call and an MCP call among them, so a pull request's title and body are checked as before.
 - With `check: diff`, the warning for a push whose commits add a binary file names a binary file. It gave the words of a diff that failed to read, and the push goes ahead as before.
 - The starter lines of the outbound list allow the host's scratch folder by its path. A `gh` or `az` call that named a file there was denied for the folder's name.
 

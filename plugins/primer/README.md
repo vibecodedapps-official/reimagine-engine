@@ -106,7 +106,7 @@ Right after a review a single new entry makes no notice, since the session that 
 
 The fold-back review in `maintain` reads this repository's entries, classes each item, and checks the evidence, worth and placement of the ones this repository's context can hold; an item for the house rules or another plugin is listed by its kind with its count, unchecked. It asks once about what it would fold, hold or reject.
 
-`scripts/ledger.mjs` keeps one line per item in `ledger.jsonl` in the store, with its status and how often it was seen, so a held item that comes up again returns with its count, and a later item that matches a folded rule counts as that rule's failure. The review ends by writing `.reviewed` in `feedback/` of the config folder, which holds how far each repository has read each log, those of the directories `review.json` names among them, so two config folders that share one plugins folder each keep their own.
+`scripts/ledger.mjs` keeps one line per item in `ledger.jsonl` in the store, with its status and how often it was seen, so a held item that comes up again returns with its count, and a later item that matches a folded rule counts as that rule's failure where its log is dated after the day of the fold. The review ends by writing `.reviewed` in `feedback/` of the config folder, which holds how far each repository has read each log, those of the directories `review.json` names among them, so two config folders that share one plugins folder each keep their own.
 
 ## Review settings
 
@@ -130,7 +130,7 @@ A file in another form, a misspelled key or a relative path included, is refused
 
 ## Reach hook
 
-Before Claude Code edits a file in a repository other than the one the session started in, the hook tells it, once per repository and session, what it has not loaded there: the paths of the repository's root instruction files and unscoped rules, and the layers of a `local` repository, less the ones a session that started in a `local` repository already holds. A file under the configuration directory, or of the store or the machine's directory, is never answered.
+Before Claude Code edits a file in a repository other than the one the session started in, the hook tells it, once per repository and session, what it has not loaded there: the paths of the repository's root instruction files and unscoped rules, and the layers of a `local` repository, less the ones a session that started in a `local` repository already holds. A file under the configuration directory, of the store or the machine's directory, or under a repository's `.git` directory is never answered.
 
 It records each repository in a file per session under the plugin's data directory. An edit in the session's own repository costs one Node start and no `git` call. It never blocks an edit, and where `node` is missing the edit goes through.
 

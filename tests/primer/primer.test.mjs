@@ -952,6 +952,13 @@ describe('reach', () => {
     assert.equal(edit(join(base, `reach-data-${++seq}`), join(dir, 'feedback', '2026-11-14.md'), { extraEnv: { CLAUDE_CONFIG_DIR: dir } }).stdout, '');
   });
 
+  test('a file under a repository\'s .git directory prints nothing and leaves that repository unrecorded', () => {
+    const data = join(base, `reach-data-${++seq}`);
+    assert.equal(edit(data, join(site, '.git', 'info', 'exclude')).stdout, '');
+    assert.equal(edit(data, join(site, '.git', 'worktrees', 'other', 'info', 'exclude')).stdout, '');
+    assert.equal(edit(data, join(site, 'src', 'a.ts')).stdout, said(`${lead(site)} instruction files: ${files(site)}`));
+  });
+
   test('a file of the store or of the machine\'s directory prints nothing, though a repository with a hub holds it, and leaves that repository unrecorded', () => {
     const hub = repo(`reach-hub-${++seq}`, 'https://example.invalid/team/hub.git'), dir = join(base, `reach-hub-config-${seq}`), data = join(base, `reach-data-${++seq}`);
     write(hub, 'CLAUDE.md', '# Hub\n');

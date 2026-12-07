@@ -578,8 +578,8 @@ function reach(c, data, input) {
   let at = dirname(file), rest = '';
   while (!existsSync(at) && dirname(at) !== at) [at, rest] = [dirname(at), join(basename(at), rest)];
   const inside = (d) => `${k(join(real(at), rest))}/`.startsWith(`${k(real(d))}/`);
-  // The host loads the user's own instruction files in every session, so a file under <config>, links followed, is never another repository's.
-  if (!top || (own && k(top) === k(own)) || inside(configOf(c, input))) return [];
+  // The host loads the user's own instruction files in every session, so a file under <config>, links followed, is never another repository's; a file under a repository's .git is git's own, and the repository is not recorded for it.
+  if (!top || (own && k(top) === k(own)) || inside(configOf(c, input)) || inside(join(top, '.git'))) return [];
   const conf = join(configOf(c, input), 'reimagine-primer'), p = existsSync(conf) && places(c, conf);
   // A file of the store or the machine's directory is primer's to write wherever it sits, and a repository that holds it is not recorded.
   if (p && [p.store, p.local].some(inside)) return [];

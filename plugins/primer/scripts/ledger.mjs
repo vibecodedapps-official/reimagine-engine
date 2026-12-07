@@ -2,11 +2,13 @@
 // Primer's ledger of feedback items: <store>/ledger.jsonl, one JSON line per item. The review decides; this script records.
 // Usage: node ledger.mjs                 lists the items
 //   --unread                             lists the feedback entries that name this repository and came after its last review
-//   --reviewed                           marks every entry of every log read for this repository, in <config>/feedback/.reviewed
+//   --reviewed [<log>=<count> ...]       marks the entries read for this repository, in <config>/feedback/.reviewed: every entry of every log, or with
+//                                        the through: values of an --unread listing each named log up to its count, the others staying as they were
 //   --notes <memory directory>           lists the notes MEMORY.md names there but those review.json has this repository skip
 //   --add <log> <gap>                    a new open item, seen once in <log>: a file of <config>/feedback/ by its name, or a
 //                                        file under a directory review.json names by its path
-//   --seen <id> <log>                    another log states the item's gap: a held item opens again, a folded one counts a failure
+//   --seen <id> <log>                    another log states the item's gap: a held item opens again, a folded one counts a failure where the
+//                                        log's name holds a day after the day of the fold, or no day
 //   --worked <id> <log>                  a log says the folded rule worked
 //   --set <id> <status> [--place <file> [--commit <sha>]] [--by <id>]
 //                                        open, held or rejected; folded at a place, with its commit when git tracks a place
@@ -20,7 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { Refusal, feedbackOf, held, homed, isDir, keyOf, logsIn, notesOf, ownOf, places, refuse, repoOf, reviewOf, tilde, writeAtomic } from './primer.mjs';
 
 const STATUSES = ['open', 'folded', 'rejected', 'held', 'superseded'];
-const FORMS = 'ledger takes nothing, --unread, --reviewed, --notes <memory directory>, --add <log> <gap>, --seen <id> <log>, --worked <id> <log>, or --set <id> <status> '
+const FORMS = 'ledger takes nothing, --unread, --reviewed [<log>=<count> ...], --notes <memory directory>, --add <log> <gap>, --seen <id> <log>, --worked <id> <log>, or --set <id> <status> '
   + 'with --place <file> [--commit <sha>] for folded and --by <id> for superseded';
 
 function load(path) {
@@ -31,7 +33,7 @@ function load(path) {
   return ok ? items : refuse(`${path} is not a primer ledger`);
 }
 
-const shown = (x) => `${x.id} ${x.status}${x.status === 'folded' ? ` in ${x.place}${x.commit ? ` at ${x.commit.slice(0, 12)}` : ''}` : ''}`
+const shown = (x, day) => `${x.id} ${x.status}${x.status === 'folded' ? `${day && x.at ? ` ${x.at}` : ''} in ${x.place}${x.commit ? ` at ${x.commit.slice(0, 12)}` : ''}` : ''}`
   + `${x.status === 'superseded' ? ` by ${x.by}` : ''}, seen ${x.seen}${x.failed.length ? `, failed ${x.failed.length}` : ''}`
   + `${x.worked.length ? `, worked ${x.worked.length}` : ''}: ${x.gap} (${x.logs.join(', ')})`;
 
@@ -41,17 +43,27 @@ const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding:
 export function main(argv, { env = process.env, platform = process.platform, home = homedir(), cwd = process.cwd() } = {}) {
   const c = { env, platform, home }, p = places(c, ownOf(c)), path = join(p.store, 'ledger.jsonl'), items = load(path);
   const [op, ...args] = argv, logs = join(dirname(ownOf(c)), 'feedback');
-  if (op === undefined) return [`ledger: ${path}`, ...(items.length ? items.map(shown) : ['no items'])];
-  if ((op === '--unread' || op === '--reviewed') && !args.length) {
+  // The listing gives a fold's day, which a later log is judged against.
+  if (op === undefined) return [`ledger: ${path}`, ...(items.length ? items.map((x) => shown(x, true)) : ['no items'])];
+  if ((op === '--unread' && !args.length) || op === '--reviewed') {
     const repo = repoOf(c, cwd) ?? refuse(`${cwd} is in no git work tree`), more = reviewOf(c, p, repo.root).logs, fb = feedbackOf(dirname(ownOf(c)), repo, more);
     if (op === '--unread') {
       const own = fb.logs.flatMap((l) => l.unread.filter((e) => e.own).map((e) => `${l.name} entry ${e.n}: ${e.heading}`));
-      return [`feedback: ${[...new Map([logs, ...more].map((d) => [keyOf(d, platform), d])).values()].join(', ')}`, ...own, `unread: ${own.length} for this repository, ${fb.logs.reduce((n, l) => n + l.unread.filter((e) => !e.own).length, 0)} for another or none`];
+      // A through: line is the count a later --reviewed takes for its log, so an entry written after this listing stays unread.
+      return [`feedback: ${[...new Map([logs, ...more].map((d) => [keyOf(d, platform), d])).values()].join(', ')}`, ...own, ...fb.logs.filter((l) => l.unread.length).map((l) => `through: ${l.name}=${l.total}`), `unread: ${own.length} for this repository, ${fb.logs.reduce((n, l) => n + l.unread.filter((e) => !e.own).length, 0)} for another or none`];
     }
     if (!fb.logs.length) return [`primer: ${logs} holds no log; nothing was written`];
     if (isDir(fb.stamp)) refuse(`${fb.stamp} is a directory, so the stamp cannot be written`);
-    writeAtomic(fb.stamp, [...fb.others, ...fb.logs.map((l) => [fb.key, l.total, l.name])].map((f) => `${f.join('\t')}\n`).join(''));
-    return [`primer: wrote ${fb.stamp}`, `reviewed: ${fb.logs.length} logs through their last entries, for ${repo.root}`];
+    const given = new Map(args.map((a) => {
+      const i = a.lastIndexOf('='), l = fb.logs.find((x) => x.name === a.slice(0, i)), n = a.slice(i + 1);
+      return l && /^[0-9]+$/.test(n) && Number(n) <= l.total ? [l.name, Number(n)] : refuse(`${a} is no through: value of the present --unread listing`);
+    }));
+    // No value lowers a count, and a log the call does not name keeps its count, or its present one where it has fewer entries; with no value every log is read through its last entry.
+    const upTo = (l) => (args.length ? Math.max(given.get(l.name) ?? 0, l.total - l.unread.length) : l.total), marked = fb.logs.flatMap((l) => l.unread.filter((e) => e.n <= upTo(l)));
+    const mine = marked.filter((e) => e.own).length, later = fb.logs.reduce((n, l) => n + l.total - upTo(l), 0);
+    writeAtomic(fb.stamp, [...fb.others, ...fb.logs.map((l) => [fb.key, upTo(l), l.name])].map((f) => `${f.join('\t')}\n`).join(''));
+    return [`primer: wrote ${fb.stamp}`, `reviewed: ${fb.logs.length} logs through ${args.length ? 'the entries listed' : 'their last entries'}, for ${repo.root}; marked read: ${mine} for this repository, ${marked.length - mine} for another or none`
+      + `${later ? `; left unread: ${later}` : ''}`];
   }
   if (op === '--notes' && args.length === 1) {
     const repo = repoOf(c, cwd) ?? refuse(`${cwd} is in no git work tree`), rv = reviewOf(c, p, repo.root), dir = resolve(cwd, tilde(args[0], home));
@@ -90,7 +102,8 @@ export function main(argv, { env = process.env, platform = process.platform, hom
       if (x.logs.includes(name)) refuse(`${x.id} already counts ${name}`);
       x.logs.push(name);
       x.seen++;
-      if (x.status === 'folded') x.failed.push(name);
+      // A log named for a day up to the fold's was written without the rule, so it is no failure of it; a fold or a log with no day counts.
+      if (x.status === 'folded' && !(x.at && /\d{4}-\d{2}-\d{2}/.exec(basename(name))?.[0] <= x.at)) x.failed.push(name);
       if (x.status === 'held') x.status = 'open';
     }
   } else if (op === '--set' && args.length >= 2 && args.length % 2 === 0) {
@@ -104,6 +117,7 @@ export function main(argv, { env = process.env, platform = process.platform, hom
     const allowed = status === 'folded' ? ['--place', '--commit'] : status === 'superseded' ? ['--by'] : [];
     if (Object.keys(o).some((k) => !allowed.includes(k)) || (status === 'folded' && !o['--place']) || (status === 'superseded' && !o['--by'])) refuse(FORMS);
     Object.assign(x, { status, place: null, commit: null, by: null });
+    delete x.at;
     if (status === 'superseded') {
       const to = item(o['--by']);
       if (to.id === x.id) refuse(`${x.id} cannot supersede itself`);
@@ -123,7 +137,8 @@ export function main(argv, { env = process.env, platform = process.platform, hom
       if (!tracked && o['--commit']) refuse(`git does not track ${place}, so the fold has no commit`);
       const sha = tracked && o['--commit'] && git(dirname(place), 'rev-parse', '-q', '--verify', `${o['--commit']}^{commit}`);
       if (sha && sha.status !== 0) refuse(`${o['--commit']} is not a commit of the repository that holds ${place}`);
-      Object.assign(x, { place: held(c, p, place), commit: sha ? sha.stdout.trim() : null });
+      const d = new Date();
+      Object.assign(x, { place: held(c, p, place), commit: sha ? sha.stdout.trim() : null, at: [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-') });
     }
   } else refuse(FORMS);
   writeAtomic(path, items.map((y) => JSON.stringify(y)).join('\n') + '\n');

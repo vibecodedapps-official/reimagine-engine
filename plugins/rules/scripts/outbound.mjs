@@ -8,14 +8,13 @@ import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { EDGE, pushing, sends } from './chain.mjs';
+import { EDGE, finder, parseList, pushing, sends, word } from './chain.mjs';
 import { configDir } from './rules.mjs';
 
+export { parseList };
 const LIST_FILE = 'rules-outbound.txt';
 export const listPath = (env, home) => join(configDir(env, home), LIST_FILE);
 
-const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const word = (w, edge = EDGE) => new RegExp(`(?<![${edge}])${w}(?![${edge}])`, 'i');
 const has = (text, w) => word(w).test(text);
 
 // A list saved as UTF-16, as a redirect in Windows PowerShell saves it, is read as such.
@@ -27,32 +26,6 @@ function decode(buf) {
 
 // A phrase is compared in lower case with its backslashes turned, so one spelling of a script's path is enough.
 const flat = (s) => s.toLowerCase().replaceAll('\\', '/');
-
-// One string per line; blank lines and # lines are ignored; "allow: <phrase>" exempts a phrase; "check: diff" reads diffs;
-// "post: <phrase>" has a command that holds the phrase read as a forge post.
-export function parseList(text) {
-  const list = { strings: [], allow: [], post: [], diff: false };
-  for (const raw of (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith('#')) continue;
-    if (line.startsWith('allow:')) { if (line.slice(6).trim()) list.allow.push(line.slice(6).trim()); }
-    else if (line.startsWith('post:')) { if (line.slice(5).trim()) list.post.push(line.slice(5).trim()); }
-    else if (line === 'check: diff') list.diff = true;
-    else list.strings.push(line);
-  }
-  return list;
-}
-
-// The first listed string a text holds, case ignored, as a whole word, once the allowed phrases are taken out; else null.
-// The text is searched as typed and again with each typed escape such as `n or \n read as a break.
-function finder(list) {
-  const res = list.strings.map((s) => ({ s, re: word(escape(s), 'A-Za-z0-9_') }));
-  const allow = list.allow.length ? new RegExp([...list.allow].sort((a, b) => b.length - a.length).map(escape).join('|'), 'gi') : null;
-  return (text) => {
-    const t = allow ? text.replace(allow, ' ') : text, spaced = t.replace(/`[nrt]|\\[nrt]/g, ' ');
-    return res.find((r) => r.re.test(t) || r.re.test(spaced))?.s ?? null;
-  };
-}
 
 const VALUE = String.raw`((?:"[^"]*"|'[^']*'|[^\s"';|&)])+)`;
 const unquote = (v, ps = false) => v.replace(ps ? /"([^"]*)"|'((?:[^']|'')*)'/g : /"([^"]*)"|'([^']*)'/g, (_, a, b) => a ?? (ps ? b.replaceAll("''", "'") : b));

@@ -5,10 +5,10 @@ import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { EDGE, finder, parseList, pushing, sends, word } from './chain.mjs';
+import { EDGE, finder, parseList, plain, pushing, sends, word } from './chain.mjs';
 import { configDir } from './rules.mjs';
 
 export { parseList };
@@ -142,12 +142,13 @@ function postWord(command, list) {
 // is denied.
 export function check(input, list, path, { home, platform, tmp = tmpdir(), env = process.env, limit = 45000, now = Date.now }) {
   const until = now() + limit, left = () => until - now();
-  const find = finder(list), tool = String(input?.tool_name ?? ''), ti = input?.tool_input ?? {};
+  let find = finder(list), near = null;
+  const tool = String(input?.tool_name ?? ''), ti = input?.tool_input ?? {};
   const hit = (texts, time) => {
     for (const { where, text } of texts) {
       if (time && time() <= 0) throw new Late();
       const s = find(text);
-      if (s !== null) return [deny(`rules: "${s}", listed in ${path}, is in ${where}`)];
+      if (s !== null) return [deny(`rules: "${s}", listed in ${path}, is in ${where}${near?.(text) === null ? '; its allow in line holds only for one plain git commit or push in plain characters, so send that as a command of its own, with its message in a file' : ''}`)];
     }
     return null;
   };
@@ -200,6 +201,22 @@ export function check(input, list, path, { home, platform, tmp = tmpdir(), env =
     dirs.push(...found.map((dir) => ({ ...d, dir })));
     if (!found.length && bare(d.span[0]) && !d.dir.startsWith('-') && !d.loose) missing.push(d.dir);
   }
+  // A phrase of an "allow in" line is allowed for one plain git commit or push, as chain.mjs reads it, made in the line's folder or under it: the last folder the call names, else the call's own, each
+  // an existing folder with its links followed, on Windows in any letter case. A named folder is written whole, from the drive or the root, with no .., $ or pattern character, since the shell or a
+  // cd before it can take any other spelling elsewhere. The command is in plain characters, tame below: a shell splits or rewrites the others in ways plain() does not read. Nothing is freed for a
+  // push that names a program for the remote's end, in any short form of the option, for a command with a post: phrase, or with a git folder or setting in the hook's environment.
+  const at = (p) => { try { const r = realpathSync.native(p); return (platform === 'win32' ? flat(r) : r).replace(/[\\/]+$/, ''); } catch { return null; } };
+  const lines = (dir) => list.scoped.filter((s) => {
+    const top = /^~(?=$|[\\/])/.test(s.dir) ? join(home, s.dir.slice(1)) : s.dir, a = at(dir), t = isAbsolute(top) ? at(top) : null;
+    return a !== null && t !== null && `${a}/`.startsWith(`${t}/`);
+  }).map((s) => s.phrase);
+  const whole = (d) => (platform === 'win32' ? /^[a-z]:[\\/]/i.test(d) || (tool === 'Bash' && /^\/[a-z]\//i.test(d)) : d.startsWith('/')) && !/[$*?[\]]|(?:^|[\\/])\.\.(?:[\\/]|$)/.test(d);
+  const one = plain(command, tool === 'PowerShell'), safe = !own && !Object.keys(env).some((k) => /^GIT_(?:DIR|WORK_TREE|COMMON_DIR|OBJECT_DIRECTORY|CONFIG_COUNT|CONFIG_PARAMETERS)$/i.test(k) && env[k]);
+  const tame = one !== null && /^[\t\n\r\x20-\x7e]*$/.test(command) && !/[\x60%{}]/.test(command) && ![...one.args, ...one.at].some((a) => a.includes('"'));
+  const free = !safe ? [] : one === null ? ((pushes || has(command, 'commit')) && !FORGE.some((w) => has(command, w)) ? lines(cwd) : [])
+    : (one.sub === 'commit' || (one.sub === 'push' && !one.args.some((a) => /^--(?:rece|e)/.test(a)))) && one.at.every(whole) ? lines(one.at.length ? local(one.at.at(-1)) : cwd) : [];
+  // near: the search a freed call would get, so a denial of any other command with a commit or a push that the folder's line would free can say which form the line holds for.
+  if (free.length && tame) find = finder(list, free); else if (free.length) near = finder(list, free);
   const texts = [], notes = [], kept = dirs.map((d) => d.span).filter(typed);
   if (posts) {
     const seen = new Set(), got = new Set(), lost = [];

@@ -1055,6 +1055,19 @@ test('R405: a push reads a commit only a ref or an id it names reaches, every re
   denied(w.shell('git log origin/main..main; git push', 'Bash', dir), 'zqxlisted', 'commit ', w);
 });
 
+test('R405: with check: diff, a diff that cannot be read is named as such, and the push goes ahead', () => {
+  const w = world();
+  const dir = repo(w);
+  writeFileSync(join(dir, 'notes.txt'), 'a line\n');
+  w.git(dir, 'add', '-A');
+  w.git(dir, 'commit', '-q', '-m', 'add notes');
+  // With the file's object gone the log with patches fails and the log of messages still answers.
+  const id = w.git(dir, 'rev-parse', 'HEAD:notes.txt').trim();
+  rmSync(join(dir, '.git', 'objects', id.slice(0, 2), id.slice(2)));
+  w.list('zqxlisted', 'check: diff');
+  assert.deepEqual(w.shell('git push', 'Bash', dir), { decision: 'warn', reason: `rules: the diff of the commits in ${dir} could not be read, so its text was not checked against ${w.listFile}` });
+});
+
 test('R405: with check: diff, a diff git gives as binary is named as not read', () => {
   const w = world();
   const dir = repo(w);
@@ -1065,7 +1078,7 @@ test('R405: with check: diff, a diff git gives as binary is named as not read', 
   w.list('zqxlisted');
   none(w.shell('git push', 'Bash', dir));
   w.list('zqxlisted', 'check: diff');
-  assert.deepEqual(w.shell('git push', 'Bash', dir), { decision: 'warn', reason: `rules: the diff of the commits in ${dir} could not be read, so its text was not checked against ${w.listFile}` });
+  assert.deepEqual(w.shell('git push', 'Bash', dir), { decision: 'warn', reason: `rules: a binary file in the commits in ${dir} could not be read, so its text was not checked against ${w.listFile}` });
   // A binary file a commit only removes adds no text, and an added line that starts with + is read whole.
   w.git(dir, 'push', '-q');
   w.git(dir, 'rm', '-q', 'x.dat');

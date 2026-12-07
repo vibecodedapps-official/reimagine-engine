@@ -78,7 +78,7 @@ function git(dir, args, left = () => Infinity) {
 }
 const or = (call, other) => { try { return call(); } catch (e) { if (e instanceof Late) throw e; return other(); } }; // other's answer where the call fails with time left
 
-// The texts of the commits a push from dir could send: those HEAD, a local branch or a tag the push names reaches and no remote-tracking ref holds; with diff, their added lines and file names too, lost where the diff could not be read.
+// The texts of the commits a push from dir could send: those HEAD, a local branch or a tag the push names reaches and no remote-tracking ref holds; with diff, their added lines and file names too, lost naming what could not be read, the diff or a binary file.
 // sent holds the words of the push, the whole command where it is no plain call, and gives the tag patterns and, for a plain call, the source of each refspec that names a commit by a ref, an id or a pattern as one more tip; with every, or past 64 words or 4,000 characters of them, every tag is read, and past those or with --mirror every ref. A merge is read as a combined diff, and a diff git gives as binary is lost. One git call; a call with no time left, or that could not be started, throws Late.
 function leaving(dir, command, diff, left, sent = null, every = false) {
   const del = (t) => t === '--delete' || /^-[46fquv]*d[46fquv]*$/.test(t);
@@ -92,7 +92,7 @@ function leaving(dir, command, diff, left, sent = null, every = false) {
   // On a branch with no commit yet HEAD names none, and only there the other branches are read without it.
   const log = (patch) => or(() => git(dir, args(patch), left), () => { git(dir, ['symbolic-ref', '-q', 'HEAD'], left); if (or(() => git(dir, ['rev-parse', '-q', '--verify', 'HEAD'], left), () => '')) throw new Error('git log failed'); return git(dir, args(patch, []), left); });
   let out, lost = false;
-  try { out = log(diff); } catch (e) { if (!diff || e instanceof Late) throw e; out = log(false); lost = true; }
+  try { out = log(diff); } catch (e) { if (!diff || e instanceof Late) throw e; out = log(false); lost = 'diff'; }
   const texts = [], added = [];
   let commit = '', head = '';
   for (const piece of out.split(`\x1e${id}`).slice(1)) {
@@ -105,7 +105,7 @@ function leaving(dir, command, diff, left, sent = null, every = false) {
     let hunk = false, gone = false;
     const names = [], lines = piece.split('\n').flatMap((l) => {
       if (/^diff --(?:git|cc) /.test(l)) [hunk, gone, head] = [false, false, l.slice(l.indexOf(' ', 7) + 1)];
-      else if (l.startsWith('@@')) hunk = /^@+/.exec(l)[0].length - 1; else if (!hunk && l.startsWith('deleted file mode ')) gone = true; else if (!hunk && l.startsWith('Binary files ') && !gone) lost = true; // hunk: the number of parents, one + for each on a line all of them lack
+      else if (l.startsWith('@@')) hunk = /^@+/.exec(l)[0].length - 1; else if (!hunk && l.startsWith('deleted file mode ')) gone = true; else if (!hunk && l.startsWith('Binary files ') && !gone) lost ||= 'binary'; // hunk: the number of parents, one + for each on a line all of them lack
       // The header of a new file gives its name twice, each after a prefix; a rename gives the new name by itself.
       else if (!hunk && /^(new file mode|rename to|copy to) /.test(l)) names.push(l.startsWith('new') ? head : l.slice(l.indexOf(' to ') + 4));
       else return hunk > 0 && l.startsWith('+'.repeat(hunk)) ? [l.slice(hunk)] : [];
@@ -240,7 +240,7 @@ export function check(input, list, path, { home, platform, tmp = tmpdir(), env =
         continue; // A folder that is no repository sends nothing.
       }
       if (found) return found;
-      if (out.lost) notes.push(`the diff of the commits in ${dir}`);
+      if (out.lost) notes.push(out.lost === 'binary' ? `a binary file in the commits in ${dir}` : `the diff of the commits in ${dir}`);
     }
     if (list.diff && call === null) return [deny(`rules: the command holds the words git and push and is not one plain git call, so a commit it makes could not be read before it runs and it was not checked against ${path}; send the push as a command of its own`)];
     if (missing.length) return [deny(`rules: the folder ${missing[0]}, which the command names, was not found, so a push from it was not checked against ${path}; name it by a path that exists when the command is typed`)];

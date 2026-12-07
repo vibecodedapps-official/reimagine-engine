@@ -60,7 +60,7 @@ A hook runs before each Bash, PowerShell and MCP tool call and denies a commit, 
 - `allow: <phrase>` takes the phrase out of the text before the search, so a team that tracks `CLAUDE.md` can list `claude` and allow `CLAUDE.md`.
 - `post: <phrase>` has any command that holds the phrase read as a forge post, so a script or a `curl` call that posts for you is checked: `post: tools/send.mjs`. Case and the direction of a slash do not count. The whole command is searched, so a script under a folder whose name holds a listed string needs an `allow:` line for that folder.
 - `check: diff` also reads the added lines of the commits a push sends, and the names of the files they add, a renamed file's new name among them. A merge is read as git's combined diff, so a line counts as added where every parent lacks it, and a file only the merge adds is named. It is off by default.
-- The starter lines deny a commit or a pull request body that carries the host's default attribution, since its trailer names the model and its pull request line names the host. The `attribution` setting, with `commit` and `pr` empty, is documented to hide both.
+- The starter lines deny a commit or a pull request body that carries the host's default attribution, since its trailer names the model and its pull request line names the host. The `attribution` setting, with `commit` and `pr` empty, is documented to hide both. Three starter lines allow the host's scratch folder by its path, `Temp/claude/`, `Temp\claude\` and `tmp/claude/`: a `gh` or `az` call that names a file there was denied for the folder's name. A list that exists takes them by hand.
 
 A denial names the string, where it was found and the list file, and for a command the words that made it a post; a text that trips it and posts nothing can be written with a file tool, which the hook does not read.
 
@@ -84,7 +84,7 @@ A command is taken for a commit, a merge or a tag where one of its lines holds `
 - In a command that holds a `post:` phrase a file is also read after any other option whose name holds `file`, with one dash or two and a space, `=` or `:` before the value, as in `--file-path <file>` or `-DescriptionFile:<file>`.
 - Not read are `-File` with a `.ps1` value, which names a script to run, an option whose name starts with `out`, `output` or `log` directly followed by `file`, which writes a file, as `--output-file` or `-OutFile`, and one whose name ends in `name` or `names`, which takes text that is searched.
 - A message file named after `-F`, `--file`, `--body-file`, `--notes-file` or `--input` that cannot be read, or a diff that cannot be read, gives a warning and the call goes ahead.
-- A diff git gives as binary counts as a diff that cannot be read and gives the warning, unless the file is only removed.
+- A diff git gives as binary cannot be read: the warning then names a binary file, unless the file is only removed. The push goes ahead, since such a file is not text the check can search.
 - A file after `-F` behind other letters of a cluster, as `-qF`, and one named with `=` after `-F` give no warning when they are missing.
 
 ### Folders and paths

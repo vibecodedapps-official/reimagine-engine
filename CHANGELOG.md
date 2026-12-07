@@ -2,6 +2,22 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.67 - 2026-12-07
+
+- With `check: diff`, the warning for a push whose commits add a binary file names a binary file. It gave the words of a diff that failed to read, and the push goes ahead as before.
+- The starter lines of the outbound list allow the host's scratch folder by its path. A `gh` or `az` call that named a file there was denied for the folder's name.
+
+## primer 0.1.40 - 2026-12-07
+
+- The reach check prints nothing for a file under another repository's `.git` directory and does not record that repository. A line added to its `info/exclude` brought the repository's instruction files and layers, and the first edit of its work tree then got none.
+- `ledger.mjs --unread` prints a `through:` line for each log with an unread entry, and `--reviewed` takes those values, so an entry written after the listing stays unread. The stamp marked such an entry read though no review had read it.
+- `ledger.mjs --reviewed` prints how many of the entries it marked name this repository and how many another or none, and how many entries it left unread. The stamp passed the second kind without a word.
+- `ledger.mjs --seen` on a folded item counts a failure only for a log dated after the day of the fold, and the listing gives that day. A log written before the fold counted against the rule.
+
+## loop 0.1.43 - 2026-12-07
+
+- The README says that `dotnet build` and `dotnet test` are found only where the root holds one solution or one project. A repository with its solution in a subfolder got no check until `checks` named the commands.
+
 ## reimagine 0.1.1 - 2026-12-06
 
 - The loop's `continue <branch>` and the gate's `this branch` end in `base <branch>` where the request or the pull request gave a base the stage would not find by itself. A loop start that continues nothing carries `base <branch>` alone. With another base in the request, the default branch is still no change. The base did not reach the stage, and the loop's preflight ends blocked on an open pull request with another base.

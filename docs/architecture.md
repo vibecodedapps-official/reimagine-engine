@@ -235,7 +235,7 @@ Invoking by name approves branch, commit, push, one pull request per repository,
 
 A reply that holds the host's line that an agent switched to a model because its earlier model could not be used is logged in `run.md` with the role, the model asked for and the model named, and is named in the report; it is no error and changes no later call (decision 414).
 
-`.reimagine.json` at the primary repository's root:
+`.reimagine.json` at the primary repository's root, or, for a linked worktree that holds none, at its main checkout's (decision 469):
 
 ```json
 {
@@ -257,11 +257,11 @@ Per-call budgets in minutes: subagent 20, review 30, check 15, CI 45. One defaul
 
 ### Steps
 
-0. Preflight: echo, primary checkout, host, input guard, instruction files and ask-first rules, `.reimagine.json`, credential scan, permission statement, base branch, base commit and start commit, continue checks, open pull requests, clean tree, flagged files, record directory, prompts seen.
-1. Review and verify the inputs; repository gate; claims; drift; buildable status; risk floor.
-2. Plan: `plan.md` with slices.
+0. Preflight: echo, primary checkout, host, input guard, instruction files and ask-first rules, `.reimagine.json`, credential scan, a first discovery of the checks where no `checks` key names them, permission statement, base branch, base commit and start commit, continue checks, open pull requests, clean tree, flagged files, record directory, prompts seen.
+1. Review and verify the inputs, each ticket's comments included; repository gate; claims; drift; buildable status; risk floor.
+2. Plan: `plan.md` with slices, and for a change it copies, what was fixed in that change since.
 3. Plan review by the fresh reviewer, up to three rounds; plan-only stop; optional confirmation; then branch, baseline, dependencies.
-4. Build: implementers per slice, slice checks, orchestrator slice review, re-evaluation.
+4. Build: implementers per slice, slice checks, orchestrator slice review, one more implementer call for each parallel slice that added a test, to show it failing, re-evaluation.
 5. Final review: integrate, one `code-review` pass over the whole diff from the merge-base, triage into fix, defer and reject, the fix bucket applied once through the implementers, no second pass.
 6. Checks: discovery, baseline matching, reuse of 5.1; on a non-GitHub host, the body file and the `prepared` end.
 7. Publish: commit, push, open items settled, put to the user or filed, pull request create or update, CI watch and repair, ticket comments with their records, handoff and manifest.

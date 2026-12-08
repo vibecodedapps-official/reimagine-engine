@@ -67,12 +67,12 @@ test('R87: the commit line a later run reads is written the same in every file t
 test('R83, R89: the steps.json example parses, with the keys and statuses the prose names', () => {
   const text = section(RECORD, 'steps.json');
   const steps = JSON.parse(text.split('```json\n')[1].split('\n```')[0]);
-  assert.deepEqual(Object.keys(steps), ['branch', 'tickets', 'runs', 'steps']);
+  assert.deepEqual(Object.keys(steps), ['recover', 'branch', 'tickets', 'runs', 'steps']);
   assert.deepEqual(Object.keys(steps.runs[0]), ['n', 'started', 'ended', 'state', 'prs']);
   assert.deepEqual(Object.keys(steps.steps['0']), ['status', 'run', 'started', 'ended', 'inputs', 'outputs']);
   assert.deepEqual(Object.keys(steps.steps['4']), ['status', 'run', 'started', 'ended', 'inputs', 'outputs', 'slices']);
   assert.deepEqual(Object.keys(steps.steps['4'].slices['export-api']), ['status', 'run', 'tickets', 'commit']);
-  for (const name of ['branch', 'tickets', 'runs', 'steps', 'n', 'started', 'ended', 'state', 'prs', 'status', 'run', 'inputs', 'outputs', 'slices', 'commit', 'files']) {
+  for (const name of ['recover', 'branch', 'tickets', 'runs', 'steps', 'n', 'started', 'ended', 'state', 'prs', 'status', 'run', 'inputs', 'outputs', 'slices', 'commit', 'files']) {
     assert.ok(text.includes(`\`${name}\``), `steps.json, in record.md, does not name \`${name}\``);
   }
   const statuses = text.split('`status` (')[1].split(')')[0].match(/`([a-z]+)`/g).map((word) => word.slice(1, -1));

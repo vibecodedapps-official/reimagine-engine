@@ -73,7 +73,7 @@ When the run wrote the handoff and the change has 500 or more changed lines, the
 
 ## Configuration
 
-An optional `.reimagine.json` at the repository root. Every key is optional; the values shown are the defaults, except `checks` and `base`, which are examples. An untracked one is added to `.git/info/exclude`, so it does not make the tree dirty; to commit it after that, use `git add -f .reimagine.json`. When a branch the run switches to tracks an ignored file, one the exclude file hides such as `.reimagine.json` included, the run ends `blocked` and names it, instead of letting git overwrite your copy.
+An optional `.reimagine.json` at the repository root. Every key is optional; the values shown are the defaults, except `checks`, `base` and `branch-prefix`, which are examples. An untracked one is added to `.git/info/exclude`, so it does not make the tree dirty; to commit it after that, use `git add -f .reimagine.json`. When a branch the run switches to tracks an ignored file, one the exclude file hides such as `.reimagine.json` included, the run ends `blocked` and names it, instead of letting git overwrite your copy.
 
 ```json
 {
@@ -82,7 +82,8 @@ An optional `.reimagine.json` at the repository root. Every key is optional; the
   "timeouts": { "subagent": 20, "review": 30, "check": 15, "ci": 45, "run": 240 },
   "models": { "implementer": "sonnet", "reviewer": "opus", "fallback-reviewer": "sonnet", "reader": "haiku" },
   "base": "main",
-  "draft": true
+  "draft": true,
+  "branch-prefix": "feature/"
 }
 ```
 
@@ -92,8 +93,9 @@ An optional `.reimagine.json` at the repository root. Every key is optional; the
 - `models`: the model for each role. Values are `sonnet`, `opus`, `haiku` or `fable`. This never changes the risk floor or the final review.
 - `base`: the branch the review and the pull request are based on; without it, the repository's default branch. `base <branch>` in the request wins over the key.
 - `draft`: with `false`, the pull request opens ready for review instead of as a draft, as `not a draft` in the request does.
+- `branch-prefix`: the start of the name the loop gives a new branch, in place of `fix/`, `feat/` or `work/`: `feature/` gives `feature/<ids>-<slug>`. The value is used as written, so end it with `/`; one that makes no valid branch name ends the run `blocked` at preflight when the loop would name the branch. A run that had only pasted text or a description finds its earlier record by that name, so changing the key starts such work over on a new branch. A file you do not commit can hold your own segment, as in `feature/<you>/`. `on branch <name>` in the request still names the whole branch.
 
-The `gate` key belongs to the gate plugin and is skipped without a report. Any other unknown key, and every bad value, is reported and ignored. A file that does not parse ends the run `blocked` at preflight.
+The `gate` key belongs to the gate plugin and is skipped without a report. Any other unknown key, and every bad value, is reported and ignored, except a bad `branch-prefix` as said above. A file that does not parse ends the run `blocked` at preflight.
 
 ## How a run ends
 

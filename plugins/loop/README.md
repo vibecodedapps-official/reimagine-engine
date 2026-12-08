@@ -57,7 +57,7 @@ An item from a file, a text or a Salesforce case is filed on the primary reposit
 
 ## The record
 
-Each run keeps its files in `.reimagine/loop/<branch-slug>/` in your checkout, or in its main checkout when `primary <path>` names a linked worktree: the inputs as fetched, the plan, a log, a completion record, and the report. The directory is excluded through `.git/info/exclude`, never `.gitignore`, and is never committed. Run the loop again on that branch and it reads the record and continues.
+Each run keeps its files in `.reimagine/loop/<branch-slug>/` in your checkout, or in its main checkout when `primary <path>` names a linked worktree: the inputs as fetched, the plan, a log, a completion record, and the report. The directory is excluded through `.git/info/exclude`, never `.gitignore`, and is never committed. Run the loop again on that branch and it reads the record and continues. A run that is stopped during the build leaves its edits in your tree, and the next run stops at the start on them: its report gives the commands that commit the slices the stopped run had finished, and the run after that builds only the rest.
 
 When a file marked skip-worktree or assume-unchanged differs from its committed copy in a clean main checkout, the run works in a detached worktree beside the checkout, `<checkout-name>-reimagine-<branch-slug>`, a plan-only run too, and keeps it. A later run on that branch reuses it while it is detached and clean; any other folder at that path ends the run `blocked`. The report names it with the command that removes it. Outside such a worktree, a plan that would edit a file marked that way ends the run `blocked`, since git does not show the edit. In a linked worktree, a marked file that differs ends the run `blocked` at the start.
 
@@ -100,7 +100,7 @@ The `gate` key belongs to the gate plugin and is skipped without a report. Any o
 - `done`: the pull request is open, CI is green or not applicable, and the report is written.
 - `plan-only`: the plan was reviewed and nothing in your checkout changed, or the plan confirmation got neither a clear yes nor a change.
 - `prepared`: everything through the checks is done and nothing was pushed; the report has the exact commands.
-- `blocked`: a blocking defect, a denied permission (one denied while publishing, before anything is pushed, ends `prepared`), a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
+- `blocked`: a blocking defect, a denied permission, a refused call the work did not need included (one denied while publishing, before anything is pushed, ends `prepared`), a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
 - `stopped`: a question the run could not settle, before any branch was created.
 
 ## Prerequisites

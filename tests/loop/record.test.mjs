@@ -49,6 +49,7 @@ test('R82: record.md, Files, has one row for each file of the record, in order',
     ['record-<id-slug>.md'],
     ['item-<k>.md'],
     ['item-<k>-record.md'],
+    ['scratch/'],
     ['text-<k>.md'],
   ]);
 });

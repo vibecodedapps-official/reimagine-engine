@@ -2,6 +2,14 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## loop 0.1.44 - 2026-12-07
+
+- A refused call ends the run `blocked` whether or not a step needed it, and a call refused to a subagent counts. Two runs whose refused calls nothing depended on ended in different states, one `blocked` and one `prepared`.
+- A file the run makes for its own use, such as a scratch project, goes under `scratch/` in its record. Such a file written outside the checkout was refused, which ends the run `blocked`.
+- A test that no run showed failing with its change undone is reported as not shown, with the reason. A report argued that the test would fail after the check was refused.
+- Each slice is recorded when its review ends, and a run started after a stopped one gives the commands that commit the slices it had finished. A run stopped during the build recorded no slice, so its work was recovered by hand or built again.
+- A run with no new work runs the final review when no review read every slice. Slices committed by hand after a stopped build would have been published without one.
+
 ## rules 0.1.67 - 2026-12-07
 
 - `allow in <folder>: <phrase>` in the outbound list allows a phrase for one plain `git commit` or `git push` made in that folder. An `allow:` line frees a phrase in every repository, so one repository that may hold a listed string could not be told from the rest. Every other command keeps the whole list, a forge call and an MCP call among them, so a pull request's title and body are checked as before.

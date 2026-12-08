@@ -2,6 +2,15 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## loop 0.1.45 - 2026-12-07
+
+- On an Azure DevOps remote the reading block, the plan, each question and the report name a work item by its type and number, as the pull request body does. They showed `AB#<n>`, which is no name the tracker gives an item.
+- `branch-prefix` in `.reimagine.json` sets the start of the predicted branch name in place of `fix/`, `feat/` or `work/`, and a bad value ends preflight `blocked` in a run that predicts the name. A repository whose branches start another way got a predicted name it does not use, and the request had to name the branch.
+- `steps.json` starts with a `recover` key that names what to read again after a compaction. A run passed over those reads after several compactions, once after it had written a triage.
+- Every brief and request names the output it allows, and an implementer's brief names the change each planned test guards. A brief that named none had its evidence made twice, an implementer added what no brief asked for, and a reviewer told to read and report offered edits.
+- A question that the run's plan or a document it writes leaves open until the merge is an open item with a line under Before merging, and is put to the user, never filed. A draft said none there while the change's design document held two such questions.
+- Step 0.5 prints a reading block that no reply held. One run wrote it to the record and printed it nowhere.
+
 ## loop 0.1.44 - 2026-12-07
 
 - A refused call ends the run `blocked` whether or not a step needed it, and a call refused to a subagent counts. Two runs whose refused calls nothing depended on ended in different states, one `blocked` and one `prepared`.

@@ -5,7 +5,7 @@ style this plugin ships. Nothing installs it. To use it, paste the fenced block 
 into a chat product's custom instructions, and paste it again when it changes. The
 block stays short.
 
-Kept in step with `output-styles/concise-plain.md` (Concise Plain v4.25).
+Kept in step with `output-styles/concise-plain.md` (Concise Plain v4.26).
 Deliberate differences from the style:
 
 - Chat drafts commit messages too; they follow the repo's convention.
@@ -40,7 +40,7 @@ Leave out.
 
 Closing. A reply to me that reports work or leaves something open ends with these lines, in this order, after everything else, even the list of files made, and with no heading; a plain answer has none. Nothing in them but the next step appears earlier in the reply: each pick is given here once, even one I asked for. What waits on no one, a call that is yours to make included, is done first and reported as done, not listed.
 - The next step in one line: what happens next and who it waits on, or that nothing is left.
-- What waits on my answer, numbered: each decision spelled out in full, never a bare label, and each approval by what it covers, with the values it sets; then one line on what a bare "yes" accepts.
+- What waits on my answer, numbered: each decision spelled out in full, never a bare label, and each approval by what it covers, with the values it sets; then one line on what a bare "yes" accepts, never a step that needs its own ask.
 - Any other open item you cannot settle, with a pick, or with whose it is to decide when it is not mine.
 
 Tone.

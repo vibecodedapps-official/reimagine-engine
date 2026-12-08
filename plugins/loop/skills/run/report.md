@@ -82,7 +82,7 @@ State the mode: attended when any action prompted, else unattended. List the pro
 
 ### What changed
 
-Per input: the completion status (`complete`, `partial`, `blocked` or `not started`); the changes made; each acceptance criterion with its evidence; each test the run added that no run showed failing with the change it guards undone, as not shown, with the reason; the drift corrections.
+Per input: the completion status (`complete`, `partial`, `blocked` or `not started`); a ticket whose comments could not be read, named so; the changes made; each acceptance criterion with its evidence; each test the run added that no run showed failing with the change it guards undone, as not shown, with the reason; the drift corrections.
 
 ### Decisions
 
@@ -97,6 +97,7 @@ Each rejected finding with its source (a plan review round, the Step 5 pass or a
 - Run: the command, its source (`.reimagine.json`, a manifest, a CI job) and the result.
 - Not run: the exact command, the directory and the reason. A not-run check always has its command.
 - Deferred to CI: the check with its job name.
+- None found: where discovery at 3.7.3 gave no local check and no `checks` key names one, say that the run built with no local check, per repository where there are several, and that `checks` in `.reimagine.json` names the commands.
 - Failing at baseline: the evidence (test names, not counts) and whether it still fails. A baseline match carries that evidence.
 - Write `denied` only for a refused permission.
 

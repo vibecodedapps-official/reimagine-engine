@@ -73,7 +73,7 @@ When the run wrote the handoff and the change has 500 or more changed lines, the
 
 ## Configuration
 
-An optional `.reimagine.json` at the repository root. Every key is optional; the values shown are the defaults, except `checks`, `base` and `branch-prefix`, which are examples. An untracked one is added to `.git/info/exclude`, so it does not make the tree dirty; to commit it after that, use `git add -f .reimagine.json`. When a branch the run switches to tracks an ignored file, one the exclude file hides such as `.reimagine.json` included, the run ends `blocked` and names it, instead of letting git overwrite your copy.
+An optional `.reimagine.json` at the repository root. Every key is optional; the values shown are the defaults, except `checks`, `base` and `branch-prefix`, which are examples. An untracked one is added to `.git/info/exclude`, so it does not make the tree dirty; to commit it after that, use `git add -f .reimagine.json`. When a branch the run switches to tracks an ignored file, one the exclude file hides such as `.reimagine.json` included, the run ends `blocked` and names it, instead of letting git overwrite your copy. A run in a linked worktree that has no `.reimagine.json` of its own reads the main checkout's.
 
 ```json
 {
@@ -88,7 +88,7 @@ An optional `.reimagine.json` at the repository root. Every key is optional; the
 ```
 
 - `commit`: with `true`, the run commits a snapshot of the plan and report to the branch.
-- `checks`: the commands to run as checks. Without it the loop finds the repository's test, lint, typecheck and build commands; `dotnet build` and `dotnet test` are found only where the root holds one solution or one project, so a repository that keeps its solution in a subfolder names its commands here. With a `checks` key those commands are the ones run, and the loop still reads the manifests and the CI jobs and names each CI job no configured check covers as deferred to CI, in its log and the report.
+- `checks`: the commands to run as checks. Without it the loop finds the repository's test, lint, typecheck and build commands; `dotnet build` and `dotnet test` are found only where the root holds one solution or one project, so a repository that keeps its solution in a subfolder names its commands here. When it finds no local check, the loop says so before it starts work and goes on with none. With a `checks` key those commands are the ones run, and the loop still reads the manifests and the CI jobs and names each CI job no configured check covers as deferred to CI, in its log and the report.
 - `timeouts`: minutes for each implementer call (`subagent`), each review pass (`review`), each check (`check`) and the CI wait (`ci`), and the whole run (`run`).
 - `models`: the model for each role. Values are `sonnet`, `opus`, `haiku` or `fable`. This never changes the risk floor or the final review.
 - `base`: the branch the review and the pull request are based on; without it, the repository's default branch. `base <branch>` in the request wins over the key.

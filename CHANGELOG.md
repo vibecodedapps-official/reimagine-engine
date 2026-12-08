@@ -2,6 +2,20 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.68 - 2026-12-08
+
+- Concise Plain 4.26: the closing line on what a bare "yes" accepts never covers a step that needs its own ask. One reply offered a single "yes" for a commit, a push, a pull request, new tickets and ticket comments together.
+
+## loop 0.1.46 - 2026-12-08
+
+- A plan that copies an earlier change lists the commits that touched that change's files since, and says for each file they touched whether this change needs the same. A fix made to the earlier change after it shipped was missed.
+- The reading block prints in its four lines even where an earlier reply has summed the request up, and Step 0.5 prints it again when it writes it. A second run printed none, after an earlier reply had summed up the request.
+- The record files that hold prose, `run.md` among them, are written with the file tools, never by a shell command. An entry appended by a shell command was refused as a post.
+- Step 1 reads the comments of every ticket in the inputs, a child or a linked item included, and records what they add. A comment on a child item asked for work the plan never named.
+- Each slice of a parallel batch that added a test gets one more implementer call, after its checks pass and its review ends, to show the test failing with its change undone. A parallel slice runs no checks, and a later check found a rule no test covered.
+- A linked worktree with no `.reimagine.json` of its own takes its main checkout's. An untracked file is in one checkout alone, so a run in a worktree would read no configuration.
+- With no `checks` key and no local check found, the permission statement says the run will build with none and names the key, and the report says the same. A repository that keeps its build files below its root gets no check, and no line said so.
+
 ## loop 0.1.45 - 2026-12-07
 
 - On an Azure DevOps remote the reading block, the plan, each question and the report name a work item by its type and number, as the pull request body does. They showed `AB#<n>`, which is no name the tracker gives an item.

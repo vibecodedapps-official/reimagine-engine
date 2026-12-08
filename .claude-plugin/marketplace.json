@@ -2,7 +2,7 @@
   "name": "reimagine-engine",
   "owner": { "name": "vibecodedapps.net" },
   "metadata": {
-    "version": "0.1.212",
+    "version": "0.1.214",
     "description": "A suite of Claude Code plugins: house rules, a ticket-to-pull-request loop, a read-only audit of finished pull requests, a review gate, instruction-file maintenance, auto mode trust for listed repositories, a review of pull requests someone else wrote, and one typed command over the loop, the gate and the audit."
   },
   "plugins": [
@@ -10,13 +10,13 @@
       "name": "rules",
       "source": "./plugins/rules",
       "description": "House rules for Claude Code sessions, which say when a session asks first, how it tests and when work is done: one block in your CLAUDE.md, kept current, plus the Concise Plain output style, a refactor review against them, a handoff prompt skill and a check on drafts written for other people.",
-      "version": "0.1.67"
+      "version": "0.1.68"
     },
     {
       "name": "loop",
       "source": "./plugins/loop",
       "description": "Plan, build, review and publish a bundle of tickets as one reviewed pull request per repository, resuming on the same branch when run again.",
-      "version": "0.1.45"
+      "version": "0.1.46"
     },
     {
       "name": "audit",

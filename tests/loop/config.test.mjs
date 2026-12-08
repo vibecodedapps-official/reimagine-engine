@@ -17,7 +17,7 @@ const configBlock = (text) => {
 
 // The bullets that open a list: "- `key`: ..." names the key, "- "phrase": ..." or "- `phrase`: ..." the request phrases.
 const section = (text, heading) => text.split(`\n## ${heading}\n`)[1].split('\n## ')[0];
-const keys = (text) => [...section(text, 'Configuration').matchAll(/^- `([a-z]+)`:/gm)].map((m) => m[1]);
+const keys = (text) => [...section(text, 'Configuration').matchAll(/^- `([a-z-]+)`:/gm)].map((m) => m[1]);
 const phrases = (list) => [...list.matchAll(/^- ((?:["`][^"`]+["`](?: and )?)+):/gm)].flatMap((m) => [...m[1].matchAll(/["`]([^"`]+)["`]/g)].map((p) => p[1]));
 
 test('R81: the configuration block in SKILL.md is byte-identical to the one in README.md', () => {
@@ -26,9 +26,9 @@ test('R81: the configuration block in SKILL.md is byte-identical to the one in R
   assert.equal(skill, configBlock(README));
 });
 
-test('R81: the configuration block has exactly the keys commit, checks, timeouts, models, base, draft, with the default values', () => {
+test('R81: the configuration block has exactly the keys commit, checks, timeouts, models, base, draft, branch-prefix, with the default values', () => {
   const config = JSON.parse(configBlock(SKILL));
-  assert.deepEqual(Object.keys(config), ['commit', 'checks', 'timeouts', 'models', 'base', 'draft']);
+  assert.deepEqual(Object.keys(config), ['commit', 'checks', 'timeouts', 'models', 'base', 'draft', 'branch-prefix']);
   assert.equal(config.base, 'main');
   assert.equal(config.draft, true);
   assert.deepEqual(Object.keys(config.timeouts), ['subagent', 'review', 'check', 'ci', 'run']);
@@ -37,7 +37,7 @@ test('R81: the configuration block has exactly the keys commit, checks, timeouts
 });
 
 test('R81, R112, R282: SKILL.md and README.md explain each configuration key, in the block\'s order', () => {
-  const expected = ['commit', 'checks', 'timeouts', 'models', 'base', 'draft'];
+  const expected = ['commit', 'checks', 'timeouts', 'models', 'base', 'draft', 'branch-prefix'];
   assert.deepEqual(keys(SKILL), expected);
   assert.deepEqual(keys(README), expected);
 });

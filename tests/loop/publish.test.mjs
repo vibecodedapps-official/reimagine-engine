@@ -78,10 +78,11 @@ test('R117: an Azure DevOps ticket is written as a Refs line, and as a work item
   for (const form of [
     '`Refs AB#<n>`',
     '`Refs [<type> <n>](https://dev.azure.com/<org>/<project>/_workitems/edit/<n>)`',
-    '`System.WorkItemType`',
     '`System.TeamProject`',
     '`%20`',
   ]) assert.ok(text.includes(form), `the closing rules lack ${form}`);
+  const name = section(SKILL, 'Reading the request');
+  for (const form of ['`<type> <n>`', '`System.WorkItemType`', '`Work item`']) assert.ok(name.includes(form), `Reading the request lacks ${form} for a work item's name`);
 });
 
 test('R126: the CI poll waits with sleep 30 in a background Bash call, since the host blocks a foreground sleep', () => {

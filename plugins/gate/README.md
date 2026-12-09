@@ -28,7 +28,7 @@ Phrases the gate recognizes:
 - `no fixes`: make the first pass only. Nothing is edited, committed or pushed; the report says what a fix run would do.
 - `budget <n> minutes`: set the run budget.
 - `base <branch>`: name the base branch of a branch target. A pull request keeps its own base, so a different one stops the run.
-- `checks <command>[; <command>]`: the commands the fix round runs before and after its fixes, in place of the repository's `checks` in `.reimagine.json`. It runs to the next comma that another recognized phrase follows, such as `, no fixes`, else to the end of the request, since a command may hold a comma. Separate commands with `;`.
+- `checks <command>[; <command>]`: the commands the fix round runs before and after its fixes, in place of a manifest bundle's `checks` and of the repository's `checks` in `.reimagine.json`. It runs to the next comma that another recognized phrase follows, such as `, no fixes`, else to the end of the request, since a command may hold a comma. Separate commands with `;`.
 
 A pull request must be open, in the repository of the session and not from a fork. Several run one after another, each with its own record. A manifest runs one record per bundle that has a pull request or a branch.
 
@@ -99,7 +99,7 @@ Each run keeps its files in `.reimagine/gate/<branch-slug>/` in your checkout: `
 
 ## The manifest
 
-When the run came from a manifest, that file gains a top-level `gate` key with the verdict, the number of passes and the record path of each bundle; every other key is kept. Otherwise the run writes a minimal manifest, `audit-manifest.json`, in the record. After `pass` or `pass-with-deferred`, the report suggests `/audit:run`, which needs the audit plugin, on the manifest the run updated or wrote.
+When the run came from a manifest, that file gains a top-level `gate` key with the verdict, the number of passes and the record path of each bundle; every other key is kept. Otherwise the run writes a minimal manifest, `audit-manifest.json`, in the record. After `pass` or `pass-with-deferred`, the report suggests `/audit:run`, which needs the audit plugin, on the manifest the run updated or wrote. A manifest the gate wrote names no ticket, and the report's line says how to give the audit the tickets.
 
 ## License
 

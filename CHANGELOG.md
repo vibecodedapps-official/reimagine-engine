@@ -2,6 +2,34 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.69 - 2026-12-09
+
+- The house rules say what "settle" asks for when the user says it and names an item: do everything within reach to close it now, say what is left and who it waits on, and stop only where a rule has the session ask or stop, in any section or file. Twelve requests used the word, and no rule said what it asks for.
+- A cost quoted for a paid run starts from the highest earlier cost of such a run, or from its cap. The rule was logged as missing three times.
+- A list or count given as complete comes from a search of everything that could hold one, or says how far the search went. The rule was logged as missing five times, and the rules said it for a code change alone.
+- A brief says what the subagent may write, and a subagent that may write no file gives its feedback entry in its reply, which the session that launched it appends. An agent told to write no file wrote no feedback entry.
+- A test of prose written for an agent may hold a literal whose loss would let a run do harm. The exception was accepted for the house rules and was written only in this repository's own rule.
+- Concise Plain 4.27: a gap the reply names comes with the step that closes it, a numbered ask when the step needs the user or is a paid or long run, and done first when it waits on no one; a reply with closing lines lists again each item carried from an earlier one or says in one line how it ended; with more than one thing open the next-step line names the one to settle next; and an item given to someone else says what was done to settle it and what is left for them. Five requests to close something pointed at what a reply had left open, and carried items went from the closings with no line.
+- Concise Plain 4.27: a cut keeps sentences whole and a soft register soft. Twice a draft came back because a cut had gone too far.
+- The draft check's notes start with the measure taken: which earlier messages gave the voice, the density and the form, or that none was taken, and why. No reply showed whether a draft had been measured against anything.
+
+## loop 0.1.47 - 2026-12-09
+
+- A bundle of `audit-manifest.json` carries `checks`, the commands of the local checks the loop ran in that repository, which the gate takes as its own when it is given the manifest, and the report of a `prepared` run that wrote no manifest gives the gate the same commands as the `checks` phrase of its request. On a branch the loop had built and checked, a gate run had no check until the commands were added by hand.
+- The report of a `prepared` run that wrote no handoff says that `/audit:handoff`, run once the commit is made, writes it. The report gave the commit commands and no word of the handoff, so an audit after them starts with no claims.
+
+## gate 0.1.30 - 2026-12-09
+
+- For a manifest the gate wrote itself, the report's Audit line ends with how to name the tickets after the path, and Step 4 says the audit reads no verdict where it could be read as the audit not reading the manifest. Such a manifest names no ticket, and the audit's reading of one showed none.
+
+## audit 0.1.40 - 2026-12-09
+
+- Where a forge keeps acceptance criteria in a field of their own, a change to them is drafted as `set_acceptance_criteria` with the criteria alone, also where the read gave them inside the description, and `set_description` only for a change to the description itself. One drafted operation would have replaced a whole description with an export's flattened text.
+
+## review 0.1.10 - 2026-12-09
+
+- Where a forge numbers comments inside each thread, the posting step writes `posted` as `<thread id>/<comment id>`, and `posts.mjs compare` reads it so, prints it so, and refuses a `posted` id that names two or more comments, or one of that form that names none while a thread has no id. By the code, a bare id there matches another thread's comment; no session met it.
+
 ## rules 0.1.68 - 2026-12-08
 
 - Concise Plain 4.26: the closing line on what a bare "yes" accepts never covers a step that needs its own ask. One reply offered a single "yes" for a commit, a push, a pull request, new tickets and ticket comments together.

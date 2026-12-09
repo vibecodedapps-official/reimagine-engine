@@ -66,9 +66,10 @@ gave the criteria inside the description and under no key of their own, as an ex
 with no `acceptance_criteria` does: a `set_description` there would replace the whole
 description with the read's text and leave the criteria as they were. The `reason` of an
 operation drafted from such a read, of either kind, says the read gave the criteria
-inside the description, so whoever applies it checks which field holds them. On a forge whose tickets have no such field, as GitHub, a
-criteria change is a `set_description` of the whole description. Elsewhere
-`set_description` is drafted only for a change to the description itself.
+inside the description, so whoever applies it checks which field holds them. On a forge
+whose tickets have no such field, as GitHub, a criteria change is a `set_description` of
+the whole description. Elsewhere `set_description` is drafted only for a change to the
+description itself.
 
 ## Mentions
 

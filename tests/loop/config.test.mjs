@@ -26,18 +26,19 @@ test('R81: the configuration block in SKILL.md is byte-identical to the one in R
   assert.equal(skill, configBlock(README));
 });
 
-test('R81: the configuration block has exactly the keys commit, checks, timeouts, models, base, draft, branch-prefix, with the default values', () => {
+test('R81: the configuration block has exactly the keys commit, checks, timeouts, models, base, draft, branch-prefix, instructions, with the default values', () => {
   const config = JSON.parse(configBlock(SKILL));
-  assert.deepEqual(Object.keys(config), ['commit', 'checks', 'timeouts', 'models', 'base', 'draft', 'branch-prefix']);
+  assert.deepEqual(Object.keys(config), ['commit', 'checks', 'timeouts', 'models', 'base', 'draft', 'branch-prefix', 'instructions']);
   assert.equal(config.base, 'main');
   assert.equal(config.draft, true);
+  assert.deepEqual(config.instructions, []);
   assert.deepEqual(Object.keys(config.timeouts), ['subagent', 'review', 'check', 'ci', 'run']);
   assert.deepEqual(config.timeouts, { subagent: 20, review: 30, check: 15, ci: 45, run: 240 });
   assert.deepEqual(config.models, { implementer: 'sonnet', reviewer: 'opus', 'fallback-reviewer': 'sonnet', reader: 'haiku' });
 });
 
 test('R81, R112, R282: SKILL.md and README.md explain each configuration key, in the block\'s order', () => {
-  const expected = ['commit', 'checks', 'timeouts', 'models', 'base', 'draft', 'branch-prefix'];
+  const expected = ['commit', 'checks', 'timeouts', 'models', 'base', 'draft', 'branch-prefix', 'instructions'];
   assert.deepEqual(keys(SKILL), expected);
   assert.deepEqual(keys(README), expected);
 });

@@ -2,6 +2,17 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.70 - 2026-12-09
+
+- Concise Plain 4.28: the closing line on what a bare "yes" accepts names a pull request as a step that can need its own ask, and that step is a numbered item by itself. One reply put a pull request in one item with a commit, a push and a new ticket, and offered a bare "yes" for every item.
+
+## loop 0.1.48 - 2026-12-09
+
+- `run.md` names the configuration as the source of the base branch only where the file read holds a `base` key. One record named the key as the source of a value that was the remote's default.
+- The run reads `.reimagine.json` and never changes it for its own use, and the permission statement and the report name a `checks` command that reads commits and not the working tree, which cannot fail on edits the run has not committed. One run's check read an empty range, and the run rewrote the entry in the file by a decision of its own.
+- `.reimagine.json` takes `instructions`, a list of sentences on how the work in the repository is to be done, which every run follows as lines of the repository's instruction files; an entry adds no approval and removes no question, step, review or check, and a value that is no list of strings ends the run `blocked`. Two runs followed such sentences from their requests, where text is read as work to build, and a run whose request left them out followed none.
+- Step 5 starts its triage with a read of each statement the diff adds or changes in a document about what the change does or leaves alone, against the code it describes. A design document said that a step changes one kind of entry only, nothing in the code enforced it, and no review raised it.
+
 ## rules 0.1.69 - 2026-12-09
 
 - The house rules say what "settle" asks for when the user says it and names an item: do everything within reach to close it now, say what is left and who it waits on, and stop only where a rule has the session ask or stop, in any section or file. Twelve requests used the word, and no rule said what it asks for.

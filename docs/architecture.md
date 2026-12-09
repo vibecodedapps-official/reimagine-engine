@@ -245,11 +245,12 @@ A reply that holds the host's line that an agent switched to a model because its
   "models": { "implementer": "sonnet", "reviewer": "opus", "fallback-reviewer": "sonnet", "reader": "haiku" },
   "base": "main",
   "draft": true,
-  "branch-prefix": "feature/"
+  "branch-prefix": "feature/",
+  "instructions": []
 }
 ```
 
-Every key is optional; the values shown are the defaults, except `checks`, `base` and `branch-prefix`, which are examples: without `base` the base branch is the remote's default, and the request's "base <branch>" wins over the key; with `branch-prefix` the predicted branch starts with its value in place of `fix/`, `feat/` or `work/`, and a bad value ends preflight `blocked` in a run that predicts the name (decision 468). `models` accepts only subagent model names and never changes the risk floor or the step 5 role.
+Every key is optional; the values shown are the defaults, except `checks`, `base` and `branch-prefix`, which are examples: without `base` the base branch is the remote's default, and the request's "base <branch>" wins over the key; with `branch-prefix` the predicted branch starts with its value in place of `fix/`, `feat/` or `work/`, and a bad value ends preflight `blocked` in a run that predicts the name (decision 468). `models` accepts only subagent model names and never changes the risk floor or the step 5 role. `instructions` holds sentences on how the work in the repository is to be done, which every run follows as lines of the repository's instruction files and which approve nothing; the run reads the file and never changes it for its own use (decision 476).
 
 ### Budgets, rounds, risk
 

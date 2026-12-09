@@ -63,10 +63,10 @@ When a file marked skip-worktree or assume-unchanged differs from its committed 
 
 ## The handoff and the manifest
 
-When a run makes a commit of its own, it also writes `handoff.md` and `audit-manifest.json` in the record. The manifest is what `/audit:run` reads. Its `tickets` name a GitHub issue by its id and an Azure DevOps or Salesforce ticket as an export the loop writes beside it, and leave out a file or text input. Its `reviews` key holds the level of the final review and its findings by bucket.
+When a run makes a commit of its own, it also writes `handoff.md` and `audit-manifest.json` in the record. The manifest is what `/audit:run` reads. Its `tickets` name a GitHub issue by its id and an Azure DevOps or Salesforce ticket as an export the loop writes beside it, and leave out a file or text input. A bundle's `checks` holds the commands of the run's local checks in that repository, which the gate takes as its own checks when it is given the manifest. Its `reviews` key holds the level of the final review and its findings by bucket.
 
 ```
-{"bundles":[{"repo":"<absolute path>","pr":"github:<owner>/<repo>#<n>","tickets":["<ticket id>"]},{"repo":"<absolute path>","branch":"<branch>","base":"<remote>/<base branch>","tickets":["<ticket id>"]}],"claims":["<absolute path of handoff.md>"],"reviews":{"level":"<level>","fixed":[{"file":"<repository-relative path>","summary":"<one line>"}],"deferred":[{"file":"<repository-relative path>","summary":"<one line>"}],"rejected":[{"file":"<repository-relative path>","summary":"<one line>"}]}}
+{"bundles":[{"repo":"<absolute path>","pr":"github:<owner>/<repo>#<n>","tickets":["<ticket id>"],"checks":["<command>"]},{"repo":"<absolute path>","branch":"<branch>","base":"<remote>/<base branch>","tickets":["<ticket id>"],"checks":["<command>"]}],"claims":["<absolute path of handoff.md>"],"reviews":{"level":"<level>","fixed":[{"file":"<repository-relative path>","summary":"<one line>"}],"deferred":[{"file":"<repository-relative path>","summary":"<one line>"}],"rejected":[{"file":"<repository-relative path>","summary":"<one line>"}]}}
 ```
 
 When the run wrote the handoff and the change has 500 or more changed lines, the report suggests `/gate the manifest` on the run's `audit-manifest.json` first, and `/audit:run` after it; the command needs the gate plugin.

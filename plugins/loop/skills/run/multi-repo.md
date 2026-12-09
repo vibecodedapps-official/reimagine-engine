@@ -10,7 +10,7 @@ The primary is the `<checkout>` of Step 0, Primary checkout (the toplevel of the
 
 **Commands.** Run git as `git -C <path>`. Run `gh` with `-R`, or inside the checkout in one Bash call as `cd <path> && <command>`. `gh api` takes no `-R`: for an additional repository, write its owner and name in the endpoint in place of `{owner}/{repo}` (for example `repos/owner/app-infra/pulls/<n>`). Spell each API read out on one line with its endpoint and `--hostname <host>`.
 
-**Step 0.1.** Read the instruction files and the ask-first rules of every repository and union them. The permission statement lists each repository's push and pull request.
+**Step 0.1.** Read the instruction files and the ask-first rules of every repository and union them. The `instructions` entries are the primary's `.reimagine.json` alone and hold for the whole run. The permission statement lists each repository's push and pull request.
 
 **Steps 0.2 to 0.4.** Run each per repository, with its own base branch, base commit, start commit and planning snapshot. "base <branch>" and the `base` key set the primary's base alone; an additional repository takes its remote's default branch.
 

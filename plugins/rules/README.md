@@ -50,6 +50,8 @@ A draft for someone else, such as a reply, a ticket comment or an email, is chec
 
 The house rules have every session log what it learned about its rules and context: a rule or fact that was missing, a rule that was loaded and missed, and a rule that visibly worked. Each entry names the repository the session worked in, goes in a file named for the date in `feedback/` in the host's user config folder, which for Claude Code is `$CLAUDE_CONFIG_DIR`, else `~/.claude`, and ends with a `Recommended` section. Where loaded context names a log for these entries, the entry goes there instead. The session changes no rule to fix what it logged unless you ask.
 
+A subagent writes no entry: it gives it in its reply, and the session that launched it appends it, since a subagent does not hold the context that names the log.
+
 That directory is outside every repository, so a session in the default permission mode asks before its first write there. Under `~/.claude` it is a path the host protects: an allow rule in a settings file does not pre-approve the write, the prompt can offer to allow edits in that folder for the session, and the `dontAsk` mode denies the write. Under a config folder of another name, an `Edit` rule for the directory is yours to add. The plugin ships no reader of the logs: they are yours to read.
 
 ## Outbound check

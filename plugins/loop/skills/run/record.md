@@ -37,7 +37,9 @@ All names are relative to the record directory. Times in every file are copied f
 
 The bodies, comment texts and ticket records (`pr-body*.md`, `comment-<n>.md`, `ticket-*.md`, `record-*.md`, `item-*.md`) are never committed.
 
-Every record file that holds prose, `inputs.md`, `plan.md`, `run.md` and `report.md` among them, is written and appended with the Write and Edit tools, never by a shell command: a command that carries a record's text can be refused as a post, and a refused call ends the run `blocked` (SKILL.md, Approval scope, rule 3).
+Every record file that holds prose, `inputs.md`, `plan.md`, `run.md` and `report.md` among them, is written and appended with the Write and Edit tools, never by a shell command, a script or a one-line program of the run's own: a command that carries a record's text can be refused as a post, and each one may prompt. An append is an Edit that puts the new text after the file's last line. The snapshot and patch files hold git output and are written by their commands.
+
+A refused shell call, one that runs a script the run wrote for it included, whose only effect would have been to write text into one of those prose files or into `steps.json` ends no run `blocked` (SKILL.md, Approval scope, rule 3): these files belong to the Write and Edit tools, so making the write with them is no route around the refusal. The run makes it so, after the question that an instruction file's rule on refused calls asks for, where one does, a non-yes to which is a denial; it sends no such write through the shell again and logs the refused call in `run.md`. The `mv` of `steps.json` is no such write, and a refused `mv`, or a write these tools are refused, is a denial. `steps.json` is written as item 8 of its section says.
 
 No run rewrites a file a prior run wrote, except `steps.json`, `plan.md`, `inputs.md` and `run.md` (the last three appended), and `report.md`, `handoff.md`, `audit-manifest.json`, the exports and the files under `scratch/` (rewritten). The counters keep `pre-<n>` (which `post-<n>` shares with its call), `comment-<n>` and `text-<k>` apart. The other per-run files (`diff*.patch`, `pr-body*.md`, `ticket-*.md`, `record-*.md`, `item-*.md`) take a run suffix from run 2 on: `-run<n>` before the extension, with `<n>` the run's number, as in `diff-run2.patch`, `pr-body-run2.md`, `pr-body-app-infra-run2.md`, `ticket-68-run2.md` and `item-2-record-run2.md`. Within one run, a later write of the same file replaces it.
 
@@ -49,14 +51,15 @@ No run rewrites a file a prior run wrote, except `steps.json`, `plan.md`, `input
 - Each prompt and its answer, with the times before and after.
 - The checks discovered, each with its source and its baseline result.
 - Every edit made after Step 5.1's last full check run.
-- The Step 5 pass and each CI repair pass: the reviewer (`code-review` with its level and range, or the `opus` stand-in with its patch file and `effort`), the documents read at 5.3, every finding with its bucket (`fix`, `defer` or `reject`) and its reason, the fix batch with the result of the read, and each fix restored and deferred.
+- The Step 5 pass and each CI repair pass: the reviewer (`code-review` with its level and range, or the `opus` stand-in with its patch file and `effort`), the documents read and the search made at 5.3, every finding with its bucket (`fix`, `defer` or `reject`) and its reason, the fix batch with the result of the read, and each fix restored and deferred.
 - Every reviewer swap with its reason, every call the host finished on another model, and the implementer per slice.
 - The risk floor at each judgment, with the trigger that applied, and the Step 5 level, and each thing found that the change creates in order to remove it later, with what allows the removal and the release it must come after (`risk.md`, Risk floor).
-- Every decision: the choice, the reason, the options weighed with why each was rejected, who decided (`user`, `plan confirmation`, `review` or `run`), and where it was published.
+- Every decision: the choice, the reason, the options weighed with why each was rejected, who decided (`user`, `plan confirmation`, `review` or `run`), and where it was published. A point the request states as settled against a ticket's own text (`steps/1-plan.md`, 1.4) is `run`'s until an answer of the user's to a question of the run settles it, and a yes to the plan settles none of them: only its numbered answer does (`steps/4-build.md`, 3.6).
 - Each commit the run made (slice commits, the snapshot commit, CI repairs), as a line `- commit <full sha> <subject>`. A later run tells the loop's own commits from foreign ones by these lines alone.
 - Each pull request the run opened, whose body it edited, or on which it commented, with the file it posted, and each ticket it commented on, with its file.
 - Each open item with its outcome and evidence (`tickets.md`). Each ticket the run filed, commented on or attached a record to, as one line, written when its filing or comment returns and again when its attach does, `- ticket <ref> <new | existing | source> artifact <number | none>: <one line>`; a later run reuses the ticket and the artifact number by the latest line for a ticket. A draft is a line `- draft <file>: <one line>`.
 - The budget in force and every change to it, and every time taken from `date`.
+- Each shell write to the record that was refused, with the tool that made the write in its place.
 
 ## steps.json
 
@@ -90,7 +93,7 @@ No run rewrites a file a prior run wrote, except `steps.json`, `plan.md`, `input
    - `"5"`, `"6"` and `"7"`: `plan.md`, by its hash, and `head`, the output of `git rev-parse HEAD` in the checkout in use.
 6. Write an entry as `running`, with its inputs, when the step starts. Write it `complete` only after every output exists. Mark a step you do not take `skipped` (Step 7 in a plan-only run, for example). Mark a step that ended without its outputs `failed`. A step reused by Reuse and resume keeps its entry as it is.
 7. In Step 0 the entry is written at the end of 0.5, once `inputs.md` exists, and marked `complete` at 0.6.
-8. Every write goes to `<record>/steps.json.tmp` and is moved over `steps.json` with `mv <tmp> <file>`, with no flags (a flag makes the host ask) and both as absolute paths. Write the whole file each time, keeping every entry you did not change.
+8. Every write goes to `<record>/steps.json.tmp` and is moved over `steps.json` with `mv <tmp> <file>`, with no flags (a flag makes the host ask) and both as absolute paths. Write the whole file each time with the Write tool, keeping every entry you did not change: the `mv` is the one shell command that touches the file, and no command, script or helper of the run's own changes a field of it.
 9. Only you write `steps.json`; an implementer never does.
 10. `recover` is the first key and holds the sentence the example shows, word for word. Every write keeps it. It sends a session that opens this file without that section in mind to Compaction recovery in SKILL.md, which alone names the reads.
 

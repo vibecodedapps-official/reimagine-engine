@@ -95,7 +95,8 @@ const DOC_CAPS = [
   { file: 'docs/requirements.md', words: 300, above: 437 },
   { file: 'docs/decisions.md', words: 600, above: 480 },
 ];
-// A release dated from this day on holds its bullets under one of the kinds, each within the README's block cap.
+// A release dated from this day on, and what is unreleased, holds nothing but bullets under one of the kinds, each
+// within the README's block cap.
 const CHANGELOG_FORM_FROM = '2026-12-11';
 const CHANGELOG_KINDS = ['Added', 'Changed', 'Fixed', 'Removed', 'Moved'];
 
@@ -815,7 +816,7 @@ function changelogFailures(ctx) {
     if (line.startsWith('## ')) {
       close();
       const m = HEADING.exec(line);
-      formed = m !== null && m[3] >= CHANGELOG_FORM_FROM;
+      formed = line === '## Unreleased' || (m !== null && m[3] >= CHANGELOG_FORM_FROM);
       kind = false;
       return;
     }
@@ -830,8 +831,15 @@ function changelogFailures(ctx) {
       close();
       if (!kind) out.push(`CHANGELOG.md:${i + 1}: a bullet under no heading ${kindList}`);
       bullet = { n: i + 1, words: 0 };
-    } else if (!line.trim()) close();
-    if (bullet) bullet.words += wordCount(line);
+    } else if (!line.trim()) {
+      close();
+      return;
+    } else if (!bullet || !/^\s/.test(line)) {
+      close();
+      out.push(`CHANGELOG.md:${i + 1}: a line that is no bullet under a kind`);
+      return;
+    }
+    bullet.words += wordCount(line);
   });
   close();
   if (!ctx.isWork || ctx.shallow) return out;

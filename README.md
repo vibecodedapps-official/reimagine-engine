@@ -4,7 +4,7 @@
 
 A suite of eight Claude Code plugins, built on three ideas: achieve more with less; say how, not what; take work from development to production in bulk.
 
-- `rules`: one block of working rules in your `CLAUDE.md` that every session loads, covering when to ask, how to test and what done means; plus the Concise Plain output style, a refactor review and a handoff prompt skill.
+- `rules`: one block of working rules in your `CLAUDE.md` that every session loads, covering when to ask, how to test and what done means; plus the Concise Plain output style, a refactor review, a handoff prompt skill, a check on drafts and a skill for documents other people read.
 - `loop`: plan, build, review and publish a bundle of tickets as one reviewed pull request per repository, resuming on the same branch when run again.
 - `audit`: a read-only, adversarial audit of finished pull requests that stops at a report, with an act step for approved items.
 - `gate`: code-review passes over a pull request, several, or a loop manifest, fixing what each pass finds until a pass finds nothing left to fix.
@@ -105,14 +105,14 @@ Terms the READMEs use, in the order of the alphabet. Each plugin's README has th
 - Catalog: the file `.claude-plugin/marketplace.json`, which lists the suite's plugins and their versions.
 - Final review: the step of a loop run that reviews the whole change once more with Claude Code's `code-review`, after every slice is built and reviewed.
 - House rules: the block of working rules that `rules` writes into your `CLAUDE.md`.
-- Hub: a repository's root `CLAUDE.md`, kept short by primer: what the repository is, its commands and its constraints. A spoke was a document the retired `repo-docs` had the hub point to.
+- Hub: a repository's root `CLAUDE.md`, or its root `AGENTS.md` where it keeps one, kept short by primer: what the repository is, its commands and its constraints. A spoke was a document the retired `repo-docs` had the hub point to.
 - Layer: one file of context that primer's `local` profile gives each session at its start, kept outside the repository.
 - Manifest: `audit-manifest.json`, the file a loop run writes that lists its bundles, tickets, checks and review results. The gate and the audit take it as input. Under Development the word means a plugin's `plugin.json`.
 - Reading block: the few lines a loop, gate, audit or review run prints before it does anything, saying how it read your request.
 - Record: the folder under `.reimagine/` that a loop or gate run keeps for its branch, never committed. A later run on the same branch reads it and continues.
 - Risk floor: the loop's rule that a change to auth, permissions, a schema or migration, row-level security, data access or a public API is reviewed at effort `high` or above, whatever the request says.
-- Slice: one part of a loop run's plan with its own files, built by one subagent and reviewed by itself.
-- Store: the folder outside your repositories where primer's `local` profile keeps the layers.
+- Slice: one part of a loop run's plan with its own files, built by one subagent and given a review of its own.
+- Store: the folder where primer's `local` profile keeps the layers and what goes with them, by default under your config folder.
 - Verdict: the state a gate run ends in, such as `pass`. The audit's report gives a verdict of its own.
 
 ## Propose a change

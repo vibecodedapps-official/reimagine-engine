@@ -460,12 +460,17 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     bump(dir, 'rules');
   }, 1, ['CHANGELOG.md:7: heading Notes is not ### Added, ### Changed, ### Fixed, ### Removed or ### Moved']);
   negative('R441: CHANGELOG.md:<line>: a bullet over the 120-word cap', (dir) => {
-    put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n### Fixed\n\n- ' + 'w '.repeat(120), ...headings.slice(1)]));
+    put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n### Fixed\n\n- ' + 'w '.repeat(60) + '\n  ' + 'w '.repeat(60), ...headings.slice(1)]));
     append(dir, 'plugins/rules/README.md', '\nMore.\n');
     bump(dir, 'rules');
   }, 1, ['CHANGELOG.md:9: a bullet of 121 words, over the 120-word cap']);
-  positive('R441: a bullet at 120 words under a kind passes, and a release before 2026-12-11 keeps its form', (dir) => {
-    put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n### Fixed\n\n- ' + 'w '.repeat(119), ...headings.slice(1, 5), headings[5] + '\n\n- ' + 'w '.repeat(200)]));
+  negative('R441: CHANGELOG.md:<line>: a line that is no bullet under a kind', (dir) => {
+    put(dir, 'CHANGELOG.md', changelog(['## Unreleased\n\n### Fixed\n\nA paragraph.', '## rules 0.1.0-alpha.2 - 2026-12-11\n\n### Fixed\n\n- A change.\n\n  More on it.', ...headings.slice(1)]));
+    append(dir, 'plugins/rules/README.md', '\nMore.\n');
+    bump(dir, 'rules');
+  }, 2, ['CHANGELOG.md:7: a line that is no bullet under a kind', 'CHANGELOG.md:15: a line that is no bullet under a kind']);
+  positive('R441: a bullet at the cap passes, wrapped or not, and a release before 2026-12-11 keeps its form', (dir) => {
+    put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n### Fixed\n\n- ' + 'w '.repeat(119) + '\n- ' + 'w '.repeat(60) + '\n  ' + 'w '.repeat(59), ...headings.slice(1, 5), headings[5] + '\n\n- ' + 'w '.repeat(200)]));
     append(dir, 'plugins/rules/README.md', '\nMore.\n');
     bump(dir, 'rules');
   });

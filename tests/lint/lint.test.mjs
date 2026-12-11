@@ -447,8 +447,8 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     put(dir, 'docs/architecture.md', '# Architecture\n\nThe document runs to at most 18,000 words.\n\n' + 'w '.repeat(17990) + '\n');
   });
   negative('R440: <document>:<line>: entry <n> over its cap', (dir) => {
-    put(dir, 'docs/decisions.md', '# Decisions\n\nA decision numbered above 480 runs to at most 600 words.\n\n480. ' + 'w '.repeat(700) + '\n481. ' + 'w '.repeat(600) + '\n482. ' + 'w '.repeat(599) + '\n');
-  }, 1, ['docs/decisions.md:6: entry 481 of 601 words, over its cap of 600']);
+    put(dir, 'docs/decisions.md', '# Decisions\n\nA decision numbered above 480 runs to at most 600 words.\n\n480. ' + 'w '.repeat(700) + '\n481. ' + 'w '.repeat(600) + '\n482. ' + 'w '.repeat(599) + '\n483. ' + 'w '.repeat(300) + '\n\n    ' + 'w '.repeat(300) + '\n## Next\n\n' + 'w '.repeat(700) + '\n');
+  }, 2, ['docs/decisions.md:6: entry 481 of 601 words, over its cap of 600', 'docs/decisions.md:8: entry 483 of 601 words, over its cap of 600']);
   negative('R441: CHANGELOG.md:<line>: a bullet under no kind', (dir) => {
     put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n- A change.', ...headings.slice(1)]));
     append(dir, 'plugins/rules/README.md', '\nMore.\n');

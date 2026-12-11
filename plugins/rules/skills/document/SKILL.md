@@ -24,7 +24,7 @@ Keep the text as it stood before your first edit.
 
 ## Before each version is shown
 
-Do each step yourself. Telling the owner to do one is not doing it.
+Do each step yourself. Telling the owner to do one is not doing it. For a revision, the steps cover what this version adds or changes, with the section around it, and the reader gets those parts.
 
 1. Sweep the text against each line under Writing and against the project's own writing rules.
 2. A shortened text adds no claim. Read each scope word, count, ratio and statement about another file again at its source.

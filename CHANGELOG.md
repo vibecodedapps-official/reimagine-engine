@@ -8,7 +8,7 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 
 ### Added
 
-- The skill `/rules:document`, for a document other people will read. The session settles the reader and a length budget before the first draft. Before it shows a version, it checks the text itself. A separate reader compares a new document or a cut against the text as it stood, and the reply gives the measured length (decision 481).
+- The skill `/rules:document`, for a document other people will read. The session settles the reader and a length budget before the first draft. Before it shows a version, it checks the text itself and gives the measured length. For a new document or a cut it launches an agent as a separate reader. For a cut, that reader compares the new text with the text as it stood (decision 481).
 
 ## rules 0.1.72 - 2026-12-10
 

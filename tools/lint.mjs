@@ -429,12 +429,21 @@ function documentFailures(ctx) {
       if (words > cap) out.push(`${file}: ${words} words, over its cap of ${cap}`);
       continue;
     }
+    // An entry runs to the next line that starts at the margin, so an indented table under it counts.
+    let entry = null;
+    const close = () => {
+      if (entry && entry.words > cap) out.push(`${file}:${entry.n}: entry ${entry.id} of ${entry.words} words, over its cap of ${cap}`);
+      entry = null;
+    };
     lines.forEach((line, i) => {
       const n = /^(\d+)\. /.exec(line);
-      if (!n || Number(n[1]) <= above) return;
-      const words = wordCount(line);
-      if (words > cap) out.push(`${file}:${i + 1}: entry ${n[1]} of ${words} words, over its cap of ${cap}`);
+      if (n) {
+        close();
+        if (Number(n[1]) > above) entry = { n: i + 1, id: n[1], words: 0 };
+      } else if (/^\S/.test(line)) close();
+      if (entry) entry.words += wordCount(line);
     });
+    close();
   }
   return out;
 }

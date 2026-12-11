@@ -434,6 +434,42 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     put(dir, 'README.md', 'w '.repeat(120) + '\n\n' + read(dir, 'README.md'));
   });
 
+  negative('R440: <document>: its first five lines do not state its cap', (dir) => {
+    edit(dir, 'docs/architecture.md', 'at most 18,000 words', 'at most 19,000 words');
+  }, 1, ['docs/architecture.md: its first five lines do not say "at most 18,000 words"']);
+  negative('R440: <document>: its first five lines do not state the cap of an entry', (dir) => {
+    edit(dir, 'docs/decisions.md', 'numbered above 480 runs to at most 600 words', 'numbered above 490 runs to at most 600 words');
+  }, 1, ['docs/decisions.md: its first five lines do not say "numbered above 480 runs to at most 600 words"']);
+  negative('R440: <document>: <n> words, over its cap', (dir) => {
+    put(dir, 'docs/architecture.md', '# Architecture\n\nThe document runs to at most 18,000 words.\n\n' + 'w '.repeat(17991) + '\n');
+  }, 1, ['docs/architecture.md: 18001 words, over its cap of 18000']);
+  positive('R440: a document at its cap passes', (dir) => {
+    put(dir, 'docs/architecture.md', '# Architecture\n\nThe document runs to at most 18,000 words.\n\n' + 'w '.repeat(17990) + '\n');
+  });
+  negative('R440: <document>:<line>: entry <n> over its cap', (dir) => {
+    put(dir, 'docs/decisions.md', '# Decisions\n\nA decision numbered above 480 runs to at most 600 words.\n\n480. ' + 'w '.repeat(700) + '\n481. ' + 'w '.repeat(600) + '\n482. ' + 'w '.repeat(599) + '\n');
+  }, 1, ['docs/decisions.md:6: entry 481 of 601 words, over its cap of 600']);
+  negative('R441: CHANGELOG.md:<line>: a bullet under no kind', (dir) => {
+    put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n- A change.', ...headings.slice(1)]));
+    append(dir, 'plugins/rules/README.md', '\nMore.\n');
+    bump(dir, 'rules');
+  }, 1, ['CHANGELOG.md:7: a bullet under no heading ### Added, ### Changed, ### Fixed, ### Removed or ### Moved']);
+  negative('R441: CHANGELOG.md:<line>: a heading that is no kind', (dir) => {
+    put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n### Notes\n\n- A change.', ...headings.slice(1)]));
+    append(dir, 'plugins/rules/README.md', '\nMore.\n');
+    bump(dir, 'rules');
+  }, 1, ['CHANGELOG.md:7: heading Notes is not ### Added, ### Changed, ### Fixed, ### Removed or ### Moved']);
+  negative('R441: CHANGELOG.md:<line>: a bullet over the 120-word cap', (dir) => {
+    put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n### Fixed\n\n- ' + 'w '.repeat(120), ...headings.slice(1)]));
+    append(dir, 'plugins/rules/README.md', '\nMore.\n');
+    bump(dir, 'rules');
+  }, 1, ['CHANGELOG.md:9: a bullet of 121 words, over the 120-word cap']);
+  positive('R441: a bullet at 120 words under a kind passes, and a release before 2026-12-11 keeps its form', (dir) => {
+    put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n### Fixed\n\n- ' + 'w '.repeat(119), ...headings.slice(1, 5), headings[5] + '\n\n- ' + 'w '.repeat(200)]));
+    append(dir, 'plugins/rules/README.md', '\nMore.\n');
+    bump(dir, 'rules');
+  });
+
   negative('R39: <file>: frontmatter lacks disable-model-invocation: true', (dir) => {
     edit(dir, 'plugins/rules/skills/rules/SKILL.md', 'disable-model-invocation: true\n', '');
     bump(dir, 'rules');

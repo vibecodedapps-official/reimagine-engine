@@ -1,6 +1,6 @@
 # Architecture
 
-The requirements are in requirements.md and win where the two disagree. A fact marked "verified" was read from the host's documentation or observed in a spike recorded in decisions.md.
+Read by whoever changes a plugin, the release or the tooling, to see how the parts work together before reading the code. The document runs to at most 18,000 words. The requirements are in requirements.md and win where the two disagree. A fact marked "verified" was read from the host's documentation or observed in a spike recorded in decisions.md.
 
 ## Shape
 

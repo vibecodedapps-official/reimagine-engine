@@ -1,5 +1,7 @@
 # reimagine-engine
 
+<!-- Reader: a person deciding whether to install the suite, and a user of it. They come to see what each plugin does, how to install, update and remove it, and what its terms mean. Cap: at most 2,600 words, and no paragraph, list item or table row over 120. -->
+
 A suite of eight Claude Code plugins, built on three ideas: achieve more with less; say how, not what; take work from development to production in bulk.
 
 - `rules`: one block of working rules in your `CLAUDE.md` that every session loads, covering when to ask, how to test and what done means; plus the Concise Plain output style, a refactor review and a handoff prompt skill.
@@ -45,6 +47,7 @@ Each plugin works alone. After installing `rules`, run `/rules` (also reachable 
 - Rules refactor: run `/rules:refactor` in a repository for a read-only review of the whole tree against the house rules, grouped into bundles; on your yes it writes one ticket file per bundle and prints the `reimagine loop` line for each.
 - Handoff prompt: ask for a handoff prompt, or run `/rules:handoff-prompt`, to get a prompt that carries this session's work to a later one, from a summary or a single idea, for you to paste.
 - Draft check: a session that writes a message for someone else runs `/rules:draft` on the finished text before it shows it; the skill strikes detail no reader will use and verifies what the draft states.
+- Document check: a session that writes or reworks a document other people will read runs `/rules:document`. It settles the reader and a length budget first, and checks each version before it shows it, with a separate reader for a new document or a cut.
 - Reimagine: type `/reimagine` followed by ticket ids, `PR 73`, a branch name or words for new work, or nothing for the current branch. It shows what the loop, the gate and the audit recorded on this machine for that change and asks which stage to start, the recommended one first, each with what its start approves and what it may cost; then it starts that one stage. Type the same line again for the next stage. See `plugins/reimagine/README.md` for the table of states.
 - Loop: say `reimagine loop #12 and #15` or `run the loop on AB#4567, plan only`, or type `/loop:run` followed by the same words. There are no flags; the skill prints how it read your request before it does anything. The bare `/loop` is Claude Code's own interval skill, not this one.
 - Audit: say `reimagine audit PR 123 and 124 in app, tickets AB#4567 and AB#4580`, or pass the manifest a loop run wrote.
@@ -93,6 +96,24 @@ Run `/rules --remove` first if you want the block out of your `CLAUDE.md`; it gi
 Uninstalling a plugin from the last scope that holds it also deletes its data directory and what the plugin keeps there, such as the audit's run registry and runs, review's records and guard's denial record. `claude plugin uninstall --keep-data <plugin>@reimagine-engine`, from a shell, keeps the directory.
 
 Guard leaves the copies that each change to an existing settings file made, named like that file with `.reimagine-backup-<YYYYMMDDHHMMSS>` added (the name of its target, when `settings.json` is a symbolic link), beside it, and the list file `reimagine-guard.json` while the list still holds a repository; delete them by hand if you want them gone. Review leaves, in each clone it reviewed, the refs under `refs/reimagine/review/` and the entry of its scratch worktree, unless the commands a run listed removed them; `git update-ref -d <ref>` for each ref that `git for-each-ref refs/reimagine/review` lists, and `git worktree prune`, remove them by hand.
+
+## Glossary
+
+Terms the READMEs use, in the order of the alphabet. Each plugin's README has the detail.
+
+- Bundle: for the loop, the tickets one run ships as one reviewed pull request per repository; in a manifest, one pull request or branch of one repository with its tickets; for `/rules:refactor`, one group of findings sized for one loop run.
+- Catalog: the file `.claude-plugin/marketplace.json`, which lists the suite's plugins and their versions.
+- Final review: the step of a loop run that reviews the whole change once more with Claude Code's `code-review`, after every slice is built and reviewed.
+- House rules: the block of working rules that `rules` writes into your `CLAUDE.md`.
+- Hub: a repository's root `CLAUDE.md`, kept short by primer: what the repository is, its commands and its constraints. A spoke was a document the retired `repo-docs` had the hub point to.
+- Layer: one file of context that primer's `local` profile gives each session at its start, kept outside the repository.
+- Manifest: `audit-manifest.json`, the file a loop run writes that lists its bundles, tickets, checks and review results. The gate and the audit take it as input. Under Development the word means a plugin's `plugin.json`.
+- Reading block: the few lines a loop, gate, audit or review run prints before it does anything, saying how it read your request.
+- Record: the folder under `.reimagine/` that a loop or gate run keeps for its branch, never committed. A later run on the same branch reads it and continues.
+- Risk floor: the loop's rule that a change to auth, permissions, a schema or migration, row-level security, data access or a public API is reviewed at effort `high` or above, whatever the request says.
+- Slice: one part of a loop run's plan with its own files, built by one subagent and reviewed by itself.
+- Store: the folder outside your repositories where primer's `local` profile keeps the layers.
+- Verdict: the state a gate run ends in, such as `pass`. The audit's report gives a verdict of its own.
 
 ## Propose a change
 

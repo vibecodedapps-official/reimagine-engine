@@ -1,6 +1,6 @@
 # Architecture
 
-The requirements are in requirements.md and win where the two disagree. A fact marked "verified" was read from the host's documentation or observed in a spike recorded in decisions.md.
+Read by whoever changes a plugin, the release or the tooling, to see how the parts work together before reading the code. The document runs to at most 18,000 words. The requirements are in requirements.md and win where the two disagree. A fact marked "verified" was read from the host's documentation or observed in a spike recorded in decisions.md.
 
 ## Shape
 
@@ -36,7 +36,7 @@ reimagine-engine/
 
 | Plugin | Installs | Entry points | Scripts | Hooks | Version line |
 |---|---|---|---|---|---|
-| rules | house rules block, output style, a rule-driven refactor review, a handoff prompt skill, a draft skill | `/rules`, `/rules:refactor`, `/rules:handoff-prompt`, `/rules:draft`, prose "handoff prompt" and a request for a message to someone else | `scripts/rules.mjs`, `scripts/outbound.mjs`, `scripts/chain.mjs` | SessionStart `startup`; PreToolUse `Bash\|PowerShell\|mcp__.*` | own |
+| rules | house rules block, output style, a rule-driven refactor review, a handoff prompt skill, a draft skill, a document skill | `/rules`, `/rules:refactor`, `/rules:handoff-prompt`, `/rules:draft`, `/rules:document`, prose "handoff prompt", a request for a message to someone else and one for a document other people read | `scripts/rules.mjs`, `scripts/outbound.mjs`, `scripts/chain.mjs` | SessionStart `startup`; PreToolUse `Bash\|PowerShell\|mcp__.*` | own |
 | loop | the build loop | `/loop:run` (the skill itself), prose "reimagine loop" | none | none | own |
 | audit | the audit | `/audit:run`, `/audit:resume`, `/audit:act`, `/audit:handoff`, prose "reimagine audit" | twelve sh scripts | none | own |
 | gate | the review gate | `/gate` (the skill itself), prose "reimagine gate" | `scripts/findings.mjs`, `scripts/next.mjs`, `scripts/resume.mjs`, `scripts/split.mjs` | none | own |
@@ -110,6 +110,7 @@ plugins/rules/
   skills/refactor/SKILL.md       /rules:refactor; disable-model-invocation: true; reads core.md live; writes ticket files only on a yes
   skills/handoff-prompt/SKILL.md /rules:handoff-prompt; model-invocable; holds the handoff prompt's definition and one core.md item; reads none of the plugin's files; writes no file
   skills/draft/SKILL.md          /rules:draft; model-invocable; the check on a finished draft and the email form; reads none of the plugin's files
+  skills/document/SKILL.md       /rules:document; model-invocable; what is settled before a document's first draft and the steps before a version is shown; reads none of the plugin's files
   scripts/rules.mjs              status | plan [--adopt] [--options a,b] | apply <id> | remove | decline <id> | session-start
   scripts/outbound.mjs           the outbound check; reads the hook input on stdin
   scripts/chain.mjs              whether a command holds a push and is one plain git call; a module of outbound.mjs

@@ -1,6 +1,14 @@
 # Changelog
 
-One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
+<!-- Reader: a user of a plugin, deciding whether to update. They come to see what a release changes for them. For whoever writes an entry: a release gets a heading "## <plugin> <version> - <date>", newest first; from 2026-12-11 on a release holds only bullets, each one idea in sentences of at most 25 words and at most 120 words in all, under "### Added", "### Changed", "### Fixed", "### Removed" or "### Moved", and the failure behind a change goes to its decision in docs/decisions.md. -->
+
+One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
+
+## rules 0.1.73 - 2026-12-11
+
+### Added
+
+- The skill `/rules:document`, for a document other people will read. The session settles the reader and a length budget before the first draft. Before it shows a version, it checks the text itself and gives the measured length. For a new document or a cut it launches an agent as a separate reader. For a cut, that reader compares the new text with the text as it stood (decision 481).
 
 ## rules 0.1.72 - 2026-12-10
 

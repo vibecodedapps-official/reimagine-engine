@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Repository lint: checks the repository this file sits in and depends on nothing but node: built-ins.
 //   syntax and import rules for every .mjs, script budgets
-//   catalog and manifest consistency, README install lines and paragraph size, skill, style, hook and agent shapes
+//   catalog and manifest consistency, README install lines and paragraph size, the cap each document states,
+//   skill, style, hook and agent shapes
 //   ASCII, licenses, what a plugin may ship, executables and their tests, .gitattributes
 //   the chat block, the loop skill's supporting files, gh api spans, the audit plugin_version literals
-//   the tag rule, CHANGELOG headings, owner-specific strings
+//   the tag rule, CHANGELOG headings and the form of its entries, owner-specific strings
 // Usage: node tools/lint.mjs
 //   LINT_DENY_TOKENS=a,b node tools/lint.mjs   also fails on any file holding one of the tokens (case-insensitive)
 // Prints "lint: ok (<files> files, <plugins> plugins)" and exits 0, or "lint: N failure(s)", one "- <message>" per failure, and exits 1.
@@ -85,6 +86,19 @@ const OWN_ALLOW_RULE = [GUARD_SKILL, LOOP_SKILL, GATE_SKILL];
 const HEADING = new RegExp(`^## (${[...NAMES, ...RETIRED].join('|')}) (${SEMVER_CORE}) - (\\d{4}-\\d{2}-\\d{2})$`);
 const FENCE = /^\s*```/;
 const README_BLOCK_WORDS = 120;
+// The cap each document states in its first five lines: of the whole file, or of each entry numbered above the last
+// one written before the cap.
+const DOC_CAPS = [
+  { file: 'README.md', words: 2600 },
+  { file: 'docs/architecture.md', words: 18000 },
+  { file: 'docs/acceptance.md', words: 27000 },
+  { file: 'docs/requirements.md', words: 300, above: 437 },
+  { file: 'docs/decisions.md', words: 600, above: 480 },
+];
+// A release dated from this day on, and what is unreleased, holds nothing but bullets under one of the kinds, each
+// within the README's block cap.
+const CHANGELOG_FORM_FROM = '2026-12-11';
+const CHANGELOG_KINDS = ['Added', 'Changed', 'Fixed', 'Removed', 'Moved'];
 
 const ROOT_HOOKS = {
   hooks: {
@@ -164,6 +178,8 @@ function listEntries(value) {
   parts.push(body.slice(start));
   return parts.map((p) => unquote(p.trim())).filter(Boolean);
 }
+
+const wordCount = (text) => text.split(/\s+/).filter(Boolean).length;
 
 function outsideFences(text) {
   const out = [];
@@ -396,6 +412,38 @@ function readmeFailures(ctx) {
       last = n;
     }
     end();
+  }
+  return out;
+}
+
+function documentFailures(ctx) {
+  const out = [];
+  for (const { file, words: cap, above } of DOC_CAPS) {
+    const text = ctx.text(file) ?? '';
+    const lines = text.split('\n');
+    const top = lines.slice(0, 5).join('\n');
+    const stated = `${above === undefined ? '' : `numbered above ${above} runs to `}at most ${cap.toLocaleString('en-US')} words`;
+    if (!top.includes(stated)) out.push(`${file}: its first five lines do not say "${stated}"`);
+    if (above === undefined) {
+      const words = wordCount(text);
+      if (words > cap) out.push(`${file}: ${words} words, over its cap of ${cap}`);
+      continue;
+    }
+    // An entry runs to the next line that starts at the margin, so an indented table under it counts.
+    let entry = null;
+    const close = () => {
+      if (entry && entry.words > cap) out.push(`${file}:${entry.n}: entry ${entry.id} of ${entry.words} words, over its cap of ${cap}`);
+      entry = null;
+    };
+    lines.forEach((line, i) => {
+      const n = /^(\d+)\. /.exec(line);
+      if (n) {
+        close();
+        if (Number(n[1]) > above) entry = { n: i + 1, id: n[1], words: 0 };
+      } else if (/^\S/.test(line)) close();
+      if (entry) entry.words += wordCount(line);
+    });
+    close();
   }
   return out;
 }
@@ -764,6 +812,45 @@ function changelogFailures(ctx) {
     above = h;
     headings.push(h);
   });
+  const kinds = CHANGELOG_KINDS.map((k) => `### ${k}`);
+  const kindList = `${kinds.slice(0, -1).join(', ')} or ${kinds.at(-1)}`;
+  let formed = false;
+  let kind = false;
+  let bullet = null;
+  const close = () => {
+    if (bullet && bullet.words > README_BLOCK_WORDS) out.push(`CHANGELOG.md:${bullet.n}: a bullet of ${bullet.words} words, over the ${README_BLOCK_WORDS}-word cap`);
+    bullet = null;
+  };
+  lines.forEach((line, i) => {
+    if (line.startsWith('## ')) {
+      close();
+      const m = HEADING.exec(line);
+      formed = line === '## Unreleased' || (m !== null && m[3] >= CHANGELOG_FORM_FROM);
+      kind = false;
+      return;
+    }
+    if (!formed) return;
+    if (line.startsWith('### ')) {
+      close();
+      if (!kinds.includes(line.trim())) out.push(`CHANGELOG.md:${i + 1}: heading ${line.slice(4).trim()} is not ${kindList}`);
+      kind = true;
+      return;
+    }
+    if (line.startsWith('- ')) {
+      close();
+      if (!kind) out.push(`CHANGELOG.md:${i + 1}: a bullet under no heading ${kindList}`);
+      bullet = { n: i + 1, words: 0 };
+    } else if (!line.trim()) {
+      close();
+      return;
+    } else if (!bullet || !/^\s/.test(line)) {
+      close();
+      out.push(`CHANGELOG.md:${i + 1}: a line that is no bullet under a kind`);
+      return;
+    }
+    bullet.words += wordCount(line);
+  });
+  close();
   if (!ctx.isWork || ctx.shallow) return out;
 
   for (const p of ctx.plugins) {
@@ -842,6 +929,7 @@ async function main() {
     ...budgetFailures(ctx),
     ...catalogFailures(ctx),
     ...readmeFailures(ctx),
+    ...documentFailures(ctx),
     ...skillFailures(ctx),
     ...hookFailures(ctx),
     ...fileFailures(ctx),

@@ -2,6 +2,22 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.71 - 2026-12-10
+
+- A subagent gives its feedback entry in its reply, whatever it may write, and the session that launched it appends it. A launched agent that could write its own files made the default log folder and wrote an entry there, where the session's context named another log.
+
+## loop 0.1.49 - 2026-12-10
+
+- From the echo line on a request is built by the run or not at all, and a branch checked out in another worktree has no fourth way around: the run ends `blocked`. A session left the skill at the continue check and built the second item of its request by hand, with no plan, review or record.
+- Where the request states as settled a point that an input's own text holds open, the record holds both texts and logs the decision as the run's; a plan confirmation asks it as a numbered question that a yes to the plan does not answer, and any other run carries it as a decision for the user. One point waiting on a decision was built as the request stated it and recorded as decided by the user.
+- The run never raises its own budget. A final plan whose estimate does not fit it is a numbered question at the plan confirmation, with no value filled in, or ends the run `stopped` with the budget phrase in its rerun text; a field that comes back blank is asked again once and changes nothing. One run read a blank field as the default its form showed and ran for twice its budget.
+- A refused shell call that would only have written text into a prose file of the record or into `steps.json` no longer ends the run `blocked`: the run makes the write with the file tools, and `record.md` rules out scripts and one-line programs for those files. Three builds wrote record files through the shell, and one that was refused asked and went on where the rule said `blocked`.
+- A reply of the plan reviewer that held a blocking objection always gets another round, and Step 3 is not written `complete` after such a last reply. Two builds completed the step after applying the objections with no further review.
+- A bug whose cause could not be traced leaves its input `blocked` or `partial`, and the plan reviewer is asked for the path from cause to failure; a run with no input left to build ends `stopped`. One build planned a fix on a cause its plan said was not found in the code.
+- Step 5.3 searches every repository of the run for callers and tests of a behavior the change reverses or removes, sets a finding against the recorded instruction lines before it defers it, and routes a fix in a file no slice owns to the slice it follows from; a fix to a document goes through its implementer. A scenario outside the changed paths still used the retired method, and a finding on missing tests was deferred against a recorded line that asks for them.
+- Every brief says that an agent writes no file but its output, gives a log entry in its reply, and uses no account or profile but the one in force. One launched agent read the identity of four other cloud profiles, and one wrote a log entry into the user's configuration.
+- The run's entry in `steps.json` is closed before the report is printed. One record still said `running` beside a report that gave the end state.
+
 ## rules 0.1.70 - 2026-12-09
 
 - Concise Plain 4.28: the closing line on what a bare "yes" accepts names a pull request as a step that can need its own ask, and that step is a numbered item by itself. One reply put a pull request in one item with a commit, a push and a new ticket, and offered a bare "yes" for every item.

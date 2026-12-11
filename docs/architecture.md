@@ -109,7 +109,7 @@ plugins/rules/
   skills/rules/SKILL.md          /rules; disable-model-invocation: true
   skills/refactor/SKILL.md       /rules:refactor; disable-model-invocation: true; reads core.md live; writes ticket files only on a yes
   skills/handoff-prompt/SKILL.md /rules:handoff-prompt; model-invocable; holds the handoff prompt's definition and one core.md item; reads none of the plugin's files; writes no file
-  skills/draft/SKILL.md          /rules:draft; model-invocable; the check on a finished draft and the email form; reads none of the plugin's files
+  skills/draft/SKILL.md          /rules:draft; model-invocable; the reader of a draft, the check on each version and the email form; reads none of the plugin's files
   skills/document/SKILL.md       /rules:document; model-invocable; what is settled before a document's first draft and the steps before a version is shown; reads none of the plugin's files
   scripts/rules.mjs              status | plan [--adopt] [--options a,b] | apply <id> | remove | decline <id> | session-start
   scripts/outbound.mjs           the outbound check; reads the hook input on stdin
@@ -177,7 +177,7 @@ The outbound check is `outbound.mjs`, a PreToolUse hook on `Bash|PowerShell|mcp_
 
 ### Draft skill
 
-The style holds what shapes every reply; `skills/draft/SKILL.md` holds what applies only while a message to someone else is drafted, and the style names it in one sentence (requirements 363 and 366). The skill is a check on the finished text, run by the session on each version before it is shown or published, a diagram or table sent with it included: it strikes what no named reader will use, what is the sender's to settle, what restates a named source and what speaks of the draft itself, verifies what the sender has not checked, and keeps the owner's notes outside the draft; it never adds detail (requirement 364). An email draft, or a draft with a table for a chat, is one HTML file in the scratch directory and no draft is kept in two formats (requirement 365). The check is a skill and not more style text because the rules that failed were loaded when they failed (decision 282).
+The style holds what shapes every reply; `skills/draft/SKILL.md` holds what applies only while a message to someone else is drafted, and the style names it in one sentence (requirements 363 and 366). The skill has the session settle the reader before the first draft, from the place the message goes where neither the user nor the thread gives one (requirement 442). The rest is a check on the finished text, run by the session on each version before it is shown or published, a diagram or table sent with it included: it strikes what no reader of the draft will use, what is the sender's to settle, what restates a named source and what speaks of the draft itself, moves a reported result to the opening, reads messages that go out together as a set, verifies what the sender has not checked, and keeps the owner's notes outside the draft; it never adds detail (requirements 364 and 442). An email draft, or a draft with a table for a chat, is one HTML file in the scratch directory and no draft is kept in two formats (requirement 365). The check is a skill and not more style text because the rules that failed were loaded when they failed (decision 282).
 
 ### Refactor
 

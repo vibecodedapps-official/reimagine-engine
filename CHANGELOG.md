@@ -2,6 +2,10 @@
 
 One changelog for the suite. Each plugin releases on its own line; a release gets a heading `## <plugin> <version> - <date>`, newest first, with one bullet per change saying what changed and why.
 
+## rules 0.1.72 - 2026-12-10
+
+- Where a hook denies a shell call whose only effect would have been to put text the call carried into a local file, the same text is written with a file tool and the report names the call and the file, unless the hook's reason says the file or the text is not to be written; any other denial is still reported and waited on. A check of outgoing commands denied calls that only wrote local text, and the item had each of them stop the work for a question. The README's line on the check's reach no longer says to send a denied command through a file tool.
+
 ## rules 0.1.71 - 2026-12-10
 
 - A subagent gives its feedback entry in its reply, whatever it may write, and the session that launched it appends it. A launched agent that could write its own files made the default log folder and wrote an entry there, where the session's context named another log.

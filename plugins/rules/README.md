@@ -1,6 +1,6 @@
 # rules
 
-House rules for Claude Code sessions, which say when a session asks first, how it tests and when work is done: one block in your `CLAUDE.md`, kept current by a script, plus the Concise Plain output style, a refactor review against them, a handoff prompt skill and a check on drafts written for other people.
+House rules for Claude Code sessions, which say when a session asks first, how it tests and when work is done: one block in your `CLAUDE.md`, kept current by a script, plus the Concise Plain output style, a refactor review against them, a handoff prompt skill, a check on drafts written for other people and a skill for documents other people read.
 
 ## What it installs
 
@@ -10,6 +10,7 @@ House rules for Claude Code sessions, which say when a session asks first, how i
 - The skill `/rules:refactor`, which you invoke yourself. It reviews a repository against the house rules and the repository's own instruction files and, on your yes, writes one ticket file per bundle to the repository's ignored scratch directory, else to the plugin's data directory.
 - The skill `/rules:handoff-prompt`, which also answers a plain request for a handoff prompt. It writes a prompt that carries this session's work to a later one, from a summary of a discussion or a single idea, for you to paste. It writes no file.
 - The skill `/rules:draft`, which a session reaches on its own when it writes a message for someone else. It checks each version of the finished draft before it is shown or published: it strikes detail no reader will use, verifies what the draft states, and keeps its notes for you outside the draft.
+- The skill `/rules:document`, which a session reaches on its own when it writes, shortens or revises a document other people will read, such as a reference, a guide, a README or a changelog. It settles the reader, what they come to do and a length budget before the first draft, and asks you once for what it cannot find. Before it shows a version it checks the text itself: for a new document or a cut it launches a separate reader that compares the old and the new text, and it gives you the measured length against the budget.
 - The outbound check, a hook that denies a commit, a push or a forge post holding a string you listed. It does nothing until the list exists (see Outbound check).
 
 The plugin never edits `settings.json`.

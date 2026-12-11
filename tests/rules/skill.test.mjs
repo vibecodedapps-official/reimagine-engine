@@ -1,4 +1,4 @@
-// The rules, refactor, handoff prompt and draft skills' files: the frontmatter the host reads, the caps, the commands shown, and the copies of an item that two files must hold alike. No case asserts how a sentence is worded (requirement 402).
+// The rules, refactor, handoff prompt, draft and document skills' files: the frontmatter the host reads, the caps, the commands shown, and the copies of an item that two files must hold alike. No case asserts how a sentence is worded (requirement 402).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -217,4 +217,57 @@ test('R366: the style names the draft skill on one line and the chat block does 
   assert.equal(style.split(/\r?\n/).filter((l) => l.includes('`rules:draft` skill')).length, 1);
   const fenced = readFileSync(new URL('../../plugins/rules/chat/instructions.md', import.meta.url), 'utf8').split('```')[1];
   assert.equal(/rules:draft|draft`? skill/.test(fenced), false);
+});
+
+const DOCUMENT_DIR = new URL('../../plugins/rules/skills/document/', import.meta.url);
+
+function readDocument() {
+  return readFileSync(new URL('SKILL.md', DOCUMENT_DIR), 'utf8');
+}
+
+function documentFront() {
+  const lines = readDocument().split(/\r?\n/);
+  assert.equal(lines[0], '---');
+  const end = lines.indexOf('---', 1);
+  assert.ok(end > 1, 'the frontmatter has a closing ---');
+  return lines.slice(1, end);
+}
+
+test('R438: the document skill directory holds SKILL.md only', () => {
+  assert.deepEqual(readdirSync(DOCUMENT_DIR), ['SKILL.md']);
+});
+
+test('R438: the document frontmatter names the skill and its description claims a document other people will read', () => {
+  const front = documentFront();
+  assert.ok(front.includes('name: document'));
+  const description = front.find((l) => l.startsWith('description:'));
+  assert.ok(description, 'a description line exists');
+  assert.ok(description.includes('Use whenever this session writes, shortens or revises such a document.'));
+  assert.ok(description.includes('Not for a message to someone, which the draft skill checks, and not for prose written for an agent.'));
+});
+
+test('R438: the document skill is model-invocable and takes no tools list or arguments', () => {
+  const front = documentFront();
+  assert.ok(!front.some((l) => l.startsWith('disable-model-invocation:')), 'no disable-model-invocation line');
+  assert.ok(!front.some((l) => l.startsWith('allowed-tools:')), 'no allowed-tools line');
+  assert.ok(!front.some((l) => l.startsWith('argument-hint:')), 'no argument-hint line');
+});
+
+test('R438: the document SKILL.md is within its cap of 150 lines', () => {
+  const n = lineCount(readDocument());
+  assert.ok(n <= 150, `document SKILL.md has ${n} lines`);
+});
+
+test('R438: the document skill asks for no read of the plugin\'s files', () => {
+  const text = readDocument();
+  assert.equal(text.includes('core.md'), false);
+  assert.equal(text.includes('concise-plain.md'), false);
+  assert.equal(text.includes('CLAUDE_PLUGIN_ROOT'), false);
+});
+
+test('R438: the style and the chat block do not name the document skill', () => {
+  const style = readFileSync(new URL('../../plugins/rules/output-styles/concise-plain.md', import.meta.url), 'utf8');
+  const chat = readFileSync(new URL('../../plugins/rules/chat/instructions.md', import.meta.url), 'utf8');
+  assert.equal(/rules:document|document`? skill/.test(style), false);
+  assert.equal(/rules:document|document`? skill/.test(chat), false);
 });

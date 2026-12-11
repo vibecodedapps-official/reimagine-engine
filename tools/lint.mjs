@@ -467,16 +467,25 @@ function decisionFailures(ctx) {
   });
   const files = ctx.files.filter((f) => f.startsWith(DECISIONS_DIR)).sort();
   if (files.length === 0) out.push(`${DECISIONS_DIR}: no file holds the decisions`);
+  const indexLines = index.split('\n');
+  for (const line of indexLines) {
+    const named = /^- `(docs\/decisions\/[^`]*)`/.exec(line);
+    if (named && !files.includes(named[1])) out.push(`${DECISIONS_INDEX}: names ${named[1]}, which does not exist`);
+  }
   const fileCap = statedCap(DECISIONS_FILE_WORDS);
+  let next = 1;
   for (const file of files) {
-    const name = /^(\d{3,})-(\d{3,})\.md$/.exec(file.slice(DECISIONS_DIR.length));
+    const name = /^(\d+)-(\d+)\.md$/.exec(file.slice(DECISIONS_DIR.length));
     const from = name ? Number(name[1]) : 0;
-    if (!name || from % 100 !== 1 || Number(name[2]) !== from + 99 || name[1] !== String(from).padStart(3, '0')) {
+    if (!name || from % 100 !== 1 || `${name[1]}-${name[2]}` !== `${String(from).padStart(3, '0')}-${from + 99}`) {
       out.push(`${file}: its name is not a range of a hundred numbers, as 401-500.md`);
       continue;
     }
+    for (; next < from; next += 100) out.push(`${DECISIONS_DIR}: no file for decisions ${next} to ${next + 99}`);
+    next = from + 100;
     const text = ctx.text(file);
-    if (!index.split('\n').some((line) => line.startsWith(`- \`${file}\``))) out.push(`${DECISIONS_INDEX}: no list item names ${file}`);
+    const item = `- \`${file}\`: decisions ${from} to ${from + 99}`;
+    if (!indexLines.includes(item)) out.push(`${DECISIONS_INDEX}: no line reads "${item}"`);
     if (!top(text).includes(fileCap)) out.push(`${file}: its first five lines do not say "${fileCap}"`);
     const words = wordCount(text);
     if (words > DECISIONS_FILE_WORDS) out.push(`${file}: ${words} words, over its cap of ${DECISIONS_FILE_WORDS}`);
@@ -485,7 +494,7 @@ function decisionFailures(ctx) {
       const n = /^\s*(\d+)\. /.exec(line);
       if (!n) return;
       const id = Number(n[1]);
-      if (/^\s/.test(line)) out.push(`${file}:${i + 1}: entry ${id} does not start at the margin`);
+      if (/^\s/.test(line)) out.push(`${file}:${i + 1}: a numbered line that does not start at the margin, where an entry starts and holds no numbered list`);
       else if (id < from || id > from + 99) out.push(`${file}:${i + 1}: entry ${id} is outside the file's range`);
       else if (id <= last) out.push(`${file}:${i + 1}: entry ${id} is not above the one before it, ${last}`);
       else last = id;

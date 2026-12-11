@@ -10,4 +10,4 @@ The entries are in the files under `docs/decisions/`, one file for each hundred 
 - `docs/decisions/301-400.md`: decisions 301 to 400
 - `docs/decisions/401-500.md`: decisions 401 to 500
 
-A new decision takes the next number and goes at the end of the file its number falls in. Decision 501 starts `docs/decisions/501-600.md`, with a head like that of the other files and a line in the list above.
+A new decision takes the next number and goes at the end of the file its number falls in, as one paragraph that starts at the margin and holds no numbered list. Decision 501 starts `docs/decisions/501-600.md`, with a head like that of the other files and a line in the list above.

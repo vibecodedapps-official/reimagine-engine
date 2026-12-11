@@ -458,7 +458,7 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     put(dir, 'docs/decisions/401-0500.md', 'Notes.\n');
     put(dir, 'docs/decisions/0401-500.md', 'Notes.\n');
     put(dir, 'docs/decisions/notes.md', 'Notes.\n');
-  }, 5, ['docs/decisions/0401-500.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/401-0500.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/402-501.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/501-550.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/notes.md: its name is not a range of a hundred numbers, as 401-500.md']);
+  }, 5, ['docs/decisions/notes.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/0401-500.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/401-0500.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/402-501.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/501-550.md: its name is not a range of a hundred numbers, as 401-500.md']);
   negative('R440: a file of decisions that is gone, with its line in the index and without', (dir) => {
     rmSync(join(dir, 'docs/decisions/201-300.md'));
   }, 2, ['docs/decisions.md: names docs/decisions/201-300.md, which does not exist', 'docs/decisions/: no file for decisions 201 to 300']);
@@ -477,6 +477,12 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
   negative('R440: no file of decisions', (dir) => {
     for (const f of files(dir, 'docs/decisions/')) rmSync(join(dir, f));
   }, 6, ['docs/decisions/: no file holds the decisions', 'docs/decisions.md: names docs/decisions/001-100.md, which does not exist', 'docs/decisions.md: names docs/decisions/101-200.md, which does not exist', 'docs/decisions.md: names docs/decisions/201-300.md, which does not exist', 'docs/decisions.md: names docs/decisions/301-400.md, which does not exist', 'docs/decisions.md: names docs/decisions/401-500.md, which does not exist']);
+  positive('R440: files of decisions past number 1000 pass', (dir) => {
+    for (const from of [501, 601, 701, 801, 901, 1001]) {
+      put(dir, `docs/decisions/${from}-${from + 99}.md`, `# Decisions\n\nThis file runs to at most 62,000 words.\n\n${from}. **A choice.** Its reason.\n`);
+      append(dir, 'docs/decisions.md', `- \`docs/decisions/${from}-${from + 99}.md\`: decisions ${from} to ${from + 99}\n`);
+    }
+  });
   positive('R440: a new file of decisions that the index names passes', (dir) => {
     put(dir, 'docs/decisions/501-600.md', '# Decisions 501 to 600\n\nThis file runs to at most 62,000 words.\n\n501. ' + 'w '.repeat(599) + '\n');
     append(dir, 'docs/decisions.md', '- `docs/decisions/501-600.md`: decisions 501 to 600\n');

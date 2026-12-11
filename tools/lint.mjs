@@ -465,7 +465,9 @@ function decisionFailures(ctx) {
   index.split('\n').forEach((line, i) => {
     if (/^\s*\d+\. /.test(line)) out.push(`${DECISIONS_INDEX}:${i + 1}: an entry, which belongs in a file under ${DECISIONS_DIR}`);
   });
-  const files = ctx.files.filter((f) => f.startsWith(DECISIONS_DIR)).sort();
+  // By number, since 1001-1100.md sorts before 101-200.md as text.
+  const first = (f) => Number.parseInt(f.slice(DECISIONS_DIR.length), 10) || 0;
+  const files = ctx.files.filter((f) => f.startsWith(DECISIONS_DIR)).sort((a, b) => first(a) - first(b) || (a < b ? -1 : 1));
   if (files.length === 0) out.push(`${DECISIONS_DIR}: no file holds the decisions`);
   const indexLines = index.split('\n');
   for (const line of indexLines) {

@@ -447,8 +447,46 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     put(dir, 'docs/architecture.md', '# Architecture\n\nThe document runs to at most 18,000 words.\n\n' + 'w '.repeat(17990) + '\n');
   });
   negative('R440: <document>:<line>: entry <n> over its cap', (dir) => {
-    put(dir, 'docs/decisions.md', '# Decisions\n\nA decision numbered above 480 runs to at most 600 words.\n\n480. ' + 'w '.repeat(700) + '\n481. ' + 'w '.repeat(600) + '\n482. ' + 'w '.repeat(599) + '\n483. ' + 'w '.repeat(300) + '\n\n    ' + 'w '.repeat(300) + '\n## Next\n\n' + 'w '.repeat(700) + '\n');
-  }, 2, ['docs/decisions.md:6: entry 481 of 601 words, over its cap of 600', 'docs/decisions.md:8: entry 483 of 601 words, over its cap of 600']);
+    put(dir, 'docs/decisions/401-500.md', '# Decisions 401 to 500\n\nThis file runs to at most 62,000 words.\n\n' + '480. ' + 'w '.repeat(700) + '\n481. ' + 'w '.repeat(600) + '\n482. ' + 'w '.repeat(599) + '\n483. ' + 'w '.repeat(300) + '\n\n    ' + 'w '.repeat(300) + '\n## Next\n\n' + 'w '.repeat(700) + '\n');
+  }, 2, ['docs/decisions/401-500.md:6: entry 481 of 601 words, over its cap of 600', 'docs/decisions/401-500.md:8: entry 483 of 601 words, over its cap of 600']);
+  negative('R440: docs/decisions.md:<line>: an entry in the index', (dir) => {
+    append(dir, 'docs/decisions.md', '\n484. **A choice.** Its reason.\n');
+  }, 1, ['docs/decisions.md:15: an entry, which belongs in a file under docs/decisions/']);
+  negative('R440: a file of decisions whose name is no range of a hundred', (dir) => {
+    put(dir, 'docs/decisions/501-550.md', '# Decisions 501 to 550\n\nThis file runs to at most 62,000 words.\n\n501. **A choice.** Its reason.\n');
+    put(dir, 'docs/decisions/402-501.md', 'Notes.\n');
+    put(dir, 'docs/decisions/401-0500.md', 'Notes.\n');
+    put(dir, 'docs/decisions/0401-500.md', 'Notes.\n');
+    put(dir, 'docs/decisions/notes.md', 'Notes.\n');
+  }, 5, ['docs/decisions/notes.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/0401-500.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/401-0500.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/402-501.md: its name is not a range of a hundred numbers, as 401-500.md', 'docs/decisions/501-550.md: its name is not a range of a hundred numbers, as 401-500.md']);
+  negative('R440: a file of decisions that is gone, with its line in the index and without', (dir) => {
+    rmSync(join(dir, 'docs/decisions/201-300.md'));
+  }, 2, ['docs/decisions.md: names docs/decisions/201-300.md, which does not exist', 'docs/decisions/: no file for decisions 201 to 300']);
+  negative('R440: an index line with the wrong numbers for its file', (dir) => {
+    edit(dir, 'docs/decisions.md', 'decisions 101 to 200', 'decisions 101 to 150');
+  }, 1, ['docs/decisions.md: no line reads "- `docs/decisions/101-200.md`: decisions 101 to 200"']);
+  negative('R440: a file of decisions the index does not name, and one that does not state its cap', (dir) => {
+    put(dir, 'docs/decisions/501-600.md', '# Decisions 501 to 600\n\n501. **A choice.** Its reason.\n');
+  }, 2, ['docs/decisions.md: no line reads "- `docs/decisions/501-600.md`: decisions 501 to 600"', 'docs/decisions/501-600.md: its first five lines do not say "at most 62,000 words"']);
+  negative('R440: <file>:<line>: an entry outside its range, out of order, repeated or indented', (dir) => {
+    put(dir, 'docs/decisions/401-500.md', '# Decisions 401 to 500\n\nThis file runs to at most 62,000 words.\n\n' + '401. One.\n501. Two.\n400. Three.\n403. Four.\n402. Five.\n403. Six.\n  404. Seven.\n');
+  }, 5, ['docs/decisions/401-500.md:6: entry 501 is outside the file\'s range', 'docs/decisions/401-500.md:7: entry 400 is outside the file\'s range', 'docs/decisions/401-500.md:9: entry 402 is not above the one before it, 403', 'docs/decisions/401-500.md:10: entry 403 is not above the one before it, 403', 'docs/decisions/401-500.md:11: a numbered line that does not start at the margin, where an entry starts and holds no numbered list']);
+  negative('R440: a file of decisions over its cap', (dir) => {
+    put(dir, 'docs/decisions/101-200.md', '# Decisions 101 to 200\n\nThis file runs to at most 62,000 words.\n\n101. ' + 'w '.repeat(61987) + '\n');
+  }, 1, ['docs/decisions/101-200.md: 62001 words, over its cap of 62000']);
+  negative('R440: no file of decisions', (dir) => {
+    for (const f of files(dir, 'docs/decisions/')) rmSync(join(dir, f));
+  }, 6, ['docs/decisions/: no file holds the decisions', 'docs/decisions.md: names docs/decisions/001-100.md, which does not exist', 'docs/decisions.md: names docs/decisions/101-200.md, which does not exist', 'docs/decisions.md: names docs/decisions/201-300.md, which does not exist', 'docs/decisions.md: names docs/decisions/301-400.md, which does not exist', 'docs/decisions.md: names docs/decisions/401-500.md, which does not exist']);
+  positive('R440: files of decisions past number 1000 pass', (dir) => {
+    for (const from of [501, 601, 701, 801, 901, 1001]) {
+      put(dir, `docs/decisions/${from}-${from + 99}.md`, `# Decisions\n\nThis file runs to at most 62,000 words.\n\n${from}. **A choice.** Its reason.\n`);
+      append(dir, 'docs/decisions.md', `- \`docs/decisions/${from}-${from + 99}.md\`: decisions ${from} to ${from + 99}\n`);
+    }
+  });
+  positive('R440: a new file of decisions that the index names passes', (dir) => {
+    put(dir, 'docs/decisions/501-600.md', '# Decisions 501 to 600\n\nThis file runs to at most 62,000 words.\n\n501. ' + 'w '.repeat(599) + '\n');
+    append(dir, 'docs/decisions.md', '- `docs/decisions/501-600.md`: decisions 501 to 600\n');
+  });
   negative('R441: CHANGELOG.md:<line>: a bullet under no kind', (dir) => {
     put(dir, 'CHANGELOG.md', changelog([headings[0], '## rules 0.1.0-alpha.2 - 2026-12-11\n\n- A change.', ...headings.slice(1)]));
     append(dir, 'plugins/rules/README.md', '\nMore.\n');

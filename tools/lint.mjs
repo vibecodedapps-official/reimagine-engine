@@ -93,8 +93,13 @@ const DOC_CAPS = [
   { file: 'docs/architecture.md', words: 18000 },
   { file: 'docs/acceptance.md', words: 27000 },
   { file: 'docs/requirements.md', words: 300, above: 437 },
-  { file: 'docs/decisions.md', words: 600, above: 480 },
+  { file: 'docs/decisions.md', words: 500 },
 ];
+// The decisions are in one file for each hundred numbers; the index states the cap of an entry.
+const DECISIONS_INDEX = 'docs/decisions.md';
+const DECISIONS_DIR = 'docs/decisions/';
+const DECISIONS_FILE_WORDS = 62000;
+const DECISION_CAP = { words: 600, above: 480 };
 // A release dated from this day on, and what is unreleased, holds nothing but bullets under one of the kinds, each
 // within the README's block cap.
 const CHANGELOG_FORM_FROM = '2026-12-11';
@@ -416,34 +421,87 @@ function readmeFailures(ctx) {
   return out;
 }
 
+const statedCap = (cap, above) => `${above === undefined ? '' : `numbered above ${above} runs to `}at most ${cap.toLocaleString('en-US')} words`;
+const top = (text) => text.split('\n').slice(0, 5).join('\n');
+
+// An entry runs to the next line that starts at the margin, so an indented table under it counts.
+function entryCapFailures(file, text, cap, above) {
+  const out = [];
+  let entry = null;
+  const close = () => {
+    if (entry && entry.words > cap) out.push(`${file}:${entry.n}: entry ${entry.id} of ${entry.words} words, over its cap of ${cap}`);
+    entry = null;
+  };
+  text.split('\n').forEach((line, i) => {
+    const n = /^(\d+)\. /.exec(line);
+    if (n) {
+      close();
+      if (Number(n[1]) > above) entry = { n: i + 1, id: n[1], words: 0 };
+    } else if (/^\S/.test(line)) close();
+    if (entry) entry.words += wordCount(line);
+  });
+  close();
+  return out;
+}
+
 function documentFailures(ctx) {
   const out = [];
   for (const { file, words: cap, above } of DOC_CAPS) {
     const text = ctx.text(file) ?? '';
-    const lines = text.split('\n');
-    const top = lines.slice(0, 5).join('\n');
-    const stated = `${above === undefined ? '' : `numbered above ${above} runs to `}at most ${cap.toLocaleString('en-US')} words`;
-    if (!top.includes(stated)) out.push(`${file}: its first five lines do not say "${stated}"`);
+    if (!top(text).includes(statedCap(cap, above))) out.push(`${file}: its first five lines do not say "${statedCap(cap, above)}"`);
     if (above === undefined) {
       const words = wordCount(text);
       if (words > cap) out.push(`${file}: ${words} words, over its cap of ${cap}`);
+    } else out.push(...entryCapFailures(file, text, cap, above));
+  }
+  return [...out, ...decisionFailures(ctx)];
+}
+
+function decisionFailures(ctx) {
+  const out = [];
+  const index = ctx.text(DECISIONS_INDEX) ?? '';
+  const entryCap = statedCap(DECISION_CAP.words, DECISION_CAP.above);
+  if (!top(index).includes(entryCap)) out.push(`${DECISIONS_INDEX}: its first five lines do not say "${entryCap}"`);
+  index.split('\n').forEach((line, i) => {
+    if (/^\s*\d+\. /.test(line)) out.push(`${DECISIONS_INDEX}:${i + 1}: an entry, which belongs in a file under ${DECISIONS_DIR}`);
+  });
+  // By number, since 1001-1100.md sorts before 101-200.md as text.
+  const first = (f) => Number.parseInt(f.slice(DECISIONS_DIR.length), 10) || 0;
+  const files = ctx.files.filter((f) => f.startsWith(DECISIONS_DIR)).sort((a, b) => first(a) - first(b) || (a < b ? -1 : 1));
+  if (files.length === 0) out.push(`${DECISIONS_DIR}: no file holds the decisions`);
+  const indexLines = index.split('\n');
+  for (const line of indexLines) {
+    const named = /^- `(docs\/decisions\/[^`]*)`/.exec(line);
+    if (named && !files.includes(named[1])) out.push(`${DECISIONS_INDEX}: names ${named[1]}, which does not exist`);
+  }
+  const fileCap = statedCap(DECISIONS_FILE_WORDS);
+  let next = 1;
+  for (const file of files) {
+    const name = /^(\d+)-(\d+)\.md$/.exec(file.slice(DECISIONS_DIR.length));
+    const from = name ? Number(name[1]) : 0;
+    if (!name || from % 100 !== 1 || `${name[1]}-${name[2]}` !== `${String(from).padStart(3, '0')}-${from + 99}`) {
+      out.push(`${file}: its name is not a range of a hundred numbers, as 401-500.md`);
       continue;
     }
-    // An entry runs to the next line that starts at the margin, so an indented table under it counts.
-    let entry = null;
-    const close = () => {
-      if (entry && entry.words > cap) out.push(`${file}:${entry.n}: entry ${entry.id} of ${entry.words} words, over its cap of ${cap}`);
-      entry = null;
-    };
-    lines.forEach((line, i) => {
-      const n = /^(\d+)\. /.exec(line);
-      if (n) {
-        close();
-        if (Number(n[1]) > above) entry = { n: i + 1, id: n[1], words: 0 };
-      } else if (/^\S/.test(line)) close();
-      if (entry) entry.words += wordCount(line);
+    for (; next < from; next += 100) out.push(`${DECISIONS_DIR}: no file for decisions ${next} to ${next + 99}`);
+    next = from + 100;
+    const text = ctx.text(file);
+    const item = `- \`${file}\`: decisions ${from} to ${from + 99}`;
+    if (!indexLines.includes(item)) out.push(`${DECISIONS_INDEX}: no line reads "${item}"`);
+    if (!top(text).includes(fileCap)) out.push(`${file}: its first five lines do not say "${fileCap}"`);
+    const words = wordCount(text);
+    if (words > DECISIONS_FILE_WORDS) out.push(`${file}: ${words} words, over its cap of ${DECISIONS_FILE_WORDS}`);
+    let last = 0;
+    text.split('\n').forEach((line, i) => {
+      const n = /^\s*(\d+)\. /.exec(line);
+      if (!n) return;
+      const id = Number(n[1]);
+      if (/^\s/.test(line)) out.push(`${file}:${i + 1}: a numbered line that does not start at the margin, where an entry starts and holds no numbered list`);
+      else if (id < from || id > from + 99) out.push(`${file}:${i + 1}: entry ${id} is outside the file's range`);
+      else if (id <= last) out.push(`${file}:${i + 1}: entry ${id} is not above the one before it, ${last}`);
+      else last = id;
     });
-    close();
+    out.push(...entryCapFailures(file, text, DECISION_CAP.words, DECISION_CAP.above));
   }
   return out;
 }

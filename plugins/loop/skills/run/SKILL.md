@@ -167,7 +167,7 @@ One mechanic serves every question the run asks: credentials, repository adoptio
 2. Take `date` just before and just after the question. Before Step 0.5, hold the times in memory.
 3. Silence ends your turn and waits.
 4. After the reply, recheck mutable state on every repository the run edits. Just before the question, read `git rev-parse HEAD` and `git rev-parse --abbrev-ref HEAD` in each such checkout and keep both with the question's times; after the reply, read them again and compare. Before Step 3.7, also rerun the clean-tree check of Step 0.3. From Step 3.7 on, also take a snapshot of each such checkout just before the question, as `steps/4-build.md`, Implementer snapshots, item 1 describes (the `pre-<n>` files, numbered in the same sequence), and after the reply compare the checkout with it as `steps/4-build.md`, Implementer snapshots, item 3, compares. End `blocked`, naming any change.
-5. A field that comes back blank is no reply, whatever default the form showed or how the other fields were answered: ask it again, alone, once. Blank again, it ends as any other reply does, or as its step says.
+5. A field that comes back blank is no reply, whatever default the form showed or how the other fields were answered: ask the blank fields again, without the answered ones, once. Blank again, one ends as any other reply does, or as its step says.
 
 ## Failure rules
 

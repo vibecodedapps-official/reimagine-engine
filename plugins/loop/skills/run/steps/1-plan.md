@@ -16,7 +16,7 @@ Give the reviewer:
 - The meaning of blocking, as SKILL.md defines it under Blocking: the change would ship wrong behavior, break an acceptance criterion, or violate a repository rule.
 - For every contract change in the plan (an API, schema, file format or spec that other code reads), the ask to name the code that reads it and confirm the shapes match.
 - For every data change in the plan, the ask to confirm that each read-only companion of it, such as a listing kept as its rollback record, reads the same rows the write touches.
-- For a plan review, for each bug the plan fixes, the ask to name the path from the cause the plan gives to the failure, and to mark the fix blocking where the plan shows none or calls the cause assumed or unverified.
+- For a plan review, for each bug the plan fixes, the ask to name the path from the cause the plan gives to the failure, and to mark the fix blocking where the plan shows none or calls the cause assumed or unverified, unless the plan holds the user's decision at the plan confirmation to build on the stated cause (1.5).
 - For a plan review, for each input's stated effect, the ask to name any effect of the planned change that the statement leaves out and any stated effect the plan would not produce. A diff review does not get this ask.
 - The reply shape: a numbered list of objections ranked by impact, each marked `blocking` or `non-blocking`, each with a confidence of `high`, `medium` or `low` and a one-line reason. When there are no blocking objections the reply ends with the line `NO BLOCKING OBJECTIONS`.
 

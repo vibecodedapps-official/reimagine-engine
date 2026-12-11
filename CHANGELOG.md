@@ -4,6 +4,19 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## rules 0.1.74 - 2026-12-11
+
+### Changed
+
+- The draft check settles who reads a message before the first draft. Where neither you nor the thread names a reader, a ticket or a bug report is written for a reader who does not open the code. A pull request description or a review comment on code is written for one who does (decision 484).
+- A message whose purpose is to report a result opens with it. Where, when and on which build the check ran goes in one last line, when the reader needs it.
+- For a reader who does not open the code, a name from the code, the database or the pipeline becomes what the reader sees.
+- What was not checked takes one sentence.
+- A bug report ends with the place of a traced fault in the code, in a line of its own for whoever fixes it.
+- Messages that go out together are read as a set. Where each reader can open the others, a fact they share is stated once.
+- The notes beside a draft name the reader it was written for.
+- The notes say where a project rule differs from the check or the style's Drafts section, and which one the draft followed.
+
 ## rules 0.1.73 - 2026-12-11
 
 ### Added

@@ -1,12 +1,14 @@
 # CI watch
 
-Read this file from Step 7.3 in `steps/7-publish.md`, after the pull request is open and the first push has returned, or when `record.md`, An existing record, item 8, sends a run with no new work here. It holds items 1 to 4 of Step 7.3; item 5 (repair) is in `steps/7-publish.md`. `<host>` is the host recorded at Step 0, `github.com` included. `<n>` is the pull request number, `<base>` its base branch, `<sha>` a commit sha. `{owner}` and `{repo}` stay as written; `gh` fills them from the repository of the directory the call runs in, so with a named checkout write the owner and name of its repository in their place (Step 0, Primary checkout, item 2), as for an additional repository (`multi-repo.md`).
+Read this file from Step 7.3 in `steps/7-publish.md`, after the pull request is open and the first push has returned, or when `record.md`, An existing record, item 8, sends a run with no new work here. It holds items 1 to 4 of Step 7.3. Item 5 (repair) is in `steps/7-publish.md`.
+
+`<host>` is the host recorded at Step 0, `github.com` included. `<n>` is the pull request number, `<base>` its base branch, `<sha>` a commit sha. Write `{owner}` and `{repo}` as they are. `gh` fills them from the repository of the directory the call runs in. With a named checkout, write its repository's owner and name in their place (Step 0, Primary checkout, item 2), as for an additional repository (`multi-repo.md`).
 
 ## 1. Reads
 
-Make every read with `gh`, one read per Bash call, never inside a shell loop. Spell every API read out on one line with `--hostname <host>`. A failed read ends the run `blocked`, naming the read. Never treat a failed read as "nothing required".
+Make every read with `gh`, one read per Bash call, never inside a shell loop. Only the remote head is read with `git ls-remote`. Spell every API read out on one line with `--hostname <host>`. A failed read ends the run `blocked`, naming the read. Never treat a failed read as "nothing required".
 
-One exception: the rules read below returning HTTP 403 with a message to upgrade or to make the repository public means the repository has no rulesets. Record that in `run.md` and take the required checks from branch protection alone.
+Exception: when the rules read below returns HTTP 403 with a message to upgrade or make the repository public, the repository has no rulesets. Record that in `run.md`. Take the required checks from branch protection alone.
 
 **Required checks.** Read them once, before the first poll:
 
@@ -24,7 +26,7 @@ Then judge:
 
 - A state other than OPEN ends the run `blocked`.
 - A `baseRefName` that differs from `<base>` ends it `blocked` (retargeted).
-- Read the live remote head with `git ls-remote --heads <remote> refs/heads/<branch>`. It must equal the last sha this run pushed. A `headRefOid` that differs from the last pushed sha is pending within two minutes of the push and a mismatch after that; a mismatch ends the run `blocked`.
+- Read the live remote head with `git ls-remote --heads <remote> refs/heads/<branch>`. It must equal the last sha this run pushed. A `headRefOid` that differs from the last pushed sha is pending within two minutes of the push and a mismatch after that. A mismatch ends the run `blocked`.
 - `CONFLICTING` ends the run `blocked` at once.
 
 **Results,** for the head commit and for the test merge commit (`merge_commit_sha`), each read in its own Bash call:
@@ -34,7 +36,7 @@ Then judge:
 
 A `merge_commit_sha` read that prints `null` or nothing is not a failed read: GitHub has not made the test merge commit yet. At that poll read the head commit's results alone.
 
-For each required workflow: `gh api --hostname <host> "repos/{owner}/{repo}/actions/runs?head_sha=<sha>&per_page=100" --paginate`, matching a run to the required workflow by its workflow path and its repository.
+For each required workflow, read `gh api --hostname <host> "repos/{owner}/{repo}/actions/runs?head_sha=<sha>&per_page=100" --paginate`. Match a run to the required workflow by its workflow path and its repository.
 
 Use only the latest result per context and per check suite.
 
@@ -61,7 +63,7 @@ The gated commit is the test merge commit when it has any result, else the head 
 
 ## 4. Polling and green
 
-Poll about thirty seconds apart: wait with `sleep 30` in its own Bash call with `run_in_background: true`, and poll again when the host reports that it finished. The host blocks a standalone `sleep` in the foreground; do not chain shorter sleeps or loop on `date` in its place. At each poll take `date -u +%Y-%m-%dT%H:%M:%SZ` and check the run budget.
+Poll about thirty seconds apart: wait with `sleep 30` in its own Bash call with `run_in_background: true`, and poll again when the host reports that it finished. The host blocks a standalone `sleep` in the foreground. Do not chain shorter sleeps or loop on `date` in its place. At each poll take `date -u +%Y-%m-%dT%H:%M:%SZ` and check the run budget.
 
 Judge nothing before two minutes have passed since the push, counted from the time taken right after the push returned.
 

@@ -1,6 +1,6 @@
 {
   "name": "reimagine",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "One typed command over the loop, the gate and the audit: it reads what the three recorded on this machine for a change, recommends the next stage, asks, and starts that one stage.",
   "author": { "name": "vibecodedapps.net" },
   "repository": "https://github.com/vibecodedapps-official/reimagine-engine",

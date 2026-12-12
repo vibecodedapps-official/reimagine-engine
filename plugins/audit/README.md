@@ -42,7 +42,9 @@ Phrases the audit recognizes:
 
 Everything else goes in the manifest.
 
-Before it does anything else, the audit prints what it read: bundles, references, sources of truth, claims files, effort, budget, model overrides, and how each ticket was found. Then it asks you to pause background fetch, for example VS Code `git.autofetch`, since a fetch during the run can stop it. Under the default permission mode it asks before each script it runs and before each git read of a repository other than the session's folder; the skill pre-approves neither, since a pattern wide enough to cover those reads would also cover a git option that writes a file or runs a program. What it does pre-approve holds until your first reply.
+Before it does anything else, the audit prints what it read: bundles, references, sources of truth, claims files, effort, budget, model overrides, and how each ticket was found. Then it asks you to pause background fetch, for example VS Code `git.autofetch`, since a fetch during the run can stop it.
+
+Under the default permission mode it asks before each script it runs, before each git read except the few pre-approved forms in the session's folder, and before each `mkdir`, `mv -f`, `stat`, `od`, `sha256sum`, `jq`, `awk` and `wc -c` call; the skill pre-approves neither, since a pattern wide enough to cover those reads would also cover a git option that writes a file or runs a program. What it does pre-approve holds until your first reply.
 
 So a run with no one to answer needs a permission mode that lets its commands run, and no question to stop at. One is asked whatever the mode: a GitHub pull request bundle, a `base` that is a remote-tracking ref, or a ref missing locally asks before its fetch. Allow rules of your own may not be enough: a rule matches a command issued alone, and a session often joins several in one call. The commands are its scripts run by `sh`, `git -C <repo>` reads, `mkdir`, `mv`, `stat`, `od`, `sha256sum` or `shasum`, `jq`, `awk` and `wc`.
 
@@ -105,7 +107,7 @@ An error names the key that is wrong.
 
 ### Exported tickets and pull requests
 
-A ticket or pull request on a host without a tool goes in as a `file:` export, in markdown with frontmatter or in JSON. A ticket requires `id`, `url`, `title`, `state` and `description`. A pull request requires `id`, `url`, `title` and `body`. Every export also requires `source`, `exported_by` and `exported_at`. A missing key stops the run before stage 1. An Azure DevOps or Salesforce MCP tool, when present, can read a ticket instead. A ticket export in markdown, its description the text below the frontmatter:
+A ticket or pull request on a host without a tool goes in as a `file:` export, in markdown with frontmatter or in JSON. A ticket requires `id`, `url`, `title`, `state` and `description`. A pull request requires `id`, `url`, `title` and `body`. Every export also requires `source`, `exported_by` and `exported_at`. A missing key stops the run at the start of stage 1. An Azure DevOps or Salesforce MCP tool, when present, can read a ticket instead. A ticket export in markdown, its description the text below the frontmatter:
 
 ```markdown
 ---
@@ -159,7 +161,7 @@ The registry `runs.json` in the plugin data directory lists every run with its p
 During `/audit:run` and `/audit:resume`, the audit changes nothing in an audited repository: not tracked files, untracked files that are not ignored, the index, branches, tags, stashes, config or remotes. Every bundle, reference and source of truth counts as audited. It writes its run directory and its data directory. The report discloses the other writes: a fetch you approve updates remote-tracking refs, a `head: working-tree` bundle adds unreferenced objects to the object store, and a `test_command` you set may write outside the audited repositories.
 
 - Agents have no Edit or NotebookEdit tool, and run only read-only commands.
-- A snapshot taken in stage 1, after the fetch and before any other work on the repositories, is checked after every stage. Any change to an audited repository during a run stops it as `blocked`, your own edits included.
+- A snapshot taken in stage 1, after the fetch and before any other work on the repositories, is checked after every stage. Any change to tracked or untracked files, the index, refs, stashes or config stops it as `blocked`. A moved remote ref or another worktree's branch asks first.
 - Live data, such as a database query or a production log, enters only from a file you supply with `--live`. The audit never fetches it.
 
 ## How a run ends

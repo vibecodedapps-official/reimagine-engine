@@ -18,8 +18,8 @@ Git, which on Windows is Git for Windows. Node 22 or later: every hook and scrip
 Run `/primer` in a repository (also reachable as `/primer:primer`). It reads the files on disk and says its mode on the first line before it writes anything:
 
 - `init`: the repository has no `CLAUDE.md` or `AGENTS.md` anywhere. It reads the README, manifests, build files, CI workflows, tests and `docs/`, writes the hub and leaves it uncommitted for you to review. It proposes the first rules and skills the repository shows and writes none without a yes. Claude Code's own `/init` is the unopinionated alternative.
-- `adopt`: instruction or documentation files exist but there is no hub. It lists every instruction and documentation file, shows a plan and asks once. On a yes it commits moves first and rewrites after. It touches documentation files only.
-- `maintain`: a hub exists. It checks the instruction files against the code, offers auto memory notes about the repository for promotion, and proposes skills for procedures it finds. With nothing to change it prints `primer: no drift` and writes nothing.
+- `adopt`: a `CLAUDE.md` or `AGENTS.md` exists but the hub has no `<!-- primer -->` marker, or it still has a `## Spokes` index. It lists every instruction and documentation file, shows a plan and asks once. On a yes it commits moves first and rewrites after. It touches documentation files only.
+- `maintain`: the hub starts with the `<!-- primer -->` marker. It checks the instruction files against the code, offers auto memory notes about the repository for promotion, and proposes skills for procedures it finds. With nothing to change it prints `primer: no drift` and writes nothing.
 
 Name a mode to force it:
 
@@ -27,7 +27,7 @@ Name a mode to force it:
 /primer adopt
 ```
 
-`/primer move` runs only when you name it. It takes a repository's tracked agent files out and leaves the repository on the `local` profile below: it restates what the files hold in the store, lists each setting, hook and MCP server for you to place in your own configuration, and removes the files in one commit, which it never pushes. The commit's message, and the text of a pull request you ask it for afterwards, say what left and nothing of where the text went. It makes no removal commit while your own `attribution` setting would add a trailer to it.
+`/primer move` runs only when you name it. It takes a repository's tracked agent files out and leaves the repository on the `local` profile below: it restates what the files hold in the store, lists each setting, hook and MCP server for you to place in your own configuration, and removes the files in one commit, which it never pushes. The commit's message, and the text of a pull request you ask it for afterwards, say what left and nothing of where the text went. It makes no removal commit while your own `attribution` setting would add a trailer to it, unless you say the trailer may stay.
 
 Add one item after the command to record it alone, such as a checklist you just ran:
 
@@ -41,7 +41,7 @@ Run `/primer:fold` for a read-only report of where the current Claude Code docum
 
 Run `/primer:research` with an area or topic, such as `/primer:research postgres`, for a read-only review of the repository against documentation that the maintainers of its tools or the standards bodies behind them publish. Each item gives the page, the file and what changes; it writes nothing. Alone it lists the areas and topics it finds in the files with the publishers it would look to for each, as leads that are not checked and not yet sources, and fetches nothing. It leaves the host's own documentation and components to `/primer:fold`.
 
-A repository kept by repo-docs converts in one `/primer` run in adopt mode: the hub gets the marker, each spoke pointer becomes a rule, a skill, a nested `CLAUDE.md` or a sentence in the hub, and the index goes.
+A repository kept by repo-docs converts in one `/primer` run in adopt mode: the hub gets the marker, each spoke pointer becomes a rule, a skill or a nested `CLAUDE.md`, and the index goes.
 
 ## Research and permissions
 
@@ -63,7 +63,7 @@ A page could try to turn that text into a fetch address. Under the default mode 
 The hub is the root `CLAUDE.md`, or the root `AGENTS.md` when the repository keeps one. It is at most 60 lines, with these parts:
 
 - Line 1 is exactly `<!-- primer -->`, which Claude Code strips before the text reaches the session.
-- A `# ` heading with the repository name, then two or three sentences on what it is, with one sentence naming each long document to read before a kind of work.
+- A `# ` heading with the repository name, then two or three sentences on what it is, with one sentence naming each long document that no rule or skill covers, to read before a kind of work.
 - `## Commands`: the commands that verify work.
 - `## Constraints`: the hard constraints every task follows.
 
@@ -164,7 +164,7 @@ Some layers still load in these cases:
 The store is `~/.claude/reimagine-primer/store/` (under `$CLAUDE_CONFIG_DIR` when set), or the directory the `store` key of `reimagine-primer/config.json` names, such as one you keep under version control. Where the store sits inside a repository, `/primer` writes its files there and leaves the commit to you. While no store is named and no repository is `local` yet, `status` marks the store `(default, no local repository)`, and `/primer` asks on the first `local` answer which of the two the store is, before it records anything. It holds:
 
 - `map.json`, which records each repository's profile and group
-- `shared.md` for every mapped repository
+- `shared.md` for every `local` repository of the map
 - `groups/<group>.md` for one group of sibling repositories
 
 A procedure is kept there as a skill, `skills/<name>/SKILL.md`, and `scripts/primer.mjs skills --link` links each one into the `skills/` folder of your config folder, where Claude Code loads it as a personal skill, so `/name` runs it. Claude Code lists a personal skill in every repository, so `/primer` names a skill for one group `<group>-<name>`. Each config folder and each machine makes its own links, and `status` names the skills that have none.

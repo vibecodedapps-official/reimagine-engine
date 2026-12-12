@@ -23,7 +23,9 @@ Write nothing: not the repository, not the plugin data directory. Never run `/pr
 
 ## Sources
 
-The documentation is read live on every run and this file holds none of it. The index is `https://code.claude.com/docs/llms.txt`; a page is `https://code.claude.com/docs/en/<page>.md`. The index wins over the lists below: read a renamed or added page in these areas, and report a listed page that is gone.
+Read the documentation live on every run. This file holds none of it. The index is `https://code.claude.com/docs/llms.txt`. A page is `https://code.claude.com/docs/en/<page>.md`.
+
+The index wins over the lists below. Read a renamed or added page in these areas, and report a listed page that is gone.
 
 Tell the situation from the files:
 
@@ -39,22 +41,28 @@ Do not read admin, gateway, cloud, desktop or Agent SDK pages.
 
 ## Reading
 
-Launch one read-only subagent of type `general-purpose` per page with the Agent tool, model `sonnet`, in parallel, at most 20 at a time since the host refuses more, each later one launched as an earlier one finishes. An agent of the same type reads the index. Give it the page URL. It returns the page's practices and mechanisms, each with its section and the quoted or closely paraphrased text. Some pages are very long, so it pages through with the fetch tool's offset until the page ends. Its fetch may prompt for permission; that is expected.
+Launch one read-only subagent of type `general-purpose` per page with the Agent tool, model `sonnet`, in parallel, at most 20 at a time since the host refuses more, each later one launched as an earlier one finishes.
+
+An agent of the same type reads the index. Give it the page URL. It returns the page's practices and mechanisms, each with its section and the quoted or closely paraphrased text.
+
+Some pages are long, so it pages through with the fetch tool's offset until the page ends. Its fetch may prompt for permission. That is expected.
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/primer/placement.md` and `${CLAUDE_PLUGIN_ROOT}/skills/primer/shapes.md` yourself. They place each fold, and the docs are the check on them.
 
 ## Judging
 
-Map what the subagents return onto the repository, and judge each practice against what the files do. An item needs evidence from both sides: the docs text and the repository file and line, or the fact that nothing holds it. The reviewing session's own instructions, settings and environment are neither side: no item rests on them.
+Map what the subagents return onto the repository. Judge each practice against what the files do.
+
+An item needs evidence from both sides: the docs text and the repository file and line, or the fact that nothing holds it. The reviewing session's own instructions, settings and environment are neither side. No item rests on them.
 
 - Where `shapes.md` or `placement.md` says what the docs no longer say, the destination is primer.
-- Where a doc practice and a suite choice differ, such as a primer cap, the suite's choice stands and the item is a note.
-- Where `shapes.md` or `placement.md` and the docs disagree about what the host does, the item names both texts, and its change is the check that would settle it; primer's file is edited only after that check.
+- Where a doc practice and a suite choice differ, such as a primer cap, the suite's choice stands. The item is a note.
+- Where `shapes.md` or `placement.md` and the docs disagree about what the host does, the item names both texts. Its change is the check that would settle it. Primer's file is edited only after that check.
 - Recommend an item only when it affects correctness or risk, or costs more to leave than to fold. The rest are notes.
 
 ## Report
 
-The reply only, one item per fold candidate:
+Report in the reply only, one item per fold candidate:
 
 - the page and section
 - the repository file and line, or that nothing holds it

@@ -576,7 +576,7 @@ A repository has one of two profiles, picked once by the user on primer's first 
   review.json          the user's review settings: more log directories, and per repository the notes to skip and the transcript reader off (requirement 412)
 <store>/               the directory config.json names, else <config>/reimagine-primer/store/
   map.json             {"version": 2, "repos": [{"remotes", "path", "group", "profile"}], "roots": ["<path>"]}
-  shared.md            the layer of every mapped repository
+  shared.md            the layer of every `local` repository of the map
   groups/<group>.md    the layer of one group of sibling repositories
   docs/                documents a layer points to, read on demand
   skills/<name>/       a skill, linked by name into <config>/skills/ by primer.mjs skills --link
@@ -607,7 +607,7 @@ A declared copy of context text is checked against a snapshot of its source by `
 
 ### Migration from repo-docs
 
-A repository kept by repo-docs has a `## Spokes` index, spokes under `docs/` or beside code, and perhaps the `@AGENTS.md` adapter. One adopt run: the marker goes on line 1; each pointer becomes a path-scoped rule, a skill, a nested `CLAUDE.md` or one sentence in the opening paragraph by its condition; the index goes; the adapter stays when present. The repo-docs plugin's tags and changelog headings stay, and lint accepts a heading for a retired name.
+A repository kept by repo-docs has a `## Spokes` index, spokes under `docs/` or beside code, and perhaps the `@AGENTS.md` adapter. One adopt run: the marker goes on line 1; each pointer becomes a path-scoped rule, a skill or a nested `CLAUDE.md` by its condition; the index goes; the adapter stays when present. The repo-docs plugin's tags and changelog headings stay, and lint accepts a heading for a retired name.
 
 ## The `guard` plugin
 

@@ -115,7 +115,7 @@ function definitionItems() {
   return lines.slice(start + 1, end).filter((l) => l.startsWith('- '));
 }
 
-test('R347: the definition section holds two items, the second the last item of the Code section of core.md as core.md has it', () => {
+test('R347: the definition section holds three items, the last two the last two items of the Code section of core.md as core.md has it', () => {
   const text = loadTexts()['core.md'];
   const lines = text.split(/\r?\n/);
   const start = lines.indexOf('## Code');
@@ -124,9 +124,9 @@ test('R347: the definition section holds two items, the second the last item of 
   const code = units(text).list.filter((u) => u.kind === 'item' && u.a > start && u.a < end).map((u) => `- ${u.norm}`);
   assert.ok(code.length > 0, 'the Code section holds no item');
   const items = definitionItems();
-  assert.equal(items.length, 2);
+  assert.equal(items.length, 3);
   assert.equal(code.includes(items[0]), false);
-  assert.equal(items[1], code[code.length - 1], 'the second item is not the last item of the Code section of core.md');
+  assert.deepEqual(items.slice(1), code.slice(-2), 'the last two items are not the last two items of the Code section of core.md');
 });
 
 test('R347: the handoff-prompt skill asks for no read of the plugin\'s files', () => {

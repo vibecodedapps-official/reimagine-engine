@@ -4,6 +4,19 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## rules 0.2.0 - 2026-12-12
+
+### Changed
+
+- The house rules item on prose written for an agent becomes three items (decision 487).
+- Prose written for an agent now has two readers: the agent that follows it and the person who reviews it. Each rule is one plain sentence with its reason.
+- A rule written for a failure first widens or replaces the rule that covers the case, rather than adding a narrow one.
+- Work that must be exact goes in a script with a test. The prose says when to run the script and what to do with its result.
+- Concise Plain 4.29 holds for every reply: one idea per sentence of at most 25 words, no semicolon, and a term defined where it first appears.
+- A reply leaves out a restatement of a source it names, anything about the reply itself, and more than one sentence on what was not checked.
+- `/rules:refactor` says what a finding under each new item looks like, and points to the host's prompt audit for whether text still fits current models.
+- The text of the rules plugin is rewritten in plain sentences, with the condition first.
+
 ## review 0.2.0 - 2026-12-12
 
 ### Changed

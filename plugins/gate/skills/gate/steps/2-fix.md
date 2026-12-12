@@ -50,7 +50,7 @@ Then work out the round's `files`, the changed paths, repository-relative with f
 Run the checks one command at a time, in order, and record each as `{"command": "<command>", "result": "pass"|"fail"|"denied"|"not run"[, "reason": "<line>"]}`. With no checks, nothing runs and `checks` stays empty.
 
 - Each check has the check budget as the Bash call's timeout. A budget over 10 minutes runs with `run_in_background` beside a background `sleep` of the budget in seconds. Whichever ends first, the other is stopped with TaskStop. A check past its budget ends the run `blocked`, naming the check and the budget.
-- A check the permission mode refuses is `denied`. One that cannot start for another cause, such as a tool error, is `not run`, with the error's first line as its `reason`. Neither is retried or run another way, and the next one runs.
+- A check the permission mode refuses is `denied`. One that cannot start for another cause, such as a tool error, is `not run`, with the error's first line as its `reason`. Neither is retried, run again or run another way, and the next one runs.
 - Fix a check in the same round when it passed in `baseline` and fails. Fix it also when it failed there and fails with a failure not among its `failures`. The implementer that owns the failing code fixes it:
   1. Take a snapshot.
   2. Send that implementer the failure output (SendMessage, else a fresh implementer with the failure and its group's current diff).

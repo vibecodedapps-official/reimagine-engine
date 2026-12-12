@@ -41,7 +41,7 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 
 ### Removed
 
-- The record file states the no-new-work path and the slug collision once each, not twice.
+- The record file states the slug collision once, not twice.
 - The plan rule on an earlier change's debts and later fixes is one sentence.
 
 ## audit 0.2.0 - 2026-12-11

@@ -42,7 +42,9 @@ Phrases the audit recognizes:
 
 Everything else goes in the manifest.
 
-Before it does anything else, the audit prints what it read: bundles, references, sources of truth, claims files, effort, budget, model overrides, and how each ticket was found. Then it asks you to pause background fetch, for example VS Code `git.autofetch`, since a fetch during the run can stop it. Under the default permission mode it asks before each script it runs, before each git read except the few pre-approved forms in the session's folder, and before each `mkdir`, `mv -f`, `stat`, `od`, `sha256sum`, `jq`, `awk` and `wc -c` call; the skill pre-approves neither, since a pattern wide enough to cover those reads would also cover a git option that writes a file or runs a program. What it does pre-approve holds until your first reply.
+Before it does anything else, the audit prints what it read: bundles, references, sources of truth, claims files, effort, budget, model overrides, and how each ticket was found. Then it asks you to pause background fetch, for example VS Code `git.autofetch`, since a fetch during the run can stop it.
+
+Under the default permission mode it asks before each script it runs, before each git read except the few pre-approved forms in the session's folder, and before each `mkdir`, `mv -f`, `stat`, `od`, `sha256sum`, `jq`, `awk` and `wc -c` call; the skill pre-approves neither, since a pattern wide enough to cover those reads would also cover a git option that writes a file or runs a program. What it does pre-approve holds until your first reply.
 
 So a run with no one to answer needs a permission mode that lets its commands run, and no question to stop at. One is asked whatever the mode: a GitHub pull request bundle, a `base` that is a remote-tracking ref, or a ref missing locally asks before its fetch. Allow rules of your own may not be enough: a rule matches a command issued alone, and a session often joins several in one call. The commands are its scripts run by `sh`, `git -C <repo>` reads, `mkdir`, `mv`, `stat`, `od`, `sha256sum` or `shasum`, `jq`, `awk` and `wc`.
 

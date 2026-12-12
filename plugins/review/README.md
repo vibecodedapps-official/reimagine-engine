@@ -50,7 +50,9 @@ Beside each draft the step shows its effect on the merge gate, read on GitHub fr
 
 ## The record
 
-Each pull request has a record in the plugin's data directory, under `reviews/<repo>/<pull request id>/`, where `<repo>` is the host and path of the repository: the run's log, `reading.md`, the pull request's title and body, the notes, the drafts, what was posted, and the scratch worktree. Another clone of the same repository finds the earlier round there, and stops until the worktree the first clone made is removed in that clone. The run ends by listing the worktree, the refs and the files it created, with the commands that remove them, and removes none without your yes. Until they are removed, a push from that repository with `--mirror` or a `refs/*` refspec sends the refs, whose names hold `reimagine`; a plain push, `--all` and `--tags` do not. The record goes with the plugin when it is uninstalled.
+Each pull request has a record in the plugin's data directory, under `reviews/<repo>/<pull request id>/`, where `<repo>` is the host and path of the repository: the run's log, `reading.md`, the pull request's title and body, the notes, the drafts, what was posted, and the scratch worktree. Another clone of the same repository finds the earlier round there, and stops until the worktree the first clone made is removed in that clone.
+
+The run ends by listing the worktree, the refs and the files it created, with the commands that remove them, and removes none without your yes. Until they are removed, a push from that repository with `--mirror` or a `refs/*` refspec sends the refs, whose names hold `reimagine`; a plain push, `--all` and `--tags` do not. The record goes with the plugin when it is uninstalled.
 
 ## Uninstall
 

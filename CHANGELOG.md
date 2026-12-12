@@ -4,6 +4,18 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## audit 0.2.0 - 2026-12-11
+
+### Changed
+
+- The skill text is rewritten in plain sentences, one idea each, with the condition first. What the plugin does is unchanged (decision 486).
+
+### Removed
+
+- The second-opinion stage no longer says it has no inline form, a form no version offers.
+- The report plan no longer caps its steps at two to five.
+- The act log no longer lists a `push` action, since act never pushes.
+
 ## guard 0.2.0 - 2026-12-11
 
 ### Changed

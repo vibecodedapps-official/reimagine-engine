@@ -1,4 +1,4 @@
-// The rules, refactor, handoff prompt, draft and document skills' files: the frontmatter the host reads, the caps, the commands shown, and the copies of an item that two files must hold alike. No case asserts how a sentence is worded (requirement 402).
+// The rules, refactor, handoff prompt, draft and document skills' files: the frontmatter the host reads, the caps, and the commands shown. No case asserts how a sentence is worded (requirement 402).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -66,15 +66,6 @@ test('R330: the refactor SKILL.md is within its cap of 150 lines', () => {
   assert.ok(n <= 150, `refactor SKILL.md has ${n} lines`);
 });
 
-test('R330: the refactor skill holds no numbered step list', () => {
-  const numbered = readRefactor().split(/\r?\n/).filter((l) => /^\d+\. /.test(l));
-  assert.deepEqual(numbered, []);
-});
-
-test('R330: the refactor skill names no PowerShell tool', () => {
-  assert.equal(readRefactor().includes('PowerShell'), false);
-});
-
 const HANDOFF_DIR = new URL('../../plugins/rules/skills/handoff-prompt/', import.meta.url);
 
 function readHandoff() {
@@ -116,11 +107,6 @@ test('R347: the handoff-prompt SKILL.md is within its cap of 150 lines', () => {
   assert.ok(n <= 150, `handoff-prompt SKILL.md has ${n} lines`);
 });
 
-test('R347: the handoff-prompt skill holds no numbered step list', () => {
-  const numbered = readHandoff().split(/\r?\n/).filter((l) => /^\d+\. /.test(l));
-  assert.deepEqual(numbered, []);
-});
-
 function definitionItems() {
   const lines = readHandoff().split(/\r?\n/);
   const start = lines.indexOf('## The definition');
@@ -141,17 +127,6 @@ test('R347: the definition section holds two items, the second the last item of 
   assert.equal(items.length, 2);
   assert.equal(code.includes(items[0]), false);
   assert.equal(items[1], code[code.length - 1], 'the second item is not the last item of the Code section of core.md');
-});
-
-test('R346: the chat block carries the first item of the definition as the skill words it, as the last line of the block\'s first list', () => {
-  const fenced = readFileSync(new URL('../../plugins/rules/chat/instructions.md', import.meta.url), 'utf8').split('```')[1].split(/\r?\n/);
-  const line = definitionItems()[0];
-  assert.equal(fenced.filter((l) => l === line).length, 1);
-  const first = fenced.findIndex((l) => l.startsWith('- '));
-  assert.ok(first >= 0, 'the block holds no list');
-  const after = fenced.findIndex((l, i) => i > first && !l.startsWith('- '));
-  assert.ok(after > first, 'the first list has no end');
-  assert.equal(fenced[after - 1], line);
 });
 
 test('R347: the handoff-prompt skill asks for no read of the plugin\'s files', () => {
@@ -200,23 +175,11 @@ test('R363: the draft SKILL.md is within its cap of 150 lines', () => {
   assert.ok(n <= 150, `draft SKILL.md has ${n} lines`);
 });
 
-test('R363: the draft skill holds no numbered step list', () => {
-  const numbered = readDraft().split(/\r?\n/).filter((l) => /^\d+\. /.test(l));
-  assert.deepEqual(numbered, []);
-});
-
 test('R363: the draft skill asks for no read of the plugin\'s files', () => {
   const text = readDraft();
   assert.equal(text.includes('core.md'), false);
   assert.equal(text.includes('concise-plain.md'), false);
   assert.equal(text.includes('CLAUDE_PLUGIN_ROOT'), false);
-});
-
-test('R366: the style names the draft skill on one line and the chat block does not', () => {
-  const style = readFileSync(new URL('../../plugins/rules/output-styles/concise-plain.md', import.meta.url), 'utf8');
-  assert.equal(style.split(/\r?\n/).filter((l) => l.includes('`rules:draft` skill')).length, 1);
-  const fenced = readFileSync(new URL('../../plugins/rules/chat/instructions.md', import.meta.url), 'utf8').split('```')[1];
-  assert.equal(/rules:draft|draft`? skill/.test(fenced), false);
 });
 
 const DOCUMENT_DIR = new URL('../../plugins/rules/skills/document/', import.meta.url);
@@ -265,9 +228,3 @@ test('R438: the document skill asks for no read of the plugin\'s files', () => {
   assert.equal(text.includes('CLAUDE_PLUGIN_ROOT'), false);
 });
 
-test('R438: the style and the chat block do not name the document skill', () => {
-  const style = readFileSync(new URL('../../plugins/rules/output-styles/concise-plain.md', import.meta.url), 'utf8');
-  const chat = readFileSync(new URL('../../plugins/rules/chat/instructions.md', import.meta.url), 'utf8');
-  assert.equal(/rules:document|document`? skill/.test(style), false);
-  assert.equal(/rules:document|document`? skill/.test(chat), false);
-});

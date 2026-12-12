@@ -6,7 +6,7 @@ Read this file at Step 0.2 when the run's record directory exists, else at Step 
 
 1. The record directory is `.reimagine/loop/<branch-slug>/` in the primary repository's record root. That root is the toplevel of the session's repository (Step 0, Primary checkout), or the checkout "primary <path>" names. When that named checkout is a linked worktree, the root is its main checkout, the path of the first `worktree` line of `git -C <checkout> worktree list --porcelain`. It stays there in a worktree run and in a multi-repository run. No additional repository, no detached worktree and no named linked worktree holds a record.
 2. The branch and `<branch-slug>` are set as SKILL.md, Record, says.
-3. `steps.json` keeps the exact branch name. A record whose `steps.json` branch differs from this run's branch is a slug collision and ends preflight `blocked`, naming both branches.
+3. `steps.json` keeps the exact branch name.
 4. `.reimagine/` goes into the file that `git rev-parse --git-path info/exclude` names, never into `.gitignore`, and so does an untracked `.reimagine.json`. Read a path it prints that is not absolute against the folder git ran in, the one `git -C` names. Nothing under `.reimagine/` is ever staged, and no commit contains a record file.
 5. Name a record file in a shell argument by its absolute path, for example `C:/src/app/.reimagine/loop/feat-68-4567-export/pr-body.md`.
 6. A file outside the record is never overwritten by a record write.
@@ -17,7 +17,7 @@ All names are relative to the record directory. Copy the times in every file fro
 
 | File | Written | Holds |
 |---|---|---|
-| `inputs.md` | Step 0.5, extended in Step 1 | One section per run, headed `## Run <n>: <start time>`. It holds the request with its time, the reading block, each ticket as fetched, and files and text inputs. On an existing record it holds the branch state (An existing record). It also holds verification notes, drift corrections, buildable status and the risk floor |
+| `inputs.md` | Step 0.5, extended in Step 1 | One section per run, headed `## Run <n>: <start time>`. It holds the request with its time, the reading block, each ticket as fetched, and files and text inputs. On an existing record it also holds the branch state (An existing record). Every run's section holds verification notes, drift corrections, buildable status and the risk floor |
 | `plan.md` | Step 2, extended in Step 3 | The plan, and a review log per round. A later run appends a section for its slices and its review log (An existing record). The sections above it stay as they are |
 | `run.md` | From Step 0.5 on | The durable log, one section per run headed `## Run <n>: <start time>` (see below) |
 | `steps.json` | Every step start and end | The completion record (see the next section) |
@@ -126,8 +126,7 @@ Follow this section at Step 0.2, after the branch has been fetched and checked t
 4. The first step that is not reused is where the run resumes. Log `resumed at Step <k>` in `run.md` with the reason: no entry, an entry that is not `complete`, a missing output, or the input that changed. That step and every step after it run, and each writes its entry with this run's number.
 5. Within Step 4, a slice whose commit is on the branch is skipped. Only open slices are built.
 6. A run with no new work (An existing record, item 8) reuses its steps by that item, not by this section.
-7. Step 3.7 sets up the checkout of each run that builds or checks, so it runs also when Step 3 is reused. When Step 3 is reused in a run that is not plan-only, read `steps/4-build.md`. Then run Step 3.6 (when the request says "confirm the plan") and Step 3.7 before Step 4. Step 3's entry stays as it is unless a revision gives Step 3 a round. On the no-new-work path (An existing record, item 8), run only 3.7.2 and 3.7.4, then go on as that item says.
-
+7. Step 3.7 sets up the checkout of each run that builds or checks, so it runs also when Step 3 is reused. When Step 3 is reused in a run that is not plan-only, read `steps/4-build.md`. Then run Step 3.6 (when the request says "confirm the plan") and Step 3.7 before Step 4. Step 3's entry stays as it is unless a revision gives Step 3 a round.
 ## Never rewrite
 
 The loop never force pushes, rebases, resets or amends, on a new branch or a continued one. Fast-forwarding a local branch to the remote head belongs to Step 0.2 alone. Before every push, Step 7.2 reads the remote head with `git ls-remote`. A head that differs from the one Step 0.2 fetched, or exists where Step 0.2 found none, or for a CI repair differs from the last sha this run pushed, ends the run `blocked`.

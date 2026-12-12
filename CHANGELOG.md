@@ -4,7 +4,7 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
-## review 0.2.0 - 2026-12-11
+## review 0.2.0 - 2026-12-12
 
 ### Changed
 
@@ -14,13 +14,13 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 
 - The rule on where range-diff reads attributes ends the sentence that sets the option.
 
-## gate 0.2.0 - 2026-12-11
+## gate 0.2.0 - 2026-12-12
 
 ### Changed
 
 - The skill text is rewritten in plain sentences, one idea each, with the condition first. What the plugin does is unchanged (decision 486).
 
-## loop 0.2.0 - 2026-12-11
+## loop 0.2.0 - 2026-12-12
 
 ### Changed
 
@@ -31,7 +31,7 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 - The record file states the slug collision once, not twice.
 - The plan rule on an earlier change's debts and later fixes is one sentence.
 
-## audit 0.2.0 - 2026-12-11
+## audit 0.2.0 - 2026-12-12
 
 ### Changed
 
@@ -43,13 +43,13 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 - The report plan no longer caps its steps at two to five.
 - The act log no longer lists a `push` action, since act never pushes.
 
-## guard 0.2.0 - 2026-12-11
+## guard 0.2.0 - 2026-12-12
 
 ### Changed
 
 - The skill text is rewritten in plain sentences, one idea each, with the condition first. What the plugin does is unchanged (decision 486).
 
-## primer 0.2.0 - 2026-12-11
+## primer 0.2.0 - 2026-12-12
 
 ### Changed
 
@@ -61,7 +61,7 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 - Research has one rule for printing a domain before its first fetch, for every way a page is found.
 - Park and move drop a sentence that repeated what another rule already says.
 
-## reimagine 0.2.0 - 2026-12-11
+## reimagine 0.2.0 - 2026-12-12
 
 ### Changed
 

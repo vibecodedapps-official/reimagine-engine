@@ -4,6 +4,12 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## reimagine 0.2.0 - 2026-12-11
+
+### Changed
+
+- The skill text is rewritten in plain sentences, one idea each, with the condition first. What the plugin does is unchanged (decision 486).
+
 ## rules 0.1.74 - 2026-12-11
 
 ### Changed

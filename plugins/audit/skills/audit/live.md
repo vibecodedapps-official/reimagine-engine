@@ -24,7 +24,7 @@ With `--live`, a recorded `plugin_version` other than the current one does not i
 A live entry names one of:
 
 - a finding id that has a Live checks block: `<scope>-F<n>`, `<scope>-P<n>` or `<scope>-T<n>` from `ledger/5.md` (a merged group's id reads `g1+g2-F3`), a second-opinion addition `X<n>`, or a late addition `L<n>`
-- `claim <n>`, an environment claim of `claims.md`: a verified statement whose check is tagged `env: <name>; <check>` (`common.md`, "Env claims").
+- `claim <n>`, an environment claim of `claims.md`: a verified statement whose check is tagged `env: <name>; <check>` (`common.md`, "Claim kinds").
 
 It never names `C<n>`. Stage 7 keeps a `C<n>` stable only for the same ledger files, and a rerun can number the items differently.
 Stage 5 never reruns under `--live`, so the `ledger/5.md` ids hold for the life of the imports.

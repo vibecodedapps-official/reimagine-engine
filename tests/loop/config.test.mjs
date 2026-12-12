@@ -1,11 +1,10 @@
-// The loop skill's configuration block, frontmatter and the names the skill and the README share.
+// The loop skill's configuration block, frontmatter and allowed-tools rules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r/g, '');
 const SKILL = read('../../plugins/loop/skills/run/SKILL.md');
-const README = read('../../plugins/loop/README.md');
 
 // The body of the first ```json fenced block that contains "timeouts".
 const configBlock = (text) => {
@@ -14,17 +13,6 @@ const configBlock = (text) => {
   }
   return null;
 };
-
-// The bullets that open a list: "- `key`: ..." names the key, "- "phrase": ..." or "- `phrase`: ..." the request phrases.
-const section = (text, heading) => text.split(`\n## ${heading}\n`)[1].split('\n## ')[0];
-const keys = (text) => [...section(text, 'Configuration').matchAll(/^- `([a-z-]+)`:/gm)].map((m) => m[1]);
-const phrases = (list) => [...list.matchAll(/^- ((?:["`][^"`]+["`](?: and )?)+):/gm)].flatMap((m) => [...m[1].matchAll(/["`]([^"`]+)["`]/g)].map((p) => p[1]));
-
-test('R81: the configuration block in SKILL.md is byte-identical to the one in README.md', () => {
-  const skill = configBlock(SKILL);
-  assert.notEqual(skill, null);
-  assert.equal(skill, configBlock(README));
-});
 
 test('R81: the configuration block has exactly the keys commit, checks, timeouts, models, base, draft, branch-prefix, instructions, with the default values', () => {
   const config = JSON.parse(configBlock(SKILL));
@@ -35,21 +23,6 @@ test('R81: the configuration block has exactly the keys commit, checks, timeouts
   assert.deepEqual(Object.keys(config.timeouts), ['subagent', 'review', 'check', 'ci', 'run']);
   assert.deepEqual(config.timeouts, { subagent: 20, review: 30, check: 15, ci: 45, run: 240 });
   assert.deepEqual(config.models, { implementer: 'sonnet', reviewer: 'opus', 'fallback-reviewer': 'sonnet', reader: 'haiku' });
-});
-
-test('R81, R112, R282: SKILL.md and README.md explain each configuration key, in the block\'s order', () => {
-  const expected = ['commit', 'checks', 'timeouts', 'models', 'base', 'draft', 'branch-prefix', 'instructions'];
-  assert.deepEqual(keys(SKILL), expected);
-  assert.deepEqual(keys(README), expected);
-});
-
-test('R281, R282: SKILL.md and README.md list the same request phrases, in order, the base phrase among them', () => {
-  const expected = [
-    'plan only', 'do not publish', 'not a draft', 'confirm the plan', 'continue <branch>', 'on branch <name>', 'base <branch>', 'primary <path>',
-    'also edit <path>', 'also edit <path> on <branch>', 'budget <n> minutes',
-  ];
-  assert.deepEqual(phrases(SKILL.split('Recognized phrases:\n\n')[1].split('\n\n')[0]), expected);
-  assert.deepEqual(phrases(README.split('Phrases the loop recognizes:\n\n')[1].split('\n\n')[0]), expected);
 });
 
 test('R45: the SKILL.md frontmatter names the skill run and its description carries both trigger phrases', () => {

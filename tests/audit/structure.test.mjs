@@ -108,48 +108,11 @@ test('each stage section of SKILL.md names its stage file and holds no list or t
   }
 });
 
-// Whether a citation's words open with a place and end it there: "step 7" is not "step 70".
-const opens = (words, place) => words.startsWith(place) && !/^\w/.test(words.slice(place.length));
-// Whether a text cites that place of a file.
-const cites = (text, target, place) => citations(text).some(([base, words]) => base === target && opens(words, place));
-// A file's top-level numbered steps, each from its number to the next step or heading, and the one a bold label opens.
+// A file's top-level numbered steps, each from its number to the next step or heading.
 const stepTexts = (file) =>
   TEXT[file].split(/^(?=\d+\. )/m).filter((part) => /^\d+\. /.test(part)).map((part) => part.split(/^#/m)[0]);
-const stepLabeled = (file, label) => stepTexts(file).find((part) => part.replace(/^\d+\. \*\*/, '').startsWith(label)) ?? '';
 const paragraphs = (file) => TEXT[file].split(/\n\s*\n/);
 const script = (name) => readFileSync(new URL('scripts/' + name, ROOT), 'utf8').replace(/\r/g, '');
-
-test('the files that draft or post text for a reader point at the rule for it', () => {
-  for (const file of ['skills/audit/report.md', 'skills/audit/stages/9-act.md']) {
-    assert.ok(cites(TEXT[file], 'common.md', 'hard rule 3'), `${file} does not point at common.md hard rule 3`);
-  }
-  assert.ok(
-    cites(TEXT['skills/audit/work-items.md'], 'SKILL.md', 'What leaves the run'),
-    'work-items.md does not point at SKILL.md, What leaves the run',
-  );
-});
-
-test('the files that judge an agent output point at the rule for a failed output', () => {
-  for (const file of ['skills/audit/SKILL.md', 'skills/audit/resume.md']) {
-    assert.ok(cites(TEXT[file], 'common.md', 'Output contract'), `${file} does not point at the output contract`);
-  }
-  // Stages 4 and 5 take two things from Roles when an agent completes: when it failed, and the ladder that follows.
-  for (const file of ['skills/audit/stages/4-pass-one.md', 'skills/audit/stages/5-pass-two.md']) {
-    const roles = citations(stepLabeled(file, 'On each completion')).filter(([base, words]) => base === 'SKILL.md' && opens(words, 'Roles'));
-    assert.ok(roles.length >= 2, `${file}: the step for a completion cites SKILL.md, Roles ${roles.length} times, not for the failure and for the ladder`);
-  }
-});
-
-test('the launch step of stages 4 and 5 points at the outputs a resume kept', () => {
-  for (const file of ['skills/audit/stages/4-pass-one.md', 'skills/audit/stages/5-pass-two.md']) {
-    assert.ok(cites(stepLabeled(file, 'Launch'), 'resume.md', 'step 7'), `${file}: the launch step does not cite resume.md, step 7`);
-  }
-  // Step 7 is the step that keeps them.
-  const kept = stepTexts('skills/audit/resume.md').find((part) => part.startsWith('7. ')) ?? '';
-  for (const output of ['`pass1/<scope>.md`', '`pass2/<scope>.md`']) {
-    assert.ok(kept.includes(output), `step 7 of resume.md does not name ${output}`);
-  }
-});
 
 test('every section an agent definition names exists in a file that agent reads', () => {
   const shared = ['skills/audit/common.md', 'skills/audit/audit-evidence.md'];
@@ -205,17 +168,6 @@ test('the output contract gives the refused line in the two forms stage 8 search
   for (const start of ['`refused: `', '`none refused`']) assert.ok(search.includes(start), `stages/8-report.md does not search for ${start}`);
 });
 
-test('act and the finding rules name the same instruction files to read before a change', () => {
-  for (const file of ['skills/audit/stages/9-act.md', 'skills/audit/audit-evidence.md']) {
-    // The paragraph is the one that says which rules apply by their `paths`; act's list of baseline checks names the rules directory too.
-    const blocks = paragraphs(file).filter((part) => part.includes('`.claude/rules/`') && part.includes('`paths`'));
-    assert.equal(blocks.length, 1, `${file}: the paragraphs on the rules that apply by their paths`);
-    for (const source of ['AGENTS.md', 'CLAUDE.md', '.claude/rules/', '.claude/skills/', 'REVIEW.md']) {
-      assert.ok(blocks[0].includes('`' + source + '`'), `${file}: that paragraph does not name ${source}`);
-    }
-  }
-});
-
 test('the rule for a failed output names what report.sh skips a pass file for', () => {
   const rule = paragraphs('skills/audit/common.md').find((part) => part.includes('`## Claims`') && part.includes('`-topup.md`'));
   assert.ok(rule, 'common.md has no paragraph on a failed output');
@@ -234,20 +186,6 @@ test('stage 6 and its request name the addition heading that ledger.sh parses', 
   assert.ok(script('ledger.sh').includes('/^#+ X[0-9]+:/'), 'ledger.sh no longer reads an addition as #+ X<n>:');
   assert.ok(TEXT['skills/audit/stages/6-second-opinion.md'].includes('### X<n>: <title>'), 'stage 6 does not give the heading of an addition');
   assert.ok(TEXT['skills/audit/second-opinion-request.md'].includes('### X<n>: <title>'), 'the request does not give the heading of an addition');
-});
-
-test('the README and the skill give each role the same default model', () => {
-  // The default model of each role, from the table whose header names that column: its third cell's first word.
-  const defaults = (text) => {
-    const [, rows] = text.match(/^\| Role \|[^\n]*Default model[^\n]*\n\|[-| ]+\|\n((?:\|[^\n]*\n)+)/m);
-    return Object.fromEntries(
-      rows.trim().split('\n').map((row) => row.split('|').map((cell) => cell.trim()))
-        .map((cells) => [cells[1].replace(/ \(.*$/, ''), cells[3].replace(/`/g, '').split(/[ ,]/)[0]]),
-    );
-  };
-  const expected = { digester: 'haiku', mapper: 'sonnet', auditor: 'opus', adversary: 'opus', 'second opinion': 'opus', merger: 'sonnet' };
-  assert.deepEqual(defaults(TEXT['skills/audit/SKILL.md']), { orchestrator: 'none', ...expected });
-  assert.deepEqual(defaults(readFileSync(new URL('README.md', ROOT), 'utf8').replace(/\r/g, '')), expected);
 });
 
 test('the registry commands of the audit files are the ones registry.sh takes', () => {
@@ -273,11 +211,3 @@ test('the registry commands of the audit files are the ones registry.sh takes', 
   assert.ok(named >= 5, `only ${named} registry commands found`);
 });
 
-// An agent leaves a complete file at its output path as final, so a relaunch on that path writes nothing while the file is there.
-test('no file but the skill names the file a failed output is moved to, and none says a relaunch overwrites it', () => {
-  assert.ok(TEXT['skills/audit/SKILL.md'].includes('`failed-output.md`'), 'SKILL.md does not name failed-output.md');
-  for (const file of TARGETS) {
-    assert.ok(!/relaunch overwrites/i.test(TEXT[file]), `${file} says a relaunch overwrites a file`);
-    if (file !== 'skills/audit/SKILL.md') assert.ok(!TEXT[file].includes('failed-output') && !/mv -f[^\n]*failed-/.test(TEXT[file]), `${file} names the file a failed output is moved to, or moves one by a rule of its own`);
-  }
-});

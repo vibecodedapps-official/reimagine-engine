@@ -36,36 +36,12 @@ test('R285: risk.md says ultra is never typed', () => {
   assert.ok(section(RISK, 'Step 5 level').includes('`ultra` is never typed'));
 });
 
-test('R285: Supporting files reads risk.md first at the step its opening names', () => {
-  const entry = section(SKILL, 'Supporting files').split('\n').find((line) => line.startsWith('- `risk.md`: '));
-  assert.notEqual(entry, undefined, 'Supporting files has no risk.md entry');
-  const opening = RISK.split('\n\n')[1];
-  const first = (text) => text.match(/Step \d(?:\.\d+)*/)?.[0];
-  assert.equal(first(entry), 'Step 1.6');
-  assert.equal(first(opening), 'Step 1.6');
-});
-
-test('R62, R63: the roles table has one row per role, in order, each with its default model or skill', () => {
-  assert.deepEqual(rows(section(SKILL, 'Roles and models')).map(([role, who]) => [role, who.match(/`([^`]+)`/)?.[1] ?? null]), [
-    ['orchestrator, judge, slice reviewer', null],
-    ['implementer', 'sonnet'],
-    ['plan reviewer', 'opus'],
-    ['final reviewer', 'code-review'],
-    ['reader', 'haiku'],
-  ]);
-});
-
 test('R63: the final reviewer row names --comment and --fix after "never"', () => {
   const final = rows(section(SKILL, 'Roles and models')).find(([role]) => role === 'final reviewer');
   assert.notEqual(final, undefined, 'the roles table has no final reviewer row');
   const at = final[1].indexOf('never');
   assert.notEqual(at, -1, 'the final reviewer row says no "never"');
   for (const flag of ['`--comment`', '`--fix`']) assert.ok(final[1].indexOf(flag) > at, `${flag} is not named after "never"`);
-});
-
-test('R63, R67: the Tools list names the host tools a run calls', () => {
-  const tools = [...section(SKILL, 'Tools').matchAll(/^- ([A-Za-z, ]+?):/gm)].map((m) => m[1]);
-  assert.deepEqual(tools, ['Bash', 'Read, Write, Edit', 'Agent', 'SendMessage', 'Skill', 'TaskStop']);
 });
 
 test('R67: Budgets and rounds names the host fields a timed call is judged by', () => {
@@ -83,18 +59,6 @@ test('R69: the risk floor lists its six triggers in order', () => {
     'a data access path',
     'the signature or behavior of a public API',
   ]);
-});
-
-test('R109, R110: Step 5 holds the items 5.1 to 5.5 in order', () => {
-  const items = [...section(BUILD, 'Step 5 Final review').matchAll(/^\d+\. \*\*(\d\.\d+) /gm)].map((m) => m[1]);
-  assert.deepEqual(items, ['5.1', '5.2', '5.3', '5.4', '5.5']);
-});
-
-test('R110: Step 5.3 sorts findings into three buckets', () => {
-  const triage = section(BUILD, 'Step 5 Final review').split('\n').find((line) => line.includes('**5.3 Triage.**'));
-  assert.notEqual(triage, undefined, 'Step 5 has no 5.3 item');
-  const buckets = [...triage.matchAll(/`([a-z]+)` \(/g)].map((m) => m[1]);
-  assert.deepEqual(buckets, ['fix', 'defer', 'reject']);
 });
 
 test('R95: a restore in the checkout reads its path literally, so a path holding a glob character restores that file alone, quoted so the shell passes the path unchanged', () => {

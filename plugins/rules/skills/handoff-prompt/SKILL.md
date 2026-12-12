@@ -18,11 +18,11 @@ These two items, in the user's voice, define the prompt. Work from them as worde
 
 The user's request says what travels: a summary of a discussion, or one idea.
 
-An idea goes as the idea in the user's words, with why it came up and what is known, and says it is not worked out; it gains no option, plan or answer.
+Send an idea as the idea in the user's words. Add why it came up and what is known. Say it is not worked out. Add no option, plan or answer.
 
-A summary carries what was settled, the facts it rests on with when and how each was checked, and the open questions for the user.
+In a summary, give what was settled, the facts it rests on with when and how each was checked, and the open questions for the user.
 
-Both stay no more specific than the user was.
+Keep both no more specific than the user was.
 
 ## Nothing suggested
 
@@ -30,7 +30,7 @@ An unsettled item is an open question for the user, never an ask of anyone else 
 
 ## The receiver
 
-The receiver has nothing of this session. Unless the user names another, it is a Claude Code session: name the repository, branch, commit and the files worth reading. For a receiver the user names that cannot open files, give no paths. Define a term this session coined, or replace it.
+The receiver has nothing of this session. Unless the user names another, it is a Claude Code session, so name the repository, branch, commit and the files worth reading. If the user names a receiver that cannot open files, give no paths. Define each term this session coined, or replace it.
 
 ## Output
 

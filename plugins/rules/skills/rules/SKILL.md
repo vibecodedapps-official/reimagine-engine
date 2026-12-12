@@ -27,7 +27,7 @@ $ARGUMENTS
 
 Anything else: tell the user these are the accepted forms, and stop. Do not run anything.
 
-Put no text from the user into a command except the options list, written with no spaces. In `apply` and `decline`, `<id>` is the twelve characters on the `plan:` line of the last output you showed that holds one, so the script acts on that plan and no other.
+Put no text from the user into a command except the options list, written with no spaces. In `apply` and `decline`, `<id>` is the twelve characters on the `plan:` line of the last output you showed that holds one. The script acts on that plan only.
 
 Run each command with the Bash tool, which the `allowed-tools` line pre-approves.
 
@@ -46,26 +46,28 @@ Run exactly one command, chosen by the arguments:
 
 Show the output verbatim in a fenced code block.
 
-If a command prints a line that starts with `rules:` and exits with an error, show it verbatim, do not retry, and go to step 3.
+If a command prints a line that starts with `rules:` and exits with an error, show it verbatim and do not retry. Go to step 3.
 
 ## Step 2: ask, then act
 
 - If the output says `change: none`, say nothing will change, and go to step 3.
 - If the argument is `--decline` and the output says `change: ready`, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" decline "${CLAUDE_PLUGIN_DATA}" <id>` without asking. The user already said so. Show the output verbatim, and go to step 3.
-- Otherwise ask the user once whether to make this change. Recommend what the `recommend:` line says.
+- Otherwise ask the user once whether to make this change. Recommend what the `recommend:` line says:
   - `apply` or `decline`: ask apply or decline.
   - `adopt`: offer three choices: adopt (recommended), apply anyway, or decline.
 - On apply, or on apply anyway, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" apply "${CLAUDE_PLUGIN_DATA}" <id>`.
 - On decline, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" decline "${CLAUDE_PLUGIN_DATA}" <id>`.
-- On adopt, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" plan "${CLAUDE_PLUGIN_DATA}" --adopt`, adding `--options <list>` only when the arguments gave `--options <list>`, with the user's list written with no spaces. Show that output verbatim in a fenced code block. If it says `change: ready`, this is a different change, so ask once more, apply or decline, and run `apply` or `decline` as above. If it says `change: none`, say nothing will change.
+- On adopt, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rules.mjs" plan "${CLAUDE_PLUGIN_DATA}" --adopt`. Add `--options <list>` only when the arguments gave `--options <list>`. Write the user's list with no spaces. Show that output verbatim in a fenced code block. If it says `change: ready`, this is a different change, so ask once more, apply or decline, and run `apply` or `decline` as above. If it says `change: none`, say nothing will change.
 
 Show the output of each `apply` and `decline` verbatim in a fenced code block.
 
 ## Step 3: always last
 
-Unless the argument is `--remove`, if `rules-outbound.txt` is missing from `$CLAUDE_CONFIG_DIR`, else `~/.claude`, ask once whether to create the outbound list, which the plugin's hook checks commits, pushes and forge posts against, and show its starter lines in the question: `Claude`, `Anthropic`, each model family name you know, and `reimagine`, then `allow: Temp/claude/`, `allow: Temp\claude\` and `allow: tmp/claude/`, which keep a file in the host's scratch folder from being denied for that folder's name. Say there that the listed strings deny a commit or a pull request body that carries the host's default attribution, which the `attribution` setting, with `commit` and `pr` empty, is documented to hide. On a yes, write it with the Write tool: those lines, then each string the user names, one per line.
+1. Unless the argument is `--remove`, if `rules-outbound.txt` is missing from `$CLAUDE_CONFIG_DIR`, else `~/.claude`, ask once whether to create the outbound list, which the plugin's hook checks commits, pushes and forge posts against, and show its starter lines in the question: `Claude`, `Anthropic`, each model family name you know, and `reimagine`, then `allow: Temp/claude/`, `allow: Temp\claude\` and `allow: tmp/claude/`, which keep a file in the host's scratch folder from being denied for that folder's name.
+2. Say there that the listed strings deny a commit or a pull request body that carries the host's default attribution, which the `attribution` setting, with `commit` and `pr` empty, is documented to hide.
+3. On a yes, write it with the Write tool: those lines, then each string the user names, one per line.
 
-Print how to select the output style:
+4. Print how to select the output style:
 
 ```
 /output-style rules:Concise Plain
@@ -73,6 +75,6 @@ Print how to select the output style:
 
 Or run `/config` and choose Output style.
 
-Say that either saves the choice for the current project only, and that `"outputStyle": "rules:Concise Plain"` in `settings.json` under `$CLAUDE_CONFIG_DIR`, else `~/.claude`, makes the style the default in every project.
-
-Say that the chat block for chat products is in `${CLAUDE_PLUGIN_ROOT}/chat/instructions.md`.
+5. Say that either saves the choice for the current project only.
+6. Say that `"outputStyle": "rules:Concise Plain"` in `settings.json` under `$CLAUDE_CONFIG_DIR`, else `~/.claude`, makes the style the default in every project.
+7. Say that the chat block for chat products is in `${CLAUDE_PLUGIN_ROOT}/chat/instructions.md`.

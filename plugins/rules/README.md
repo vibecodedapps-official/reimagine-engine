@@ -10,7 +10,7 @@ House rules for Claude Code sessions, which say when a session asks first, how i
 - The skill `/rules:refactor`, which you invoke yourself. It reviews a repository against the house rules and the repository's own instruction files and, on your yes, writes one ticket file per bundle to the repository's ignored scratch directory, else to the plugin's data directory.
 - The skill `/rules:handoff-prompt`, which also answers a plain request for a handoff prompt. It writes a prompt that carries this session's work to a later one, from a summary of a discussion or a single idea, for you to paste. It writes no file.
 - The skill `/rules:draft`, which a session reaches on its own when it writes a message for someone else. It settles who reads the message before the first draft. Where neither you nor the thread names a reader, a ticket or a bug report is written for a reader who does not open the code. It checks each version of the finished draft before it is shown or published: it strikes detail that reader will not use, puts a reported result first, verifies what the draft states, and keeps its notes for you outside the draft.
-- The skill `/rules:document`, which a session reaches on its own when it writes, shortens or revises a document other people will read, such as a reference, a guide, a README or a changelog. It settles the reader, what they come to do and a length budget before the first draft, and asks you once for what it cannot find. Before it shows a version it checks the text itself: for a new document or a cut it launches an agent as a separate reader, which reads the new text with nothing else of the session and compares a cut with the text as it stood, and it gives you the measured length against the budget.
+- The skill `/rules:document`, which a session reaches on its own when it writes, shortens or revises a document other people will read, such as a reference, a guide, a README or a changelog. It settles the reader, what they come to do and a length budget before the first draft, and asks you once for what it cannot find. Before it shows a version it checks the text itself: for a new document, a cut or a rewrite it launches an agent as a separate reader, which reads the new text with nothing else of the session and compares a cut with the text as it stood, and it gives you the measured length against the budget.
 - The outbound check, a hook that denies a commit, a push or a forge post holding a string you listed. A forge is a site that hosts repositories with their pull requests and tickets. It does nothing until the list exists (see Outbound check).
 
 The plugin never edits `settings.json`.
@@ -181,7 +181,7 @@ Run `/rules` to update, or `/rules --decline` to silence it for that text. A blo
 
 ## Output style
 
-`/rules` ends by printing how to select the style. Run:
+`/rules` ends by printing how to select the style and where the chat block is. Run:
 
 ```
 /output-style rules:Concise Plain

@@ -75,7 +75,7 @@ Numbers are never reused. A number that no entry below holds is retired. The tex
 
 ### Output style and chat block
 
-43. **Output style file.** `plugins/rules/output-styles/concise-plain.md` is the agreed text, version 4.28, with frontmatter `name: Concise Plain`, a description ending in `v4.28.`, and `keep-coding-instructions: true`. It appears in the picker as `rules:Concise Plain`. Nothing in the suite edits `settings.json` but `guard.mjs`, within requirement 336 (decision 181). Check: lint (frontmatter); acceptance (picker name).
+43. **Output style file.** `plugins/rules/output-styles/concise-plain.md` is the agreed text, version 4.29, with frontmatter `name: Concise Plain`, a description ending in `v4.29.`, and `keep-coding-instructions: true`. It appears in the picker as `rules:Concise Plain`. Nothing in the suite edits `settings.json` but `guard.mjs`, within requirement 336 (decision 181). Check: lint (frontmatter); acceptance (picker name).
 44. **Chat block.** `plugins/rules/chat/instructions.md` holds exactly one fenced block for pasting into a chat product's custom instructions. Nothing installs it, and it names no chat vendor or product. Its "Kept in step with" line names the style's version as "(Concise Plain v<x>)", and lint fails when it names another than the one the style's description ends in, or none (decision 210). The list above the block names each deliberate difference from the style. Check: lint (one fenced block, the version line); review.
 
 ### Refactor skill

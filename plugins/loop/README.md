@@ -24,7 +24,9 @@ Phrases the loop recognizes:
 - `plan only`: write and review the plan, change nothing in your checkout, stop.
 - `do not publish`: build and check, then print the commands that push and open the pull request.
 - `not a draft`: open the pull request ready for review. Without it the pull request opens as a draft, and the report gives `gh pr ready <n>`, the command that marks it ready; the loop never runs it.
-- `confirm the plan`: pause after the plan review and wait for a clear yes. A change you describe gets another review round and the question again while a round is left, three in all. After that the run ends `stopped` with your change as the question. Any other reply ends the run `plan-only`. The question also asks, each as a numbered question of its own, about every point your request states as settled that a ticket's own text leaves open, and about the budget where the work left does not fit it. A yes to the plan answers none of them. A blank budget field keeps the budget in force. A field you leave blank is asked again once, and a point still blank ends the run `plan-only`.
+- `confirm the plan`: pause after the plan review and wait for a clear yes. A change you describe gets another review round and the question again while a round is left, three in all. After that the run ends `stopped` with your change as the question. Any other reply ends the run `plan-only`.
+
+  The question also asks, each as a numbered question of its own, about every point your request states as settled that a ticket's own text leaves open, and about the budget where the work left does not fit it. A yes to the plan answers none of them. A blank budget field keeps the budget in force. A field you leave blank is asked again once, and a point still blank ends the run `plan-only`.
 - `continue <branch>`: resume that branch and its record. Without a ticket, a file or a description, the run takes up the record's own.
 - `on branch <name>`: use that branch name.
 - `base <branch>`: review against and open the pull request against that branch instead of the repository's default branch.

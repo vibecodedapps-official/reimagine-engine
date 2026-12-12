@@ -134,8 +134,8 @@ block recorded there.
      it indexes.
 
    Those files decide where a documented fact goes. When a recommended change puts a
-   rationale, history note, decision, how-to or ticket number where they exclude it, stop.
-   Show the place they name before editing.
+   rationale, history note, decision, how-to or ticket number where they exclude it, stop and
+   show the place they name before editing.
 
 5. **Group the items.** Group by ticket and repository, from each item's work-item impact.
    An item with several tickets goes to the first listed, noted in the log. An item with
@@ -243,7 +243,7 @@ block recorded there.
    ```
 
    Actions: `approve`, `check-repo`, `drift`, `baseline`, `demonstrate`, `stage`, `check`,
-   `commit`, `rebase`, `merge`, `regen`, `push`, `post`, `stop`. A later act on the same
+   `commit`, `rebase`, `merge`, `regen`, `post`, `stop`. A later act on the same
    run reads these forms to tell its own work from drift:
 
    ```

@@ -60,7 +60,7 @@ Outputs:
 
       It tells the agent to answer the request as it asks, write the answer to the output file itself, and end that file with `status: complete`.
    Launch every batch at once, within the queue cap (`max_agents`). A batch that does not fit waits for a free slot, and a relaunch goes first.
-   Wait for each completion notification without ending the turn (SKILL.md, Terminal states). There is no timeout cap and no inline form.
+   Wait for each completion notification without ending the turn (SKILL.md, Terminal states). There is no timeout cap.
 
 4. **Check each completion.** The answer file is the agent's own: it is never retyped, copied over or edited, and nothing is appended to it.
    A batch's attempt fails when:

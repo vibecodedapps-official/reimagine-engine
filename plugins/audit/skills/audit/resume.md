@@ -163,7 +163,7 @@ Every script runs as
    - The pinned sha of every reference and source of truth, resolved again as stage 1
      did through the brief's ref mapping lines. A change invalidates stage 1.
    - Upstream stage outputs, by `git hash-object --no-filters <file>`.
-   - `plugin_version`, compared with the literal `"0.1.40"`. Any other recorded value
+   - `plugin_version`, compared with the literal `"0.2.0"`. Any other recorded value
      invalidates stage 1. With `--live`, a recorded `plugin_version` other than the
      current one does not invalidate stage 1 when every other input of stage 1 is
      unchanged. The final entry of the first rerun stage then records the recorded and

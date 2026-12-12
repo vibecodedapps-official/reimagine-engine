@@ -240,7 +240,7 @@ For example: "Bundle app has no base; add a base branch to it in the manifest."
       Any other refused or failed update follows that section's cases.
 
    n. **Completion record.** Write `stages.json` through `stages.json.tmp` and
-      `mv -f`, with `plugin_version` `0.1.40`, empty `approvals`, and a stage 1 entry with status `running`.
+      `mv -f`, with `plugin_version` `0.2.0`, empty `approvals`, and a stage 1 entry with status `running`.
       Its inputs are the `git hash-object --no-filters` hashes of `manifest.json`, each claims file, the questions file and each `file:` export, and `plugin_version`.
       Record the stage's start time for the budget.
 

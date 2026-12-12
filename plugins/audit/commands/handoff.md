@@ -4,7 +4,7 @@ argument-hint: '[--out <path>] [--verdicts <claims-verdicts.md> [--memory <dir>]
 allowed-tools: Read, Skill
 ---
 
-You forward this request to the audit skill. Take the steps below in order, and write no file in any of them; the skill writes the handoff.
+You forward this request to the audit skill. Take the steps below in order, and write no file in any of them. The skill writes the handoff.
 
 1. Read the words between the markers below. They are what the user typed after the command.
 
@@ -15,8 +15,8 @@ $ARGUMENTS
    - Split the words into tokens at spaces. Text the user put in quotes stays one token,
      without its quote marks.
    - Every token is a flag or a flag's value. The flags are `--out`, `--verdicts` and
-     `--memory`, each at most once, each with one value: the next token, which does not start
-     with `--`. Reject any other flag or token, a repeated flag and a missing value.
+     `--memory`. Each appears at most once and takes one value: the next token, which does
+     not start with `--`. Reject any other flag or token, a repeated flag and a missing value.
    - `--out` is the path the handoff is written to. Without it, out is `none`, and the skill
      picks the path.
    - `--verdicts` is the path of a claims verdicts file. Without it, verdicts is `none`.
@@ -31,11 +31,11 @@ $ARGUMENTS
    - The `--memory` path exists and is a directory.
 
    When a rule of step 1 or step 2 fails, reject with one short line `audit: <reason>` that
-   names the token or path, such as `audit: --out already exists: <path>` or
+   names the token or path. Examples are `audit: --out already exists: <path>` and
    `audit: --verdicts file not found: <path>`. Then run nothing else and do not load the skill.
    Check nothing more here: the skill checks where the handoff may go and what the verdicts say.
 
-3. Build the block below. Every key not named in this step keeps the value shown.
+3. Build the block below. Every key not named here keeps the value shown.
 
 ```
 command: handoff
@@ -52,8 +52,8 @@ verdicts: none | <file>
 memory: none | <dir>
 ```
 
-   Show the user a short summary in plain words, not the block: the output path, the verdicts
-   file and the memory directory, each only when given.
+   Show the user a short plain-words summary, not the block. Give the output path, the
+   verdicts file and the memory directory, each only when given.
 
-4. Invoke the Skill tool with skill `audit:audit` and that block as the args, then follow the
+4. Invoke the Skill tool with skill `audit:audit` and that block as the args. Then follow the
    skill. Do not gather the record or write the handoff before the skill says how.

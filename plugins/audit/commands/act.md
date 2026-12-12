@@ -13,20 +13,20 @@ $ARGUMENTS
 </user-text>
 
    - Split the words into tokens at spaces.
-   - A flag is a token that starts with `--`. The one flag is `--per-item`, which takes no
-     value. Without it, per-item is `false`. Reject any other flag.
-   - The first other token is the run id, made only of letters, digits, `.`, `_` and `-`.
+   - A flag is a token that starts with `--`. The one flag is `--per-item`, which takes no value.
+     Without it, per-item is `false`. Reject any other flag.
+   - The first other token is the run id. It is made only of letters, digits, `.`, `_` and `-`.
      Reject any other character.
-   - Every later token is an item id, `C` and a whole number from 1 up, such as `C3`, or a
-     comma list of item ids with no spaces, such as `C1,C4`. An id given twice is kept once,
-     at its first place. Reject any other token.
+   - Every later token is an item id, `C` and a whole number from 1 up, such as `C3`. So is a comma list
+     of item ids with no spaces, such as `C1,C4`. Keep a repeated id once, at its first place.
+     Reject any other token.
    - There must be a run id and at least one item id.
 
 2. Validate cheaply. Read `${CLAUDE_PLUGIN_DATA}/runs.json` with the Read tool. It exists,
    parses as JSON and holds an entry whose `run_id` is the run id.
 
    When a rule of step 1 or step 2 fails, reject with one short line `audit: <reason>` that
-   names the token, such as `audit: not an item id: X4`, `audit: no item ids given` or
+   names the token. Examples are `audit: not an item id: X4`, `audit: no item ids given` and
    `audit: run <run-id> not found in runs.json`. Then run nothing else and do not load the
    skill. Check nothing more here: the skill checks the report, its revision, the item ids and
    each repository's checkout.
@@ -49,9 +49,9 @@ verdicts: none
 memory: none
 ```
 
-   Show the user a short summary in plain words, not the block: the run id, the item ids, and
+   Show the user a short plain-words summary, not the block. Give the run id, the item ids and
    one commit per item when `--per-item` is given.
 
-4. Invoke the Skill tool with skill `audit:audit` and that block as the args, then follow the
-   skill. Approval, checks and commits happen in the skill, and only for the items listed; do
+4. Invoke the Skill tool with skill `audit:audit` and that block as the args. Then follow the
+   skill. Approval, checks and commits happen in the skill, and only for the items listed. Do
    not act on any item yourself.

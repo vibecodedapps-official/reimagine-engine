@@ -24,4 +24,4 @@ Run the script with the Bash tool, once for this command and not again until the
   - `[when]`: what the session waits for, in the user's words where they gave them, else from the conversation, and `not said` when neither tells.
   - Make each one line of at most 120 characters, inside double quotes, with no double quote, backtick, backslash or `$` in it.
 
-Reply with what the script printed, as it printed it, and nothing else. A run that exits 1 printed a refusal. Show it and stop.
+Reply with what the script printed, as it printed it, and nothing else.

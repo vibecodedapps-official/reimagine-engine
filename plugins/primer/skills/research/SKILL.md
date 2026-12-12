@@ -39,7 +39,7 @@ Read a tool's version from the files: what they pin, and what CI or an `engines`
 
 A web search may find where a maintainer publishes. A result is a lead, never a source. A query holds the topic, the tool and its version, and no repository text.
 
-This file pre-approves no fetch and no search. Each follows the session's permission mode. Print the domains the run will read before the first fetch. A refused or failed fetch is reported as not read and is not made another way.
+This file pre-approves no fetch and no search. Each follows the session's permission mode. Print each domain before the first fetch from it, whether the user named it, it holds a page chosen from an index list or a search result, or it is the target of a redirect. A refused or failed fetch is reported as not read and is not made another way.
 
 ## Reading
 
@@ -49,11 +49,9 @@ Its brief holds the page URL and the topic and nothing of the repository: no fil
 
 Brief a reader for an index or landing page with the URL and no topic, so it returns the list of pages the page holds. Choose the pages to read from that list by the source test.
 
-Before launching a reader for a page on a domain the run has not printed yet, print that domain. This covers a page chosen from an index list or a search result.
-
 The host still gives a reader the working directory and a git status snapshot, so do not say a reader knows nothing of the repository.
 
-When a reader returns a redirect to another host, print that domain. Launch a reader for the target only if it passes the source test and the Scope rule. Report a target that fails as not read.
+When a reader returns a redirect to another host, launch a reader for the target only if it passes the source test and the Scope rule. Report a target that fails as not read.
 
 A reader returns the page's practices, each with its section and the quoted or closely paraphrased text, and the page's version or date.
 

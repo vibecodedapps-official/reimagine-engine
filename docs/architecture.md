@@ -108,7 +108,7 @@ plugins/rules/
   LICENSE  README.md
   skills/rules/SKILL.md          /rules; disable-model-invocation: true
   skills/refactor/SKILL.md       /rules:refactor; disable-model-invocation: true; reads core.md live; writes ticket files only on a yes
-  skills/handoff-prompt/SKILL.md /rules:handoff-prompt; model-invocable; holds the handoff prompt's definition and one core.md item; reads none of the plugin's files; writes no file
+  skills/handoff-prompt/SKILL.md /rules:handoff-prompt; model-invocable; holds the handoff prompt's definition and two core.md items; reads none of the plugin's files; writes no file
   skills/draft/SKILL.md          /rules:draft; model-invocable; the reader of a draft, the check on each version and the email form; reads none of the plugin's files
   skills/document/SKILL.md       /rules:document; model-invocable; what is settled before a document's first draft and the steps before a version is shown; reads none of the plugin's files
   scripts/rules.mjs              status | plan [--adopt] [--options a,b] | apply <id> | remove | decline <id> | session-start

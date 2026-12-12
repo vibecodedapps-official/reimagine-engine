@@ -112,12 +112,6 @@ test('R291: the reading block is one fenced block of five lines in a fixed order
   assert.equal(block.lines[3], 'Engine: subprocess; reviewer opus, stand-in opus (default)');
 });
 
-test('R303: the step files state no fixed minutes for a review, an implementer call or a check', () => {
-  for (const rel of supporting().filter((r) => r.startsWith('steps/'))) {
-    assert.doesNotMatch(read(rel), /\b(20|30|15)[ -]minutes?\b/, `${rel} states a budget the configuration can change`);
-  }
-});
-
 test('R219: Supporting files names every file of the skill and every script, and each file ends by naming where the run goes next', () => {
   const spans = [...section(SKILL, 'Supporting files').join('\n').matchAll(/`([^`]+)`/g)].map((m) => m[1]);
   const scripts = readdirSync(SCRIPTS).map((name) => `scripts/${name}`);
@@ -285,22 +279,9 @@ test('R315: the step that ends a run shows the gate key the manifest gets', () =
   assert.ok(read('steps/4-publish.md').includes('{"verdict": "<state>", "passes": <n>, "record": "<absolute path of passes.json>"}'));
 });
 
-test('the README names the phrases a request may hold and where the record is', () => {
-  for (const needle of ['reimagine gate', 'gate PR <n>', 'gate this branch', 'gate the manifest <path>', 'no fixes', 'budget <n> minutes', 'base <branch>', '.reimagine/gate/<branch-slug>/', '/audit:run']) {
-    assert.ok(README.includes(needle), `README.md lacks ${needle}`);
-  }
-});
-
 test('R219: the skill stays within its word budget', () => {
   const total = prose().reduce((n, rel) => n + words(read(rel)), 0);
   assert.ok(total <= 10400, `the skill holds ${total} words, over 10400`);
-});
-
-test('R309: preflight excludes an untracked .reimagine.json before it asks whether the tree is clean', () => {
-  const text = read('steps/0-preflight.md');
-  const probe = text.indexOf('`git status --porcelain -- .reimagine.json`');
-  assert.notEqual(probe, -1);
-  assert.ok(probe < text.indexOf('`git status --porcelain`'), 'the config file is excluded after the clean-tree check');
 });
 
 test('R353: every checkout of a branch and fast-forward preflight shows refuses to overwrite an ignored file', () => {

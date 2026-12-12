@@ -30,6 +30,7 @@ reimagine-engine/
   tools/commit-messages.mjs         the commit message and description checks of a pull request
   tools/files.mjs                   the file listing lint and release share
   tools/lint.mjs                    repository rules
+  tools/prose.mjs                   the count of long sentences and semicolons in agent prose, and its record
   tools/release.mjs                 version bump per plugin
   tools/semver.mjs                  the semver rule and literal scan lint and release share
 ```
@@ -649,7 +650,7 @@ Each plugin has its own version, starting at 0.1.0, in its manifest and its cata
 
 ## Repository tooling
 
-`tools/lint.mjs` has no dependencies and enforces the rules of requirement 219 with one message per rule. It reads an optional `LINT_DENY_TOKENS` environment variable, a comma-separated list, and fails on any tracked file containing one case-insensitively; CI never sets it, so the names stay outside the repository. `tests/lint/lint.test.mjs` copies the repository to a temporary directory, applies one mutation per case, and asserts the message. CI runs lint and tests on ubuntu, macOS and Windows with full history for the tag rule, the audit awk suites again under mawk, and `claude plugin validate --strict` on the marketplace and each plugin with a pinned Claude Code version.
+`tools/lint.mjs` has no dependencies and enforces the rules of requirement 219 with one message per rule. It reads an optional `LINT_DENY_TOKENS` environment variable, a comma-separated list, and fails on any tracked file containing one case-insensitively; CI never sets it, so the names stay outside the repository. `tests/lint/lint.test.mjs` copies the repository to a temporary directory, applies one mutation per case, and asserts the message. `tools/prose.mjs` counts the sentences over 25 words and the semicolons in each plugin's prose written for an agent and holds a record of both; lint fails when a count is above its record, and `node tools/prose.mjs` prints the counts (requirement 443). `tests/lint/prose.test.mjs` holds the counter's cases. CI runs lint and tests on ubuntu, macOS and Windows with full history for the tag rule, the audit awk suites again under mawk, and `claude plugin validate --strict` on the marketplace and each plugin with a pinned Claude Code version.
 
 `package.json` has one `test:<area>` script per test directory (`rules`, `loop`, `audit`, `primer`, `gate`, `guard`, `review`, `reimagine`, `lint`, `release`) beside `test`; a commit runs the area scripts that cover what it touched, and the whole suite with lint runs once per pull request before its push and in CI (requirement 277). Lint's syntax checks run concurrently (requirement 278). A suite whose cases are independent runs them concurrently under one `describe`, as `tests/audit/sh.test.mjs` does; cases that share a fixture stay serial (decision 105). Process creation under Git for Windows costs about 200 ms per `sh` and 70 ms per `git`, so a suite is measured there before a lever is taken (acceptance item 44).
 

@@ -6,6 +6,7 @@
 //   ASCII, licenses, what a plugin may ship, executables and their tests, .gitattributes
 //   the chat block, the loop skill's supporting files, gh api spans, the audit plugin_version literals
 //   the tag rule, CHANGELOG headings and the form of its entries, owner-specific strings
+//   the long sentences and semicolons of each plugin's agent prose against the recorded counts
 // Usage: node tools/lint.mjs
 //   LINT_DENY_TOKENS=a,b node tools/lint.mjs   also fails on any file holding one of the tokens (case-insensitive)
 // Prints "lint: ok (<files> files, <plugins> plugins)" and exits 0, or "lint: N failure(s)", one "- <message>" per failure, and exits 1.
@@ -15,6 +16,7 @@ import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { listFiles } from './files.mjs';
+import { RECORDED, SENTENCE_WORDS, pluginCounts } from './prose.mjs';
 import { SEMVER, SEMVER_CORE, compareSemver, literalsIn } from './semver.mjs';
 
 const run = promisify(execFile);
@@ -977,6 +979,22 @@ function denyFailures(ctx) {
   return out;
 }
 
+// The form the house rules ask of prose written for an agent is not met everywhere, so each plugin's counts are held
+// to the recorded ones: a count above its record fails. One below it fails nothing, and tools/prose.mjs prints both.
+function proseFailures(ctx) {
+  const out = [];
+  const counts = pluginCounts(ctx.shipped, ctx.text);
+  const kinds = [['long', `sentences over ${SENTENCE_WORDS} words`], ['semicolons', 'semicolons']];
+  for (const { dir } of ctx.plugins) {
+    kinds.forEach(([key, label], i) => {
+      const have = counts[dir]?.[key] ?? 0;
+      const recorded = RECORDED[dir]?.[i] ?? 0;
+      if (have > recorded) out.push(`plugins/${dir}: ${have} ${label} in its agent prose, above the ${recorded} tools/prose.mjs records`);
+    });
+  }
+  return out;
+}
+
 // ---- main
 
 async function main() {
@@ -1000,6 +1018,7 @@ async function main() {
     ...pluginVersionFailures(ctx),
     ...tagFailures(ctx),
     ...changelogFailures(ctx),
+    ...proseFailures(ctx),
     ...ownerFailures(ctx),
     ...denyFailures(ctx),
   ];

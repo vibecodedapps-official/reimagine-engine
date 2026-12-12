@@ -4,6 +4,17 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## loop 0.2.0 - 2026-12-11
+
+### Changed
+
+- The skill text is rewritten in plain sentences, one idea each, with the condition first. What the plugin does is unchanged (decision 486).
+
+### Removed
+
+- The record file states the no-new-work path and the slug collision once each, not twice.
+- The plan rule on an earlier change's debts and later fixes is one sentence.
+
 ## audit 0.2.0 - 2026-12-11
 
 ### Changed

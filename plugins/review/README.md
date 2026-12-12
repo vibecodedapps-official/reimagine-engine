@@ -19,7 +19,7 @@ Node 22 or later, and `git`. On GitHub, `gh` with a login for the reads and the 
 
 Say it in plain words, or type `/review:run` followed by the same words. The bare `/review` is Claude Code's own review, not this one.
 
-- `reimagine review PR 12`, or a pull request URL, or `PR 12 and 14` for a pair
+- `reimagine review PR 12`, or a pull request URL, or `PR 12 and PR 14` for a pair
 - `reimagine review PR 12 in <path>` for a pull request of another local clone
 - `reimagine review export <path>` for a pull request exported from a forge with no tool in the session
 - `reimagine review PR 12, post` to post drafts a run already showed
@@ -50,7 +50,7 @@ Beside each draft the step shows its effect on the merge gate, read on GitHub fr
 
 ## The record
 
-Each pull request has a record in the plugin's data directory, under `reviews/<host>/<path>/<id>/`: the reading, the pull request's title and body, the notes, the drafts, what was posted, and the scratch worktree. Another clone of the same repository finds the earlier round there. The run ends by listing the worktree, the refs and the files it created, with the commands that remove them, and removes none without your yes. Until they are removed, a push from that repository with `--mirror` or a `refs/*` refspec sends the refs, whose names hold `reimagine`; a plain push, `--all` and `--tags` do not. The record goes with the plugin when it is uninstalled.
+Each pull request has a record in the plugin's data directory, under `reviews/<repo>/<pull request id>/`, where `<repo>` is the host and path of the repository: the run's log, `reading.md`, the pull request's title and body, the notes, the drafts, what was posted, and the scratch worktree. Another clone of the same repository finds the earlier round there, and stops until the worktree the first clone made is removed in that clone. The run ends by listing the worktree, the refs and the files it created, with the commands that remove them, and removes none without your yes. Until they are removed, a push from that repository with `--mirror` or a `refs/*` refspec sends the refs, whose names hold `reimagine`; a plain push, `--all` and `--tags` do not. The record goes with the plugin when it is uninstalled.
 
 ## Uninstall
 

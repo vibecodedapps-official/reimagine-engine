@@ -33,6 +33,20 @@ const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
 const ITEM = /^\s*(?:[-*+]|\d+[.)])\s+/;
 const SPAN = 'Code';
 
+// A block's text with each HTML comment taken out. One left open runs to the block's end.
+function withoutComments(text) {
+  let out = '';
+  let at = 0;
+  for (;;) {
+    const open = text.indexOf('<!--', at);
+    if (open < 0) return out + text.slice(at);
+    out += text.slice(at, open);
+    const end = text.indexOf('-->', open + 4);
+    if (end < 0) return out;
+    at = end + 3;
+  }
+}
+
 // The paragraphs and list items of a markdown text, each as one line of prose.
 function blocks(text) {
   const out = [];
@@ -59,7 +73,7 @@ function blocks(text) {
   }
   close();
   // Spans go first, so a comment mark inside one is code and not a comment.
-  return out.map((b) => b.replace(/``.+?``|`[^`]*`/g, SPAN).replace(/<!--.*?-->/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return out.map((b) => withoutComments(b.replace(/``.+?``|`[^`]*`/g, SPAN)).replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
 
 const words = (s) => s.split(' ').filter((w) => /[A-Za-z0-9]/.test(w)).length;

@@ -60,6 +60,8 @@ test('a comment is left out, on one line or wrapped, and a comment mark in a cod
   assert.equal(proseCounts('Before <!-- a; b --> after; end.\n').semicolons, 1);
   assert.equal(proseCounts('Before <!-- a;\nb; c --> after; end.\n').semicolons, 1);
   assert.equal(proseCounts('Use `<!-- a -->` first; then `<!-- b -->` last.\n').semicolons, 1);
+  assert.equal(proseCounts('One; two. <!-- a; b\n').semicolons, 1);
+  assert.equal(proseCounts('<!-- a; --> One; <!-- b; --> two; <!-- c; --> three.\n').semicolons, 2);
 });
 
 test('a quoted line loses its mark, and a heading needs a space after its marks', () => {

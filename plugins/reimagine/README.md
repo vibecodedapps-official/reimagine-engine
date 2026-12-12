@@ -6,7 +6,7 @@ One typed command over the loop, the gate and the audit. `/reimagine` reads what
 
 Type `/reimagine` followed by ticket ids, `PR <n>`, a branch name, a manifest path or words for new work. With nothing after it, it takes the current branch. Only the typed command starts it; "reimagine loop", "reimagine gate" and "reimagine audit" still reach the three stages themselves.
 
-It shows the state it found, then asks one question: the recommended stage first, then two or three other options, or your own answer. Each option that starts a stage says what that start approves with no further question and what the run may cost. After your answer it starts that stage and adds nothing after the stage's report. Type the same line again for the next stage.
+It shows the state it found, then asks one question to choose the stage: the recommended stage first, then the other options, or your own answer. Each option that starts a stage says what that start approves with no further question and what the run may cost. Before that question it may ask which change or which base. For new work it asks what the work is after your answer, then starts that stage and adds nothing after the stage's report. Type the same line again for the next stage.
 
 It writes no file and posts, pushes and commits nothing itself. Each stage keeps its own permission statement and its own questions.
 

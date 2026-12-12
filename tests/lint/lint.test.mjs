@@ -291,6 +291,34 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     assert.ok(have <= n, `the loop skill holds ${have} words, over ${n}`);
     append(dir, skill, '\n' + 'w '.repeat(n - have) + '\n');
   };
+  // Each case gives one plugin a record and a text of its own, so no case rests on the counts of the shipped text.
+  const proseSkill = 'plugins/reimagine/skills/reimagine/SKILL.md';
+  const longSentence = `${'word '.repeat(25)}word.\n`;
+  const proseCase = (dir, record, body, more = {}) => {
+    const script = read(dir, 'tools/prose.mjs');
+    assert.match(script, /\n  reimagine: \[\d+, \d+\],/);
+    put(dir, 'tools/prose.mjs', script.replace(/\n  reimagine: \[\d+, \d+\],/, record));
+    put(dir, proseSkill, read(dir, proseSkill).split('\n').slice(0, 14).join('\n') + '\n' + body);
+    for (const [path, text] of Object.entries(more)) put(dir, path, text);
+    bump(dir, 'reimagine');
+  };
+  negative('R443: plugins/<name>: <n> sentences over 25 words in its agent prose, above the <m> tools/prose.mjs records', (dir) => {
+    proseCase(dir, '\n  reimagine: [1, 0],', `\n${longSentence}\n${longSentence}`);
+  }, 1, ['plugins/reimagine: 2 sentences over 25 words in its agent prose, above the 1 tools/prose.mjs records']);
+  negative('R443: plugins/<name>: <n> semicolons in its agent prose, above the <m> tools/prose.mjs records', (dir) => {
+    proseCase(dir, '\n  reimagine: [0, 1],', '\nOne; two; three.\n');
+  }, 1, ['plugins/reimagine: 2 semicolons in its agent prose, above the 1 tools/prose.mjs records']);
+  negative('R443: a plugin with no record holds none, and a file outside skills/ counts', (dir) => {
+    proseCase(dir, '', '\nShort.\n', { 'plugins/reimagine/rules/extra.md': `${longSentence}\nOne; two.\n` });
+  }, 2, [
+    'plugins/reimagine: 1 sentences over 25 words in its agent prose, above the 0 tools/prose.mjs records',
+    'plugins/reimagine: 1 semicolons in its agent prose, above the 0 tools/prose.mjs records',
+  ]);
+  positive('R443: counts at or below the record pass, and a README, a fence and a code span are not counted', (dir) => {
+    proseCase(dir, '\n  reimagine: [1, 1],', `\n${longSentence}\n${'word '.repeat(24)}word.\n\nOne; two.\n\n\`\`\`\n${'word; '.repeat(30)}\n\`\`\`\n\nA span \`a; b\` here.\n`);
+    append(dir, 'plugins/reimagine/README.md', `\n${'word '.repeat(30)}word; word.\n`);
+  });
+
   negative('R219: loop SKILL.md over the 5800-word cap', (dir) => {
     padLoop(dir, 5801);
     bump(dir, 'loop');

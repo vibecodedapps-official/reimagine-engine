@@ -4,6 +4,18 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## rules 0.2.1 - 2026-12-12
+
+### Changed
+
+- A summary of the session counts as an earlier read, not as a check of the thing itself (decision 488).
+- Before a session reports done on work that had an approved plan, it reads the approved plan and the change again.
+- A report on such work says what the change contradicts, did another way or leaves undone, and what the plan set aside.
+- A session says it wrote or changed a thing only where a diff or a call of the session shows it.
+- A report that cites a review says what the review was asked to look for.
+- A complete list in a plan or a report says what was searched.
+- What a change reaches is such a list, and so is a claim that a change leaves something unaffected.
+
 ## rules 0.2.0 - 2026-12-12
 
 ### Changed

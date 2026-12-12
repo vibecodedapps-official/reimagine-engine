@@ -70,9 +70,16 @@ subagent may write.
   don't work, unless you mean to mention someone. A platform can link it to an account.
 - Keep reusable files, such as skills, prompts, and styles, free of anything specific
   to my repos, my team, or this session.
-- Prose written for an agent, such as skills, prompts, and instruction files, states
-  principles in the fewest words that get the job done. A procedure or an output shape
-  the request didn't ask for is added only for a failure that happened.
+- Work that must be exact goes in a script with a test. The prose says when to run the
+  script and what to do with its result.
+- Prose written for an agent, such as skills, prompts, and instruction files, has two
+  readers: the agent that follows it and the person who reviews it. Write each rule as
+  one plain sentence, with its reason. A sentence holds one idea, at most 25 words and
+  no semicolon. The general rule comes first, and each exception gets its own sentence.
+  One term names one thing. Steps done in order are numbered.
+- A procedure or an output shape the request didn't ask for is added only for a failure
+  that happened. When a failure calls for a rule, first widen or replace the rule that
+  already covers the case. Add a new rule only when none does.
 
 ## Tests
 

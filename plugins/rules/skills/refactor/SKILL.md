@@ -28,6 +28,16 @@ Check an instruction file for truth against the code and against the item on pro
 
 Quote no rule from memory. Every rule a finding cites is quoted from the file it lives in.
 
+## Prose and exact work
+
+Three items of `core.md` say what prose and exact work in a tree should be. A finding under each looks like this:
+
+- The item on the two readers of agent prose: a rule with no reason, or a sentence that breaks one of the item's lines, such as one over 25 words, one with a semicolon, or one term used for two things.
+- The item on a rule written for a failure: a narrow rule beside a wider rule in the same file that could cover its case.
+- The item on exact work: work that must be exact, such as a count, a parse or a format check, described in prose with no script that does it.
+
+The skill does not judge whether text still fits the current models. The host's prompt audit does that.
+
 ## Ticket directory
 
 Run each `git` read with the Bash tool. The `allowed-tools` list pre-approves the reads no option of which writes a file or runs a program. `git diff`, `git log`, `git show` and `git grep` follow the session's permission mode. Find the ticket directory before launching any subagent, since the skill's `allowed-tools` cover only this turn and a subagent's return starts a new one. It is the repository's ignored scratch directory: one that git ignores, checked with `git check-ignore` on its path with a trailing slash, and that the repository uses for scratch, such as `.scratch/`. When there is none, it is `${CLAUDE_PLUGIN_DATA}/refactor/<key>/`, where `<key>` is the main worktree's root path with every character outside `A-Za-z0-9` replaced by `-`. `${CLAUDE_PLUGIN_DATA}` is not a shell variable, so write its resolved path.
@@ -69,6 +79,8 @@ Group the surviving recommended findings that quote a rule into bundles. A bundl
 - whether it comes from reading the code or from running it
 
 An item with no rule behind it is a note, apart from the bundles. A finding whose change is to an instruction file names `/primer` and stays out of the bundles. A rule the run could not apply, or applied with doubt, is listed once as feedback for the house rules.
+
+The report ends with one line that names the host's prompt audit, `/doctor prompt-audit`, and the paths of the instruction files and skills to give it.
 
 ## After the report
 

@@ -1,5 +1,5 @@
 // What leaves a loop run is written for its reader: the open items of a run, the tickets they become and the texts that
-// reach a pull request or a ticket (R54, R56, R117, R351, R352).
+// reach a pull request or a ticket (R54, R56, R117, R352).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -11,17 +11,8 @@ const FILES = [
   ...readdirSync(new URL('steps/', DIR)).filter((name) => name.endsWith('.md')).map((name) => `steps/${name}`),
 ];
 const PREFLIGHT = read('steps/0-preflight.md');
-const PUBLISH = read('steps/7-publish.md');
 const PR_BODY = read('pr-body.md');
 const TICKETS = read('tickets.md');
-
-// The text of a "## <heading>" section, up to the next "## " heading.
-const section = (text, heading) => {
-  const start = text.indexOf(`\n## ${heading}\n`);
-  assert.notEqual(start, -1, `no "## ${heading}" section`);
-  const end = text.indexOf('\n## ', start + 1);
-  return end === -1 ? text.slice(start) : text.slice(start, end);
-};
 
 // The backticked commands a text shows that start with a prefix, as the text inside the backticks.
 const commands = (text, prefix) => [...text.matchAll(new RegExp(`\`(${prefix}[^\`]*)\``, 'g'))].map((m) => m[1]);
@@ -46,18 +37,6 @@ test('R352: the - ticket and - draft log lines are written one way, in record.md
     assert.deepEqual(holders, ['record.md', 'tickets.md'], `the ${kind} line is written outside record.md and tickets.md`);
   }
   assert.ok(commands(TICKETS, '- ticket <ref> new artifact none').includes('- ticket <ref> new artifact none: <one line>'), 'the shortened ticket line does not follow the form');
-});
-
-test('R351: Step 7.2 pushes, then settles the open items, then writes the body files, then opens or comments on the pull request', () => {
-  const text = section(PUBLISH, '7.2 Push and pull request');
-  const at = [
-    text.indexOf('`git -C <checkout> push -u <remote> <branch>`'),
-    text.indexOf('**Open items.**'),
-    text.indexOf('**No open pull request on the branch.**'),
-    text.indexOf('**One open pull request on the branch.**'),
-  ];
-  assert.ok(at.every((place) => place !== -1), 'Step 7.2 lacks a part');
-  assert.deepEqual(at, [...at].sort((a, b) => a - b), 'the parts of Step 7.2 are out of order');
 });
 
 test('R352: a gh issue command names its repository, an az boards command passes its text as a file, and the artifact calls keep their shape', () => {

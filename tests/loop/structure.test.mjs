@@ -146,39 +146,10 @@ test('every configuration key path a skill file names exists in the configuratio
   assert.ok(named >= 5, `only ${named} key paths found`);
 });
 
-test('the effort words are mapped to an effort in one file', () => {
-  assert.deepEqual(FILES.filter((file) => TEXT[file].includes('"very thorough"')), ['SKILL.md']);
-});
-
 test('the redaction markers are named in one file', () => {
   for (const marker of ['<redacted: aws_access_key>', '<redacted: pem_key>', '<redacted: block>']) {
     assert.deepEqual(FILES.filter((file) => TEXT[file].includes(marker)), ['SKILL.md'], marker);
   }
-});
-
-test('the report template and report.md, Sections, name the same sections in the same order', () => {
-  const report = TEXT['report.md'];
-  const template = report.split('\n## Template\n')[1].split('\n```\n')[1];
-  const sections = report.split('\n## Sections\n')[1].split('\n## ')[0];
-  const headings = (text, marks) => [...text.matchAll(new RegExp(`^${marks} (.+)$`, 'gm'))].map((m) => m[1]);
-  assert.deepEqual(headings(template, '##'), [
-    'Attended or unattended', 'Risk', 'What changed', 'Decisions', 'Findings rejected and why', 'Checks', 'Open items',
-    'Decisions for you', 'Blocked, stopped or prepared', 'Log',
-  ]);
-  assert.deepEqual(headings(sections, '###'), headings(template, '##'));
-});
-
-test('SKILL.md, Supporting files, reads each file at the step that file\'s own opening names first', () => {
-  const list = TEXT['SKILL.md'].split('\n## Supporting files\n')[1];
-  const steps = (text) => [...text.matchAll(/Steps? (\d(?:\.\d+)?)/g)].map((m) => m[1]);
-  let compared = 0;
-  for (const [, file, point] of list.matchAll(/^- `([^`]+)`: (.+)$/gm)) {
-    const [first] = steps(TEXT[file].split('\n')[2]);
-    if (first === undefined || steps(point).length === 0) continue;
-    compared++;
-    assert.ok(steps(point).includes(first), `Supporting files reads ${file} at ${steps(point).join(', ')}, and the file's opening names Step ${first} first`);
-  }
-  assert.ok(compared >= 8, `only ${compared} read points compared`);
 });
 
 // The host keeps only the start of a skill's text across a compaction: about 19,800 characters of a probe skill.

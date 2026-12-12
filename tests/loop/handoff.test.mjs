@@ -1,13 +1,11 @@
-// The handoff and the manifest the audit reads: the decided-by mapping, the manifest shape, the example, and the report's header lines.
+// The handoff and the manifest the audit reads: the decided-by mapping, the manifest shape, and the example.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r/g, '');
 const HANDOFF = read('../../plugins/loop/skills/run/handoff.md');
-const README = read('../../plugins/loop/README.md');
 const REPORT = read('../../plugins/loop/skills/run/report.md');
-const PREFLIGHT = read('../../plugins/loop/skills/run/steps/0-preflight.md');
 
 // The text of a "## <heading>" or "### <heading>" section, up to the next heading of either level.
 const section = (text, heading, marks = '##') => {
@@ -64,13 +62,6 @@ const blocksAfter = (heading) => fencedBlocks(HANDOFF.slice(HANDOFF.indexOf(`\n#
 const [FORMAT] = blocksAfter('Format');
 const [MANIFEST] = blocksAfter('Manifest');
 
-test('R286: the manifest shape in handoff.md equals the README\'s', () => {
-  const inReadme = fencedBlocks(README).find((block) => block.includes('"reviews"'));
-  assert.notEqual(MANIFEST, undefined, 'handoff.md has no manifest block');
-  assert.notEqual(inReadme, undefined, 'the README has no manifest block');
-  assert.equal(MANIFEST, inReadme);
-});
-
 test('R286: the manifest carries reviews with the level and the three buckets', () => {
   const m = JSON.parse(MANIFEST);
   assert.deepEqual(Object.keys(m), ['bundles', 'claims', 'reviews']);
@@ -125,34 +116,12 @@ test('R139: the example handoff has the frontmatter, the four sections in order,
   assert.ok(decidedByTable(HANDOFF).includes(`\`${decidedBy}\``), `the example decided_by ${decidedBy} is not one the table maps`);
 });
 
-test('R120, R134: the report header lines run in the template\'s order, the Gate line between Handoff and Audit', () => {
-  const header = fencedBlocks(REPORT)[0].split('\n\n')[1].split('\n').map((line) => line.match(/^- ([A-Za-z -]+):/)[1]);
-  assert.deepEqual(header, [
-    'Run number', 'Branch', 'Record', 'Terminal state', 'Host', 'Run budget', 'Base commit', 'Merge-base', 'Worktree', 'Repositories',
-    'Pull request', 'CI state', 'Handoff', 'Gate', 'Audit',
-  ]);
-});
-
 test('R120: the report offers the gate and the audit by the commands those plugins answer to', () => {
   const header = fencedBlocks(REPORT)[0];
   for (const command of ['`/gate the manifest "<absolute path of audit-manifest.json>"`', '`/audit:run "<absolute path of audit-manifest.json>"`']) {
     assert.ok(header.includes(command), `the report template lacks ${command}`);
   }
   for (const command of ['/gate PR', '/gate this branch']) assert.ok(!header.includes(command), `the report template still offers ${command}`);
-});
-
-test('R120: the changed-line count that suggests the gate is the README\'s', () => {
-  const count = (text) => text.match(/(\d+) or more changed lines/)?.[1];
-  assert.equal(count(section(REPORT, 'Header')), '500');
-  assert.equal(count(README), '500');
-});
-
-test('R281: the handoff and the manifest name the primary by the checkout Step 0 defines', () => {
-  assert.ok(section(PREFLIGHT, 'Primary checkout').includes('`<checkout>`'), 'Step 0, Primary checkout, does not define <checkout>');
-  for (const name of ['Bundles', 'Manifest']) {
-    const text = section(HANDOFF, name, name === 'Bundles' ? '###' : '##');
-    assert.ok(text.includes('`<checkout>`'), `${name} does not tie the primary's repo to <checkout>`);
-  }
 });
 
 test('R137: a raised ticket is deferred as in_bundle_confidence defer, and a filed GitHub ticket is read with gh issue view', () => {

@@ -3,7 +3,7 @@
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -188,7 +188,7 @@ describe('ledger', () => {
 
   test('each form the ledger does not take is refused with one line and writes nothing', () => {
     const cfg = config();
-    const forms = 'primer: ledger takes nothing, --unread, --reviewed [<log>=<count> ...], --notes <memory directory>, --add <log> <gap>, --seen <id> <log>, --worked <id> <log>, or --set <id> <status> '
+    const forms = 'primer: ledger takes nothing, --unread, --reviewed --for <root> [<log>=<count> ...], --notes <memory directory>, --add <log> <gap>, --seen <id> <log>, --worked <id> <log>, or --set <id> <status> '
       + 'with --place <file> [--commit <sha>] for folded and --by <id> for superseded\n';
     assert.deepEqual(out(cfg, '--add', '2026-11-01.md'), [1, forms]);
     assert.deepEqual(out(cfg, '--drop', 'L1'), [1, forms]);
@@ -218,16 +218,16 @@ describe('ledger', () => {
     write(more, '2026-11/2026-11-20.md', '## kit: from another directory\n');
     write(home, '2026-11-21.md', '## kit: under the home directory\n');
     write(cfg.dir, 'reimagine-primer/review.json', JSON.stringify({ logs: [slash(more), '~/logs'], repositories: { [slash(dir)]: { skip: ['B.md', 'gone.md'] } } }));
-    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}, ${more}, ${home}\n${slash(join(home, '2026-11-21.md'))} entry 1: kit: under the home directory\n${deep} entry 1: kit: from another directory\nthrough: ${slash(join(home, '2026-11-21.md'))}=1\nthrough: ${deep}=1\nunread: 2 for this repository, 0 for another or none\n`]);
+    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}, ${more}, ${home}\nfor: ${slash(dir)}\n${slash(join(home, '2026-11-21.md'))} entry 1: kit: under the home directory\n${deep} entry 1: kit: from another directory\nthrough: ${slash(join(home, '2026-11-21.md'))}=1\nthrough: ${deep}=1\nunread: 2 for this repository, 0 for another or none\n`]);
     // The ledger holds such a log as the store holds a path, and takes no file outside the directories.
     assert.deepEqual(at('--add', deep, 'A gap.'), [0, `primer: wrote ${cfg.ledger}\n+ L1 open, seen 1: A gap. (${deep})\n`]);
     assert.deepEqual(at('--seen', 'L1', join(home, '2026-11-21.md')), [0, `primer: wrote ${cfg.ledger}\n~ L1 open, seen 2: A gap. (${deep}, ~/logs/2026-11-21.md)\n`]);
     assert.deepEqual(at('--seen', 'L1', '~/logs/2026-11-21.md'), [1, 'primer: L1 already counts ~/logs/2026-11-21.md\n']);
     write(base, 'elsewhere.md', '## kit: no log\n');
     assert.deepEqual(at('--seen', 'L1', join(base, 'elsewhere.md')), [1, `primer: ${join(base, 'elsewhere.md')} is not a feedback log\n`]);
-    assert.deepEqual(at('--reviewed'), [0, `primer: wrote ${stamp}\nreviewed: 5 logs through their last entries, for ${slash(dir)}; marked read: 2 for this repository, 0 for another or none\n`]);
+    assert.deepEqual(at('--reviewed', '--for', dir), [0, `primer: wrote ${stamp}\nreviewed: 5 logs through their last entries, for ${slash(dir)}; marked read: 2 for this repository, 0 for another or none\n`]);
     assert.equal(readFileSync(stamp, 'utf8'), `${key}\t0\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n${key}\t1\t${slash(join(home, '2026-11-21.md'))}\n${key}\t1\t${deep}\n`);
-    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}, ${more}, ${home}\nunread: 0 for this repository, 0 for another or none\n`]);
+    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}, ${more}, ${home}\nfor: ${slash(dir)}\nunread: 0 for this repository, 0 for another or none\n`]);
     const memory = join(base, 'memory-kit'), note = (type) => `---\nname: x\nmetadata:\n  type: ${type}\n  modified: 2026-11-0${type.length}T00:00:00.000Z\n---\n\nText.\n`;
     write(memory, 'MEMORY.md', '- [A](a.md) - one\n- [B](b.md) - two\n  * [C](c.md) - three\n- [Out](../out.md) - four\n1. **[None](none.md)** - five\n');
     for (const [name, type] of [['a', 'feedback'], ['b', 'project'], ['c', 'user']]) write(memory, `${name}.md`, note(type));
@@ -247,8 +247,8 @@ describe('ledger', () => {
     git(dir, 'init', '-q');
     write(more, '2026-11-01.md', '## twice: in the other directory\n');
     write(cfg.dir, 'reimagine-primer/review.json', JSON.stringify({ logs: [slash(logs), slash(more), slash(more)] }));
-    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}, ${more}\n${far} entry 1: twice: in the other directory\nthrough: ${far}=1\nunread: 1 for this repository, 0 for another or none\n`]);
-    assert.deepEqual(at('--reviewed').slice(0, 1), [0]);
+    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}, ${more}\nfor: ${slash(dir)}\n${far} entry 1: twice: in the other directory\nthrough: ${far}=1\nunread: 1 for this repository, 0 for another or none\n`]);
+    assert.deepEqual(at('--reviewed', '--for', dir).slice(0, 1), [0]);
     assert.deepEqual(readFileSync(stamp, 'utf8').split('\n').map((l) => l.split('\t').slice(1).join(' ')), ['0 2026-11-01.md', '0 2026-11-02.md', '0 2026-11-03.md', `1 ${far}`, '']);
     // The ledger takes by path only a log the review reads, and a log of the config folder by its name however it is given.
     write(more, 'a/b/c/too-deep.md', '## twice: too deep\n');
@@ -269,19 +269,19 @@ describe('ledger', () => {
     git(dir, 'init', '-q');
     git(dir, 'remote', 'add', 'origin', 'https://example.invalid/team/kit.git');
     write(logs, '2026-11-01.md', '## app: a first entry\n\n- One.\n\n### Recommended\n\n- One.\n\n## app-two: another repository\n\n## Recommended\n\n## Kit, by its remote: a second\n');
-    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\n2026-11-01.md entry 1: app: a first entry\n2026-11-01.md entry 3: Kit, by its remote: a second\nthrough: 2026-11-01.md=3\nunread: 2 for this repository, 1 for another or none\n`]);
+    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\nfor: ${slash(dir)}\n2026-11-01.md entry 1: app: a first entry\n2026-11-01.md entry 3: Kit, by its remote: a second\nthrough: 2026-11-01.md=3\nunread: 2 for this repository, 1 for another or none\n`]);
     // Another repository's line stays, and a stamp in the earlier form, one line that holds a time, does not.
     write(logs, '.reviewed', '2026-11-01T00:00:00.000Z\nanother-key\t5\t2026-11-01.md\n');
-    assert.deepEqual(at('--reviewed'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through their last entries, for ${slash(dir)}; marked read: 2 for this repository, 1 for another or none\n`]);
+    assert.deepEqual(at('--reviewed', '--for', dir), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through their last entries, for ${slash(dir)}; marked read: 2 for this repository, 1 for another or none\n`]);
     assert.equal(readFileSync(stamp, 'utf8'), `another-key\t5\t2026-11-01.md\n${key}\t3\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
-    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\nunread: 0 for this repository, 0 for another or none\n`]);
+    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\nfor: ${slash(dir)}\nunread: 0 for this repository, 0 for another or none\n`]);
     write(logs, '2026-11-03.md', '# Log\n\n## app: a later entry\n');
-    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\n2026-11-03.md entry 1: app: a later entry\nthrough: 2026-11-03.md=1\nunread: 1 for this repository, 0 for another or none\n`]);
+    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\nfor: ${slash(dir)}\n2026-11-03.md entry 1: app: a later entry\nthrough: 2026-11-03.md=1\nunread: 1 for this repository, 0 for another or none\n`]);
     rmSync(stamp);
     mkdirSync(stamp);
-    assert.deepEqual(at('--reviewed'), [1, `primer: ${stamp} is a directory, so the stamp cannot be written\n`]);
+    assert.deepEqual(at('--reviewed', '--for', dir), [1, `primer: ${stamp} is a directory, so the stamp cannot be written\n`]);
     rmSync(logs, { recursive: true });
-    assert.deepEqual(at('--reviewed'), [0, `primer: ${logs} holds no log; nothing was written\n`]);
+    assert.deepEqual(at('--reviewed', '--for', dir), [0, `primer: ${logs} holds no log; nothing was written\n`]);
   });
 
   test('R397: --reviewed with the through: values of a listing leaves an entry written after that listing unread', () => {
@@ -291,20 +291,35 @@ describe('ledger', () => {
     git(dir, 'init', '-q');
     write(logs, '2026-11-01.md', '## late: one\n\n## an entry that names no repository\n');
     write(logs, '2026-11-02.md', '## late: two\n');
-    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\n2026-11-01.md entry 1: late: one\n2026-11-02.md entry 1: late: two\nthrough: 2026-11-01.md=2\nthrough: 2026-11-02.md=1\nunread: 2 for this repository, 1 for another or none\n`]);
+    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\nfor: ${slash(dir)}\n2026-11-01.md entry 1: late: one\n2026-11-02.md entry 1: late: two\nthrough: 2026-11-01.md=2\nthrough: 2026-11-02.md=1\nunread: 2 for this repository, 1 for another or none\n`]);
     // An entry written while the review ran is past the listing's count.
     write(logs, '2026-11-02.md', '## late: two\n\n## late: written during the review\n');
-    assert.deepEqual(at('--reviewed', '2026-11-01.md=2', '2026-11-02.md=1'),
+    assert.deepEqual(at('--reviewed', '--for', dir, '2026-11-01.md=2', '2026-11-02.md=1'),
       [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 2 for this repository, 1 for another or none; left unread: 1\n`]);
     assert.equal(readFileSync(stamp, 'utf8'), `${key}\t2\t2026-11-01.md\n${key}\t1\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
-    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\n2026-11-02.md entry 2: late: written during the review\nthrough: 2026-11-02.md=2\nunread: 1 for this repository, 0 for another or none\n`]);
+    assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\nfor: ${slash(dir)}\n2026-11-02.md entry 2: late: written during the review\nthrough: 2026-11-02.md=2\nunread: 1 for this repository, 0 for another or none\n`]);
     // A value that is no count of a listed log refuses and writes nothing, and a log the call does not name keeps its count.
-    for (const bad of ['2026-11-02.md=3', '2026-11-09.md=1', '2026-11-02.md', '2026-11-02.md=x', '=1']) assert.deepEqual(at('--reviewed', bad), [1, `primer: ${bad} is no through: value of the present --unread listing\n`], bad);
-    assert.deepEqual(at('--reviewed', '2026-11-02.md=2'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 1 for this repository, 0 for another or none\n`]);
+    for (const bad of ['2026-11-02.md=3', '2026-11-09.md=1', '2026-11-02.md', '2026-11-02.md=x', '=1']) assert.deepEqual(at('--reviewed', '--for', dir, bad), [1, `primer: ${bad} is no through: value of the present --unread listing\n`], bad);
+    assert.deepEqual(at('--reviewed', '--for', dir, '2026-11-02.md=2'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 1 for this repository, 0 for another or none\n`]);
     assert.equal(readFileSync(stamp, 'utf8'), `${key}\t2\t2026-11-01.md\n${key}\t2\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
     // The value of an older listing lowers no count, and the entries left unread are counted over every log.
     write(logs, '2026-11-03.md', '# Log\n\n## late: three\n');
-    assert.deepEqual(at('--reviewed', '2026-11-01.md=1'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 0 for this repository, 0 for another or none; left unread: 1\n`]);
+    assert.deepEqual(at('--reviewed', '--for', dir, '2026-11-01.md=1'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 0 for this repository, 0 for another or none; left unread: 1\n`]);
     assert.equal(readFileSync(stamp, 'utf8'), `${key}\t2\t2026-11-01.md\n${key}\t2\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
+  });
+  test('R397: --reviewed refuses without the root of the listing, and from a repository other than the one the listing was for', () => {
+    const cfg = config(), dir = join(base, 'here'), far = join(base, 'there'), logs = join(cfg.dir, 'feedback'), stamp = join(logs, '.reviewed'), key = dir.replace(/[^A-Za-z0-9]/g, '-');
+    const from = (cwd, ...args) => { const r = spawnSync(process.execPath, [SCRIPT, ...args], { cwd, env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, encoding: 'utf8' }); return [r.status, r.stdout]; };
+    for (const d of [dir, far]) { write(d, 'README.md', '# x\n'); git(d, 'init', '-q'); }
+    write(logs, '2026-11-01.md', '## here: one\n\n## there: two\n');
+    assert.deepEqual(from(dir, '--unread'), [0, `feedback: ${logs}\nfor: ${slash(dir)}\n2026-11-01.md entry 1: here: one\nthrough: 2026-11-01.md=2\nunread: 1 for this repository, 1 for another or none\n`]);
+    // A call made from another repository's folder would mark that repository's entries read.
+    assert.deepEqual(from(far, '--reviewed', '--for', slash(dir), '2026-11-01.md=2'), [1, `primer: the working directory is in ${slash(far)}, and the listing was for ${slash(dir)}; run --reviewed from there\n`]);
+    for (const args of [[], ['2026-11-01.md=2'], ['--for'], ['--for', '.'], ['--for', 'there']]) assert.deepEqual(from(far, '--reviewed', ...args), [1, 'primer: --reviewed takes --for <root>, the root on the for: line of the --unread listing, before any through: value\n'], args.join(' '));
+    assert.equal(existsSync(stamp), false);
+    // A subdirectory of the listing's repository is that repository, and the root is taken in either slash.
+    write(dir, 'sub/x.md', 'x\n');
+    assert.deepEqual(from(join(dir, 'sub'), '--reviewed', '--for', dir, '2026-11-01.md=2'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 1 for this repository, 1 for another or none\n`]);
+    assert.equal(readFileSync(stamp, 'utf8'), `${key}\t2\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
   });
 });

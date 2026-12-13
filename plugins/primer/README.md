@@ -108,6 +108,8 @@ The fold-back review in `maintain` reads this repository's entries, classes each
 
 `scripts/ledger.mjs` keeps one line per item in `ledger.jsonl` in the store, with its status and how often it was seen, so a held item that comes up again returns with its count, and a later item that matches a folded rule counts as that rule's failure where its log is dated after the day of the fold. The review ends by writing `.reviewed` in `feedback/` of the config folder, which holds how far each repository has read each log, those of the directories `review.json` names among them, so two config folders that share one plugins folder each keep their own.
 
+`scripts/ledger.mjs --reviewed` takes `--for` with the root its `--unread` listing printed. It refuses a call made from another repository's folder, since the stamp is written for the repository of the working directory.
+
 ## Review settings
 
 `review.json` in the machine's directory, `~/.claude/reimagine-primer/` (under `$CLAUDE_CONFIG_DIR` when set) unless `map --set --local <path>` named another, says what a review reads on this machine. You write it; primer never does. Every key is optional:
@@ -144,6 +146,8 @@ On its first run in a repository whose hub has no `<!-- primer -->` marker, `/pr
 ### What a session gets
 
 A resumed session gets the context again only where it differs from what the session was last given.
+
+A subagent that loads instruction files gets the layers of the folder it starts in. For work in another repository, name that repository's layer files in the agent's brief. `scripts/primer.mjs status`, run in that repository, prints their paths.
 
 Where no layer loads, the session gets one line that says no layer is loaded and why, a subagent and a session no one attends included, and `scripts/primer.mjs status` shows the cause. No layer loads with:
 

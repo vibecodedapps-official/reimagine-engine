@@ -2,8 +2,10 @@
 // Primer's ledger of feedback items: <store>/ledger.jsonl, one JSON line per item. The review decides; this script records.
 // Usage: node ledger.mjs                 lists the items
 //   --unread                             lists the feedback entries that name this repository and came after its last review
-//   --reviewed [<log>=<count> ...]       marks the entries read for this repository, in <config>/feedback/.reviewed: every entry of every log, or with
-//                                        the through: values of an --unread listing each named log up to its count, the others staying as they were
+//   --reviewed --for <root> [<log>=<count> ...]
+//                                        marks the entries read for this repository, in <config>/feedback/.reviewed: every entry of every log, or with
+//                                        the through: values of an --unread listing each named log up to its count, the others staying as they were;
+//                                        <root> is the for: line of that listing, and a working directory in another repository is refused
 //   --notes <memory directory>           lists the notes MEMORY.md names there but those review.json has this repository skip
 //   --add <log> <gap>                    a new open item, seen once in <log>: a file of <config>/feedback/ by its name, or a
 //                                        file under a directory review.json names by its path
@@ -22,7 +24,7 @@ import { pathToFileURL } from 'node:url';
 import { Refusal, feedbackOf, held, homed, isDir, keyOf, logsIn, notesOf, ownOf, places, refuse, repoOf, reviewOf, tilde, writeAtomic } from './primer.mjs';
 
 const STATUSES = ['open', 'folded', 'rejected', 'held', 'superseded'];
-const FORMS = 'ledger takes nothing, --unread, --reviewed [<log>=<count> ...], --notes <memory directory>, --add <log> <gap>, --seen <id> <log>, --worked <id> <log>, or --set <id> <status> '
+const FORMS = 'ledger takes nothing, --unread, --reviewed --for <root> [<log>=<count> ...], --notes <memory directory>, --add <log> <gap>, --seen <id> <log>, --worked <id> <log>, or --set <id> <status> '
   + 'with --place <file> [--commit <sha>] for folded and --by <id> for superseded';
 
 function load(path) {
@@ -50,19 +52,24 @@ export function main(argv, { env = process.env, platform = process.platform, hom
     if (op === '--unread') {
       const own = fb.logs.flatMap((l) => l.unread.filter((e) => e.own).map((e) => `${l.name} entry ${e.n}: ${e.heading}`));
       // A through: line is the count a later --reviewed takes for its log, so an entry written after this listing stays unread.
-      return [`feedback: ${[...new Map([logs, ...more].map((d) => [keyOf(d, platform), d])).values()].join(', ')}`, ...own, ...fb.logs.filter((l) => l.unread.length).map((l) => `through: ${l.name}=${l.total}`), `unread: ${own.length} for this repository, ${fb.logs.reduce((n, l) => n + l.unread.filter((e) => !e.own).length, 0)} for another or none`];
+      // The for: line is the root a later --reviewed is given, so a call made from another repository's folder is refused.
+      return [`feedback: ${[...new Map([logs, ...more].map((d) => [keyOf(d, platform), d])).values()].join(', ')}`, `for: ${repo.root}`, ...own, ...fb.logs.filter((l) => l.unread.length).map((l) => `through: ${l.name}=${l.total}`), `unread: ${own.length} for this repository, ${fb.logs.reduce((n, l) => n + l.unread.filter((e) => !e.own).length, 0)} for another or none`];
     }
+    // The stamp is keyed by the working directory's repository, which a session that changed folder may not mean.
+    const [flag, root, ...counts] = args;
+    if (flag !== '--for' || !root || !isAbsolute(tilde(root, home))) refuse('--reviewed takes --for <root>, the root on the for: line of the --unread listing, before any through: value');
+    if (keyOf(resolve(cwd, tilde(root, home)), platform) !== keyOf(repo.root, platform)) refuse(`the working directory is in ${repo.root}, and the listing was for ${root}; run --reviewed from there`);
     if (!fb.logs.length) return [`primer: ${logs} holds no log; nothing was written`];
     if (isDir(fb.stamp)) refuse(`${fb.stamp} is a directory, so the stamp cannot be written`);
-    const given = new Map(args.map((a) => {
+    const given = new Map(counts.map((a) => {
       const i = a.lastIndexOf('='), l = fb.logs.find((x) => x.name === a.slice(0, i)), n = a.slice(i + 1);
       return l && /^[0-9]+$/.test(n) && Number(n) <= l.total ? [l.name, Number(n)] : refuse(`${a} is no through: value of the present --unread listing`);
     }));
     // No value lowers a count, and a log the call does not name keeps its count, or its present one where it has fewer entries; with no value every log is read through its last entry.
-    const upTo = (l) => (args.length ? Math.max(given.get(l.name) ?? 0, l.total - l.unread.length) : l.total), marked = fb.logs.flatMap((l) => l.unread.filter((e) => e.n <= upTo(l)));
+    const upTo = (l) => (counts.length ? Math.max(given.get(l.name) ?? 0, l.total - l.unread.length) : l.total), marked = fb.logs.flatMap((l) => l.unread.filter((e) => e.n <= upTo(l)));
     const mine = marked.filter((e) => e.own).length, later = fb.logs.reduce((n, l) => n + l.total - upTo(l), 0);
     writeAtomic(fb.stamp, [...fb.others, ...fb.logs.map((l) => [fb.key, upTo(l), l.name])].map((f) => `${f.join('\t')}\n`).join(''));
-    return [`primer: wrote ${fb.stamp}`, `reviewed: ${fb.logs.length} logs through ${args.length ? 'the entries listed' : 'their last entries'}, for ${repo.root}; marked read: ${mine} for this repository, ${marked.length - mine} for another or none`
+    return [`primer: wrote ${fb.stamp}`, `reviewed: ${fb.logs.length} logs through ${counts.length ? 'the entries listed' : 'their last entries'}, for ${repo.root}; marked read: ${mine} for this repository, ${marked.length - mine} for another or none`
       + `${later ? `; left unread: ${later}` : ''}`];
   }
   if (op === '--notes' && args.length === 1) {

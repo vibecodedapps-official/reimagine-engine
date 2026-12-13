@@ -4,6 +4,48 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## rules 0.2.2 - 2026-12-13
+
+### Changed
+
+- A brief says whether scratch files are allowed, and a pipeline's temporary files count as writes (decision 490).
+- A brief for work in another repository names that repository's instruction files and the files its loaded context comes from.
+- A brief that bars a folder says whether a plugin's own folder is exempt, and what to do with output the host saves there. Where the brief is silent, the subagent leaves that output unread and says so.
+- A fix widened to a neighbor of what it fixed gets the same proof as the fix.
+- A credential stays out of files and tool output whether it is encoded or not.
+- In prose for an agent, a condition too long to share a sentence with its rule gets its own sentence.
+- A list given as complete says whether its search covered hidden and ignored files.
+- The draft check reads side by side each pair of sentences that tell the reader about the same thing.
+- The draft check verifies a claim taken from the session's own brief or prompt.
+- For a batch of drafts of a kind you have not accepted, the session shows one first. It writes the rest once you accept the form.
+- A turn with more drafts than one message can show whole shows those it asks you to approve. It names the files that hold the rest.
+- The document skill sends each place a fix changed to a reader once more.
+- A hook's denial of a call that only reads local files no longer stops the work, where nothing later in the task rests on the result. The session drops the call and names it in its next reply, with what it left unchecked (decision 493).
+
+## primer 0.2.1 - 2026-12-13
+
+### Changed
+
+- `ledger.mjs --unread` prints a `for:` line with the repository's root, and `--reviewed` takes that root after `--for` (decision 492).
+- The README says that a subagent gets the layers of the folder it starts in.
+
+### Fixed
+
+- `ledger.mjs --reviewed` refuses a call from another repository's folder. It used to mark that repository's feedback entries read.
+- `ledger.mjs --reviewed` with no `--for` is refused.
+
+## loop 0.2.1 - 2026-12-13
+
+### Changed
+
+- A file the request names as context to read first is a context file and no ticket. Every brief and review request names it (decision 491).
+- The slice review and the final review read each changed line against the context files. A breach is fixed as a breach of an instruction file is.
+- The plan reviewer's reply names the instruction sources it read, and the run reads any source it left out.
+- A slice fix that changes behavior a document states has the document updated in the same round, or read at the final review.
+- A data file added for a test that no run showed is read by a separate agent against the validation the file enters.
+- The record logs each agent call when it is made, with its role, model and effort.
+- The implementer brief says to print no credential, encoded or not.
+
 ## rules 0.2.1 - 2026-12-12
 
 ### Changed

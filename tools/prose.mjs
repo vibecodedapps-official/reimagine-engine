@@ -22,7 +22,7 @@ export const RECORDED = {
   audit: [257, 62],
   gate: [52, 17],
   guard: [4, 0],
-  loop: [219, 77],
+  loop: [217, 77],
   primer: [50, 8],
   reimagine: [6, 0],
   review: [51, 13],

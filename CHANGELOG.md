@@ -11,6 +11,7 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 - The credentials question takes `none` when no listed line holds a credential. The run goes on as after `keep`, and the record names each line (decision 494).
 - A context file is scanned for credentials as a file input is. `drop` does not change the file itself, and the question says so.
 - The run writes text into a file under the record's `scratch/` with the file tools.
+- A refused shell write of text into a record file the file tools write no longer ends the run `blocked`. The run writes the text with those tools (decision 500).
 - A new Azure DevOps item's text goes in the field its type holds text in, such as a Bug's repro steps. An instruction file's line or an `instructions` entry names that field. Without one, the run takes the field the source ticket uses (decision 496).
 - Each slice of a plan lists the places that use a function, type or name it changes, and what happens to each (decision 497).
 

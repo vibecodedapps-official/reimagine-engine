@@ -289,7 +289,7 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     const skill = 'plugins/loop/skills/run/SKILL.md';
     const have = read(dir, skill).split(/\s+/).filter(Boolean).length;
     assert.ok(have <= n, `the loop skill holds ${have} words, over ${n}`);
-    append(dir, skill, '\n' + 'w '.repeat(n - have) + '\n');
+    append(dir, skill, '\n' + 'W. '.repeat(n - have) + '\n'); // one-word sentences, so the padding adds no long sentence to the prose count
   };
   // Each case gives one plugin a record and a text of its own, so no case rests on the counts of the shipped text.
   const proseSkill = 'plugins/reimagine/skills/reimagine/SKILL.md';

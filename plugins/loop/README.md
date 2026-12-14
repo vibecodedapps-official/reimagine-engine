@@ -49,7 +49,7 @@ A reference to an open pull request in the repository, not from a fork, continue
 
 Invoking the loop by name approves, for that run only: creating a branch, committing, pushing that branch, opening one pull request per repository, editing the body of a pull request the loop opened, one comment per run on it, and comments on the source tickets. A comment on a pull request the loop did not open is asked first. For the open items it cannot settle, it also opens a ticket or comments on an existing one and attaches a ticket record to each ticket it comments on or opens. Your instruction files win: an ask-first rule there still prompts, and one question covers all the tickets of a run's open items.
 
-These always ask: a force push, `--no-verify`, a merge, anything that deploys, a change to repository settings, and any other new issue. A permission you deny is final; the loop does not retry it or work around it. One refused call does not end the run: a shell command that would only have written text into `steps.json` or into a prose file of the run's own record, such as `run.md`. The run makes that write with the file tools, after asking you where your instruction files have a refused call asked about, and names the refused call in its log.
+These always ask: a force push, `--no-verify`, a merge, anything that deploys, a change to repository settings, and any other new issue. A permission you deny is final; the loop does not retry it or work around it. One refused call does not end the run: a shell command that would only have written text into a file of the run's own record that the file tools write, such as `run.md` or a scratch file. The run makes that write with the file tools, after asking you where your instruction files have a refused call asked about, and names the refused call in its log.
 
 ## Open items
 
@@ -109,7 +109,7 @@ The loop reads this file and never changes it for its own use. A run's checks ru
 - `plan-only`: the plan was reviewed and nothing in your checkout changed, or the plan confirmation got neither a clear yes nor a change.
 - `prepared`: everything through the checks is done and nothing was pushed; the report has the exact commands.
 - `blocked`: a blocking defect, a denied permission, a refused call the work did not need included (one denied while publishing, before anything is pushed, ends `prepared`, and a refused shell write to the record ends nothing), a budget exceeded or a preflight failure. Nothing more is published; pushed work stays.
-- `stopped`: a question the run could not settle, before any branch was created, a reviewed plan that does not fit the budget included.
+- `stopped`: a question the run could not settle, before it created a new branch or built on a continued one, a reviewed plan that does not fit the budget included.
 
 A request the loop has taken is built by the run or not at all: where a step cannot go on, as where a branch to continue is checked out in a worktree you want left alone, the run ends with that as its question, and the session does not build the work another way.
 

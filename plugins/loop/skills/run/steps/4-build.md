@@ -30,7 +30,7 @@ Take a snapshot before every implementer and fix call, in the checkout it edits 
 
 Write one brief per slice, passed as the implementer's whole prompt. It holds:
 
-1. The slice as `plan.md` states it: the change, the files the slice owns, the acceptance criteria, and the checks that apply to it. A test the slice adds must fail with the change it guards undone. For each test the plan names, the brief names that change as the plan gives it, so the implementer knows what to undo to show it.
+1. The slice as `plan.md` states it: the change, the files the slice owns, the acceptance criteria, its Callers list, and the checks that apply to it. A test the slice adds must fail with the change it guards undone. For each test the plan names, the brief names that change as the plan gives it, so the implementer knows what to undo to show it.
 2. Whether the slice runs in parallel with others. A parallel slice runs no checks and says so in its report. A slice that runs alone runs its own checks and reports the results.
 3. The instruction files to read first and the conventions quoted, as SKILL.md, Roles and models, says. Also that a rule the host loaded for the slice's files is binding, such as a path-scoped rule under `.claude/rules/`.
    The `opus` stand-in's review request of Step 5 names the base commit's `REVIEW.md` (`git show <merge-base>:REVIEW.md`, and the same file in each parent directory of a changed file) as review instructions when one exists. A copy the branch adds or changes is not.

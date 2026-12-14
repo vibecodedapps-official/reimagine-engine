@@ -55,7 +55,7 @@ A headless session does not show text written before a Skill call, so the header
 
 ## Header
 
-- Branch: when no branch was created (preflight failed, `plan-only`, or `stopped` on a run that continues no branch), write `none created (a run would use <name>)` with the predicted or given name.
+- Branch: when no branch was created (preflight failed, `plan-only`, or `stopped` before a branch), write `none created (a run would use <name>)` with the predicted or given name.
 - Run budget: the minutes in force and their source, in the order of precedence: request ("budget <n> minutes"), `.reimagine.json` `timeouts.run`, session instruction, else the default (240); `plan confirmation` where an answer there set it (`steps/4-build.md`, 3.6).
 - Worktree: the path of the detached worktree with its `git worktree remove <path>` line, or `none`. The handoff names the worktree as the repository, so the worktree stays until the audit has run.
 - Repositories: the primary first, then each "also edit" path in request order, each with its base and its pull request.

@@ -4,6 +4,31 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## loop 0.2.2 - 2026-12-14
+
+### Changed
+
+- The credentials question takes `none` when no listed line holds a credential. The run goes on as after `keep`, and the record names each line (decision 494).
+- A context file is scanned for credentials as a file input is. `drop` does not change the file itself, and the question says so.
+- The run writes text into a file under the record's `scratch/` with the file tools.
+- A new Azure DevOps item's text goes in the field its type holds text in, such as a Bug's repro steps. An instruction file's line or an `instructions` entry names that field. Without one, the run takes the field the source ticket uses (decision 496).
+- Each slice of a plan lists the places that use a function, type or name it changes, and what happens to each (decision 497).
+
+### Fixed
+
+- The rule on the run budget names the one thing that changes it after preflight: your answer at the plan confirmation (decision 495).
+- `stopped` says what it means on a continued branch: the branch holds no edit or commit of the run.
+
+## rules 0.2.3 - 2026-12-14
+
+### Changed
+
+- The document skill's reader step ends at a read that lists nothing but what the fixes meant to change (decision 498).
+- The step also ends at the third read before one showing. The notes beside the document then name the fixes no read saw.
+- The text sent to a reader stays as it is until the report is in.
+- When a turn holds more drafts than one message shows whole, the output style shows whole those it asks approval for. It names the files holding the rest (decision 499).
+- The output style is at version 4.30.
+
 ## rules 0.2.2 - 2026-12-13
 
 ### Changed

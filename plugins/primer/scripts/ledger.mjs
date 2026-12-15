@@ -14,7 +14,7 @@
 //   --worked <id> <log>                  a log says the folded rule worked
 //   --set <id> <status> [--place <file> [--commit <sha>]] [--by <id>]
 //                                        open, held or rejected; folded at a place, with its commit when git tracks a place
-//                                        outside the store and outside machine.md and machine/ of the machine's directory;
+//                                        outside the repository that holds the store or the machine's directory;
 //                                        superseded by another item
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -140,8 +140,9 @@ export function main(argv, { env = process.env, platform = process.platform, hom
       const place = resolve(cwd, o['--place']);
       if (!statSync(place, { throwIfNoEntry: false })?.isFile()) refuse(`${place} is not a file`);
       const tracked = git(dirname(place), 'ls-files', '--error-unmatch', '--', place).status === 0, k = (f) => keyOf(f, c.platform);
-      // A run makes no commit in a repository that holds the store or the machine's layers, so a fold into one of those may have none.
-      const ours = [p.store, join(p.local, 'machine')].some((d) => k(place).startsWith(`${k(d)}/`)) || k(place) === k(join(p.local, 'machine.md'));
+      // A run makes no commit in a repository that holds the store or the machine's directory, so a fold into a file of one may have none.
+      const top = (d) => { const r = isDir(d) ? git(d, 'rev-parse', '--show-toplevel') : null; return r && r.status === 0 ? r.stdout.trim() : null; };
+      const ours = [p.store, join(p.local, 'machine'), top(p.store), top(p.local)].some((d) => d && k(place).startsWith(`${k(d)}/`)) || k(place) === k(join(p.local, 'machine.md'));
       if (tracked && !o['--commit'] && !ours) refuse(`git tracks ${place}; --commit names the commit that folded it`);
       if (!tracked && o['--commit']) refuse(`git does not track ${place}, so the fold has no commit`);
       const sha = tracked && o['--commit'] && git(dirname(place), 'rev-parse', '-q', '--verify', `${o['--commit']}^{commit}`);

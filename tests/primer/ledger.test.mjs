@@ -156,7 +156,7 @@ describe('ledger', () => {
       `~ L1 folded in shared.md at ${sha.slice(0, 12)}, seen 1: Line ends were mixed. (2026-11-01.md)`);
   });
 
-  test('a tracked file under the machine\'s directory that is no layer of it still needs its commit', () => {
+  test('a fold into a tracked file of the repository that holds the machine\'s directory needs no commit, a layer or not', () => {
     const cfg = config();
     const here = join(base, `machine-${seq}`);
     write(cfg.dir, 'reimagine-primer/config.json', JSON.stringify({ local: here }));
@@ -166,10 +166,32 @@ describe('ledger', () => {
     git(here, 'add', '-A');
     git(here, 'commit', '-q', '-m', 'machine');
     out(cfg, '--add', '2026-11-01.md', 'One.');
-    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(here, 'notes', 'CLAUDE.md')),
-      [1, `primer: git tracks ${join(here, 'notes', 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
+    assert.equal(out(cfg, '--set', 'L1', 'folded', '--place', join(here, 'notes', 'CLAUDE.md'))[1].split('\n')[1],
+      `~ L1 folded in ${slash(join(here, 'notes', 'CLAUDE.md'))}, seen 1: One. (2026-11-01.md)`);
+    assert.equal(lines(cfg)[0].commit, null);
     assert.equal(out(cfg, '--set', 'L1', 'folded', '--place', join(here, 'machine', 'app.md'))[1].split('\n')[1],
       `~ L1 folded in ${slash(join(here, 'machine', 'app.md'))}, seen 1: One. (2026-11-01.md)`);
+  });
+
+  test('a fold into a tracked file beside the store, in the repository that holds it, needs no commit, and one in another repository does', () => {
+    const cfg = config();
+    const hub = join(base, `hub-${seq}`), other = join(base, `other-${seq}`);
+    write(cfg.dir, 'reimagine-primer/config.json', JSON.stringify({ store: join(hub, 'context') }));
+    write(hub, 'context/shared.md', 'Every mapped repository uses LF line ends.\n');
+    write(hub, 'rules/CLAUDE.md', '# Rules\n');
+    write(other, 'CLAUDE.md', '# Other\n');
+    for (const dir of [hub, other]) {
+      git(dir, 'init', '-q');
+      git(dir, 'add', '-A');
+      git(dir, 'commit', '-q', '-m', 'files');
+    }
+    const ledger = join(hub, 'context', 'ledger.jsonl');
+    out(cfg, '--add', '2026-11-01.md', 'One.');
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(hub, 'rules', 'CLAUDE.md')),
+      [0, `primer: wrote ${ledger}\n~ L1 folded in ${slash(join(hub, 'rules', 'CLAUDE.md'))}, seen 1: One. (2026-11-01.md)\n`]);
+    assert.equal(JSON.parse(readFileSync(ledger, 'utf8').trim()).commit, null);
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(other, 'CLAUDE.md')),
+      [1, `primer: git tracks ${join(other, 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
   });
 
   test('R397: --reviewed writes the day of the review as the stamp\'s .day line', async () => {

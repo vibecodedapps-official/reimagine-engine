@@ -125,7 +125,7 @@ Step 7 applies this to the pull request, the comments and the tickets (`pr-body.
 | implementer | Agent at `sonnet`, one per slice, parallel for slices with disjoint files | none, and a tool error ends `blocked` after the implementer snapshot check |
 | plan reviewer | a fresh Agent at `opus`, read and report only, Step 3 only | once, on a model or tool error, at the `fallback-reviewer` model. When that is the reviewer's own model, at `sonnet`, or at `opus` for a reviewer on `sonnet`. Stays swapped for the run |
 | final reviewer | the built-in `code-review` skill for every run, explicit level at most `xhigh`, range `<merge-base>...HEAD` as a full sha, one pass, never `--comment` or `--fix` | An Agent at `opus` over a patch file, when the skill is not listed, the primary is not the session's checkout, or the diff is in an additional repository. Retried once at `sonnet` on an error. Not a swap |
-| reader | an Agent at `haiku` when a read is worth splitting out | you read |
+| reader | an Agent at `haiku` when a read is worth splitting out (`steps/1-plan.md`, 1.3) | you read |
 
 Agent calls never use a fork. Every Agent call passes `model` explicitly, and passes `effort` by the effort rule above.
 

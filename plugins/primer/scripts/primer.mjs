@@ -239,7 +239,8 @@ export function feedbackOf(config, repo, more = []) {
 // The notice of a repository, which hooks/notice.mjs gives where the hub has the marker and the loader in a local repository, which
 // has no hub: the auto memory notes of type feedback or project modified after the stamp, and the repository's feedback entries
 // since its last review. After a review a single entry in a log named for the review's day makes no notice:
-// it is taken for the reviewing session's own, which that session logs after the stamp is written. A stamp with no day allows any single entry.
+// it is taken for the reviewing session's own, which that session logs after the stamp is written. A stamp with no day allows any single
+// entry, and so does a log whose name holds no day.
 export function notice(c, input, data, repo) {
   const config = configOf(c, input), win = c.platform === 'win32', cwd = slash(isDir(input.cwd) ? input.cwd : c.cwd);
   const tp = typeof input.transcript_path === 'string' ? slash(input.transcript_path) : '', sdir = tp && dirname(tp), key = repo.root.replace(/[^A-Za-z0-9]/g, '-');
@@ -260,7 +261,8 @@ export function notice(c, input, data, repo) {
   try { rv = reviewOf(c, places(c, join(config, 'reimagine-primer')), repo.root); } catch (e) { if (!(e instanceof Refusal)) throw e; return `primer: ${e.message}`; }
   const n = notesOf(memory, rv.skip).filter((x) => !rv.skip.includes(x.name.toLowerCase()) && ['feedback', 'project'].includes(x.type) && (noted === null || (x.modified && x.modified > since))).length;
   const fb = feedbackOf(config, repo, rv.logs), mine = fb.logs.flatMap((l) => l.unread.filter((e) => e.own).map(() => l.name)), own = mine.length;
-  const m = fb.reviewed && own === 1 && (!fb.day || /\d{4}-\d{2}-\d{2}/.exec(basename(mine[0]))?.[0] === fb.day) ? 0 : own;
+  const named = fb.day && own === 1 ? /\d{4}-\d{2}-\d{2}/.exec(basename(mine[0]))?.[0] : null;
+  const m = fb.reviewed && own === 1 && (!named || named === fb.day) ? 0 : own;
   const what = n && m ? `auto memory has ${n} notes and ${m} feedback entries` : n ? `auto memory has ${n} notes` : `${m} feedback entries`;
   return n || m ? `primer: ${what}${noted === null && !fb.reviewed ? '; no review has run here' : ' since the last review'}; run /primer` : null;
 }

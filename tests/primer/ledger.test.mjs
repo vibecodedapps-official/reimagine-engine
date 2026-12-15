@@ -192,6 +192,14 @@ describe('ledger', () => {
     assert.equal(JSON.parse(readFileSync(ledger, 'utf8').trim()).commit, null);
     assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(other, 'CLAUDE.md')),
       [1, `primer: git tracks ${join(other, 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
+    // A repository inside the one that holds the store tracks its own files, and a run may commit there.
+    const nested = join(hub, 'vendor', 'kit');
+    write(nested, 'CLAUDE.md', '# Kit\n');
+    git(nested, 'init', '-q');
+    git(nested, 'add', '-A');
+    git(nested, 'commit', '-q', '-m', 'kit');
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(nested, 'CLAUDE.md')),
+      [1, `primer: git tracks ${join(nested, 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
   });
 
   test('R397: --reviewed writes the day of the review as the stamp\'s .day line', async () => {
@@ -199,8 +207,13 @@ describe('ledger', () => {
     write(dir, 'README.md', '# x\n');
     git(dir, 'init', '-q');
     const { main } = await import(pathToFileURL(SCRIPT).href);
-    main(['--reviewed', '--for', dir], { env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, home: join(base, 'home'), cwd: dir, now: new Date(2026, 10, 5, 12) });
-    assert.equal(readFileSync(stamp, 'utf8'), `${key}\t0\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n${key}\t20261105\t.day\n`);
+    const at = (now) => main(['--reviewed', '--for', dir], { env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, home: join(base, 'home'), cwd: dir, now });
+    // Another repository's lines stay, its day among them, and a second review replaces this repository's day.
+    writeFileSync(stamp, 'another-key\t5\t2026-11-01.md\nanother-key\t20261101\t.day\n');
+    at(new Date(2026, 10, 5, 12));
+    assert.equal(readFileSync(stamp, 'utf8'), `another-key\t5\t2026-11-01.md\nanother-key\t20261101\t.day\n${key}\t0\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n${key}\t20261105\t.day\n`);
+    at(new Date(2026, 10, 6, 12));
+    assert.equal(readFileSync(stamp, 'utf8'), `another-key\t5\t2026-11-01.md\nanother-key\t20261101\t.day\n${key}\t0\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n${key}\t20261106\t.day\n`);
   });
 
   test('a fold is recorded by its path inside the store, as <config>/ under the config folder, as ~/ under the home directory, and else in full', () => {

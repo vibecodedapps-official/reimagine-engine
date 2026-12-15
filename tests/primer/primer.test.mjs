@@ -1155,6 +1155,12 @@ describe('the notice', () => {
     write(a.dir, 'feedback/2026-11-05.md', '## app: from another session\n');
     const one = message('primer: 1 feedback entries since the last review; run /primer');
     assert.deepEqual(from(a), [one, one]);
+    // A log whose name holds no day cannot be told from the review's own, and keeps the allowance.
+    rmSync(join(a.dir, 'feedback', '2026-11-05.md'));
+    write(a.dir, 'feedback/notes.md', '## app: in a log with no day\n');
+    assert.deepEqual(from(a), ['', '']);
+    rmSync(join(a.dir, 'feedback', 'notes.md'));
+    write(a.dir, 'feedback/2026-11-05.md', '## app: from another session\n');
     // A stamp an earlier version wrote holds no day, and allows any single entry.
     write(a.dir, 'feedback/.reviewed', `${key}\t2\t2026-11-01.md\n`);
     assert.deepEqual(from(a), ['', '']);

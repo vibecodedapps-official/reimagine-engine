@@ -8,20 +8,22 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 
 ### Changed
 
-- A run that a skill or an instruction file started as one step of its own records that caller. The report names it, and the caller's later steps follow the report (decision 501).
-- After a compaction the run reads its caller again.
-- The plan step names the reads that can go to a reader: a search for places of use, or a long file read for one answer (decision 502).
+- A run that is one step of a skill or an instruction file, with steps after it, records that caller. The report names it, and the caller's later steps follow the report (decision 501).
+- After a compaction the run reads its caller's file again. A run that has ended starts no step again.
+- The roles table names the reads that can go to a reader, such as a search for places of use (decision 502).
 - The pull request body's Related pull requests reads "none opened with this change" in a single-repository run (decision 503).
-- The plan reviewer confirms that each name, file and line the plan cites is there as cited.
-- A test a slice adds takes input that is valid but for what its change checks. The implementer names the assertion that failed with the change undone.
+- The plan reviewer confirms that each name, file and line an open slice cites is there as cited.
+- A test a slice adds takes input that is valid but for what its change checks.
+- The implementer names the assertion a test failed on with the change undone, and the slice checks read it.
+- The record says that `running` shows no live run to a reader outside a run.
 
 ## primer 0.2.2 - 2026-12-15
 
 ### Changed
 
-- After a review, one new feedback entry stays silent only when its log is named for the day of that review, or for no day. An entry in a log of a later day makes the notice (decision 504).
-- `ledger.mjs --reviewed` writes the day of the review into the stamp.
-- A fold into a file tracked by the repository that holds the store, or the machine's directory, needs no `--commit` (decision 505).
+- After a review, one new feedback entry stays silent only when its log is named for that review's day, or for no day (decision 504).
+- An entry in a log of another day makes the notice. This starts with the first review after the update.
+- A fold into a file tracked by the repository that holds the store, or the machine's directory, needs no `--commit`. A linked worktree counts as its repository (decision 505).
 
 ### Fixed
 

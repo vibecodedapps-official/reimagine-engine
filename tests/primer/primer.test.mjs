@@ -1144,6 +1144,22 @@ describe('the notice', () => {
     assert.deepEqual(both(data), ['', '']);
   });
 
+  test('a single entry after a review makes no notice only in a log named for the day of that review', () => {
+    const data = join(base, `notice-data-${++seq}`), a = config(local(), { group: GROUP });
+    const from = (x) => both(data, { transcript_path: join(x.dir, 'projects', key, 'test.jsonl') });
+    stamps(data, {});
+    write(a.dir, 'feedback/2026-11-01.md', '## app: one\n\n## app: two\n\n## app: the entry of the review itself\n');
+    write(a.dir, 'feedback/.reviewed', `${key}\t2\t2026-11-01.md\n${key}\t20261101\t.day\n`);
+    assert.deepEqual(from(a), ['', '']);
+    write(a.dir, 'feedback/2026-11-01.md', '## app: one\n\n## app: two\n');
+    write(a.dir, 'feedback/2026-11-05.md', '## app: from another session\n');
+    const one = message('primer: 1 feedback entries since the last review; run /primer');
+    assert.deepEqual(from(a), [one, one]);
+    // A stamp an earlier version wrote holds no day, and allows any single entry.
+    write(a.dir, 'feedback/.reviewed', `${key}\t2\t2026-11-01.md\n`);
+    assert.deepEqual(from(a), ['', '']);
+  });
+
   test('the stamp holds how far one repository read each log, and a single entry after a review makes no notice', () => {
     const data = join(base, `notice-data-${++seq}`), a = config(local(), { group: GROUP }), b = config(local(), { group: GROUP }), c = config(local(), { group: GROUP });
     const from = (x) => both(data, { transcript_path: join(x.dir, 'projects', key, 'test.jsonl') });

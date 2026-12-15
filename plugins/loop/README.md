@@ -73,6 +73,8 @@ When a run makes a commit of its own, it also writes `handoff.md` and `audit-man
 
 When the run wrote the handoff and the change has 500 or more changed lines, the report suggests `/gate the manifest` on the run's `audit-manifest.json` first, and `/audit:run` after it; the command needs the gate plugin.
 
+When a skill or an instruction file of yours starts the loop as one step and has steps of its own after it, the report names that caller, and the session goes on to those steps after the report.
+
 ## Configuration
 
 An optional `.reimagine.json` at the repository root. Every key is optional; the values shown are the defaults, except `checks`, `base` and `branch-prefix`, which are examples. An untracked one is added to `.git/info/exclude`, so it does not make the tree dirty; to commit it after that, use `git add -f .reimagine.json`. When a branch the run switches to tracks an ignored file, one the exclude file hides such as `.reimagine.json` included, the run ends `blocked` and names it, instead of letting git overwrite your copy. A run in a linked worktree that has no `.reimagine.json` of its own reads the main checkout's.

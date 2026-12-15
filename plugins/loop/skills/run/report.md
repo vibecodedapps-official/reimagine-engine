@@ -20,6 +20,7 @@ A headless session does not show text written before a Skill call, so the header
 - Branch: <branch name | none created (a run would use <name>)>
 - Record: <absolute path of the record directory>
 - Terminal state: <done | plan-only | prepared | blocked | stopped>
+- Caller: <the skill or file whose later steps follow this report | none>
 - Host: <github | other (<hostname>)>
 - Run budget: <minutes> (<request | .reimagine.json | default | session instruction | plan confirmation>)
 - Base commit: <sha | none>
@@ -56,6 +57,7 @@ A headless session does not show text written before a Skill call, so the header
 ## Header
 
 - Branch: when no branch was created (preflight failed, `plan-only`, or `stopped` before a branch), write `none created (a run would use <name>)` with the predicted or given name.
+- Caller: the `caller` of this run's entry in `steps.json`, else `none`. Before Step 0.5 it is the skill or file that started the run as one step of its own. Where the line names one, it says that the caller's later steps follow this report.
 - Run budget: the minutes in force and their source, in the order of precedence: request ("budget <n> minutes"), `.reimagine.json` `timeouts.run`, session instruction, else the default (240); `plan confirmation` where an answer there set it (`steps/4-build.md`, 3.6).
 - Worktree: the path of the detached worktree with its `git worktree remove <path>` line, or `none`. The handoff names the worktree as the repository, so the worktree stays until the audit has run.
 - Repositories: the primary first, then each "also edit" path in request order, each with its base and its pull request.

@@ -300,7 +300,7 @@ The record is keyed by branch, not by run, so a second invocation finds it:
   "tickets": ["github:owner/app#68", "ado:org/project#4567"],
   "runs": [
     { "n": 1, "started": "2026-10-14T18:02:11Z", "ended": "2026-10-14T19:40:02Z", "state": "done", "prs": ["github:owner/app#73"] },
-    { "n": 2, "started": "2026-10-15T09:00:40Z", "ended": null, "state": "running" }
+    { "n": 2, "started": "2026-10-15T09:00:40Z", "ended": null, "state": "running", "caller": "ship-change" }
   ],
   "steps": {
     "0": { "status": "complete", "run": 2, "started": "...", "ended": "...", "inputs": { "base": "<sha>", "head": "<sha>" }, "outputs": ["inputs.md", "run.md"] },

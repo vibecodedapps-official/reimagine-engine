@@ -233,7 +233,7 @@ Invoking by name approves branch, commit, push, one pull request per repository,
 | implementer | Agent `sonnet`, one per slice, parallel for disjoint slices | none; a tool error ends `blocked` after the snapshot restore |
 | plan reviewer | fresh Agent `opus`, read and report only | once, on a model or tool error, at the `fallback-reviewer` model, or, when that is the reviewer's own model, at `sonnet`, or at `opus` for a reviewer on `sonnet`; stays swapped |
 | final reviewer | built-in `code-review` skill, explicit level at most `xhigh`, `<merge-base>...HEAD` as a full sha, one pass | Agent `opus` over a patch file, once, when the skill is not listed, the primary is not the session's checkout, or the diff is in an additional repository |
-| reader | Agent `haiku` when a read is worth splitting out | the orchestrator reads |
+| reader | Agent `haiku` for a read whose result is a list or one fact | the orchestrator reads |
 
 A reply that holds the host's line that an agent switched to a model because its earlier model could not be used is logged in `run.md` with the role, the model asked for and the model named, and is named in the report; it is no error and changes no later call (decision 414).
 
@@ -300,7 +300,7 @@ The record is keyed by branch, not by run, so a second invocation finds it:
   "tickets": ["github:owner/app#68", "ado:org/project#4567"],
   "runs": [
     { "n": 1, "started": "2026-10-14T18:02:11Z", "ended": "2026-10-14T19:40:02Z", "state": "done", "prs": ["github:owner/app#73"] },
-    { "n": 2, "started": "2026-10-15T09:00:40Z", "ended": null, "state": "running" }
+    { "n": 2, "started": "2026-10-15T09:00:40Z", "ended": null, "state": "running", "caller": "C:/src/skills/ship-change/SKILL.md" }
   ],
   "steps": {
     "0": { "status": "complete", "run": 2, "started": "...", "ended": "...", "inputs": { "base": "<sha>", "head": "<sha>" }, "outputs": ["inputs.md", "run.md"] },
@@ -583,7 +583,7 @@ A repository has one of two profiles, picked once by the user on primer's first 
   skills/<name>/       a skill, linked by name into <config>/skills/ by primer.mjs skills --link
   ledger.jsonl         one line per feedback item
 <config>/feedback/     the dated logs the house rules have every session write, unless loaded context names a log for these entries (requirement 362)
-  .reviewed            how many entries of each log each repository's last fold-back review had before it (requirement 397)
+  .reviewed            how many entries of each log each repository's last fold-back review had before it, and that review's day (requirement 397)
 ```
 
 A repository matches a map entry by a remote, written `host/path` as guard writes it, else by its main work tree's root, found from the git common directory as the notice finds it, and only then by a remote that differs from an entry's in letter case or in naming an older host of Azure DevOps, which `formOf` reads as `dev.azure.com`; so every worktree matches as its repository does, and a map that holds an entry for each form keeps each clone on its own (requirement 386, decisions 292 and 338). The store may be a directory the user versions, which is why the machine's own layer sits outside it and why the map, the ledger and the copies record hold a path under the home directory as `~/` (decision 344). `status`, and `measure --with` for a proposed layer, name each line of the store's layers, documents, skills, ledger and snapshots that holds the machine's home directory, host name or user name or a term of `terms.txt`, by kind and with none of its text (requirement 410, decision 353); `status` reads the map and the copies record too, for the terms alone (decision 360). Only `primer.mjs` writes the map and `config.json`; the skill writes a layer or a document on a yes that names the file, and where the store or the machine's directory sits inside a repository it leaves those files uncommitted there (decision 346).

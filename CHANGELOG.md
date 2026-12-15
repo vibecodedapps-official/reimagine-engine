@@ -4,6 +4,31 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## loop 0.2.3 - 2026-12-15
+
+### Changed
+
+- A run that is one step of a skill or an instruction file, with steps after it, records that caller. The report names it, and the caller's later steps follow the report (decision 501).
+- After a compaction the run reads its caller's file again. A run that has ended starts no step again.
+- The roles table names the reads that can go to a reader, such as a search for places of use (decision 502).
+- The pull request body's Related pull requests reads "none opened with this change" in a single-repository run (decision 503).
+- The plan reviewer confirms that each name, file and line an open slice cites is there as cited.
+- A test a slice adds takes input that is valid but for what its change checks.
+- The implementer names the assertion a test failed on with the change undone, and the slice checks read it.
+- The record says that `running` shows no live run to a reader outside a run.
+
+## primer 0.2.2 - 2026-12-15
+
+### Changed
+
+- After a review, one new feedback entry stays silent only when its log is named for that review's day, or for no day (decision 504).
+- An entry in a log of another day makes the notice. This starts with the first review after the update.
+- A fold into a file tracked by the repository that holds the store, or the machine's directory, needs no `--commit`. A linked worktree counts as its repository (decision 505).
+
+### Fixed
+
+- The search before a proposal covers a store that an exclude file hides from a content search (decision 506).
+
 ## loop 0.2.2 - 2026-12-14
 
 ### Changed

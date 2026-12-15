@@ -14,7 +14,7 @@
 //   --worked <id> <log>                  a log says the folded rule worked
 //   --set <id> <status> [--place <file> [--commit <sha>]] [--by <id>]
 //                                        open, held or rejected; folded at a place, with its commit when git tracks a place
-//                                        outside the store and outside machine.md and machine/ of the machine's directory;
+//                                        outside the repository that holds the store or the machine's directory;
 //                                        superseded by another item
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -42,7 +42,8 @@ const shown = (x, day) => `${x.id} ${x.status}${x.status === 'folded' ? `${day &
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 
 // Returns the output lines; a refusal throws.
-export function main(argv, { env = process.env, platform = process.platform, home = homedir(), cwd = process.cwd() } = {}) {
+export function main(argv, { env = process.env, platform = process.platform, home = homedir(), cwd = process.cwd(), now = new Date() } = {}) {
+  const today = (sep) => [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join(sep);
   const c = { env, platform, home }, p = places(c, ownOf(c)), path = join(p.store, 'ledger.jsonl'), items = load(path);
   const [op, ...args] = argv, logs = join(dirname(ownOf(c)), 'feedback');
   // The listing gives a fold's day, which a later log is judged against.
@@ -68,7 +69,8 @@ export function main(argv, { env = process.env, platform = process.platform, hom
     // No value lowers a count, and a log the call does not name keeps its count, or its present one where it has fewer entries; with no value every log is read through its last entry.
     const upTo = (l) => (counts.length ? Math.max(given.get(l.name) ?? 0, l.total - l.unread.length) : l.total), marked = fb.logs.flatMap((l) => l.unread.filter((e) => e.n <= upTo(l)));
     const mine = marked.filter((e) => e.own).length, later = fb.logs.reduce((n, l) => n + l.total - upTo(l), 0);
-    writeAtomic(fb.stamp, [...fb.others, ...fb.logs.map((l) => [fb.key, upTo(l), l.name])].map((f) => `${f.join('\t')}\n`).join(''));
+    // The .day line holds the day of this review, which the notice's allowance for the reviewing session's own entry reads.
+    writeAtomic(fb.stamp, [...fb.others, ...fb.logs.map((l) => [fb.key, upTo(l), l.name]), [fb.key, today(''), '.day']].map((f) => `${f.join('\t')}\n`).join(''));
     return [`primer: wrote ${fb.stamp}`, `reviewed: ${fb.logs.length} logs through ${counts.length ? 'the entries listed' : 'their last entries'}, for ${repo.root}; marked read: ${mine} for this repository, ${marked.length - mine} for another or none`
       + `${later ? `; left unread: ${later}` : ''}`];
   }
@@ -138,14 +140,16 @@ export function main(argv, { env = process.env, platform = process.platform, hom
       const place = resolve(cwd, o['--place']);
       if (!statSync(place, { throwIfNoEntry: false })?.isFile()) refuse(`${place} is not a file`);
       const tracked = git(dirname(place), 'ls-files', '--error-unmatch', '--', place).status === 0, k = (f) => keyOf(f, c.platform);
-      // A run makes no commit in a repository that holds the store or the machine's layers, so a fold into one of those may have none.
-      const ours = [p.store, join(p.local, 'machine')].some((d) => k(place).startsWith(`${k(d)}/`)) || k(place) === k(join(p.local, 'machine.md'));
+      // A run makes no commit in a repository that holds the store or the machine's directory, so a fold into a file of one may have none.
+      // Worktrees of one repository share its common directory, and a nested repository or a submodule has its own.
+      const repo = (d) => { const r = isDir(d) ? git(d, 'rev-parse', '--path-format=absolute', '--git-common-dir') : null; return r && r.status === 0 ? k(r.stdout.trim()) : null; };
+      const own = repo(dirname(place)), ours = k(place) === k(join(p.local, 'machine.md'))
+        || [p.store, join(p.local, 'machine')].some((d) => k(place).startsWith(`${k(d)}/`) && repo(d) === own) || (!!own && [repo(p.store), repo(p.local)].includes(own));
       if (tracked && !o['--commit'] && !ours) refuse(`git tracks ${place}; --commit names the commit that folded it`);
       if (!tracked && o['--commit']) refuse(`git does not track ${place}, so the fold has no commit`);
       const sha = tracked && o['--commit'] && git(dirname(place), 'rev-parse', '-q', '--verify', `${o['--commit']}^{commit}`);
       if (sha && sha.status !== 0) refuse(`${o['--commit']} is not a commit of the repository that holds ${place}`);
-      const d = new Date();
-      Object.assign(x, { place: held(c, p, place), commit: sha ? sha.stdout.trim() : null, at: [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-') });
+      Object.assign(x, { place: held(c, p, place), commit: sha ? sha.stdout.trim() : null, at: today('-') });
     }
   } else refuse(FORMS);
   writeAtomic(path, items.map((y) => JSON.stringify(y)).join('\n') + '\n');

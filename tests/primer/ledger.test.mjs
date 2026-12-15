@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('../../plugins/primer/scripts/ledger.mjs', import.meta.url));
 const slash = (p) => p.replaceAll('\\', '/');
@@ -31,6 +31,8 @@ const config = () => {
 };
 const run = (cfg, ...args) => spawnSync(process.execPath, [SCRIPT, ...args], { cwd: base, env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, encoding: 'utf8' });
 const out = (cfg, ...args) => { const r = run(cfg, ...args); return [r.status, r.stdout]; };
+// A stamp's count lines: the line that holds the day of the review follows the clock, and one test holds it.
+const counts = (stamp) => readFileSync(stamp, 'utf8').split('\n').filter((l) => !l.endsWith('\t.day')).join('\n');
 const lines = (cfg) => readFileSync(cfg.ledger, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
 before(() => {
@@ -154,7 +156,7 @@ describe('ledger', () => {
       `~ L1 folded in shared.md at ${sha.slice(0, 12)}, seen 1: Line ends were mixed. (2026-11-01.md)`);
   });
 
-  test('a tracked file under the machine\'s directory that is no layer of it still needs its commit', () => {
+  test('a fold into a tracked file of the repository that holds the machine\'s directory needs no commit, a layer or not', () => {
     const cfg = config();
     const here = join(base, `machine-${seq}`);
     write(cfg.dir, 'reimagine-primer/config.json', JSON.stringify({ local: here }));
@@ -164,10 +166,70 @@ describe('ledger', () => {
     git(here, 'add', '-A');
     git(here, 'commit', '-q', '-m', 'machine');
     out(cfg, '--add', '2026-11-01.md', 'One.');
-    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(here, 'notes', 'CLAUDE.md')),
-      [1, `primer: git tracks ${join(here, 'notes', 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
+    assert.equal(out(cfg, '--set', 'L1', 'folded', '--place', join(here, 'notes', 'CLAUDE.md'))[1].split('\n')[1],
+      `~ L1 folded in ${slash(join(here, 'notes', 'CLAUDE.md'))}, seen 1: One. (2026-11-01.md)`);
+    assert.equal(lines(cfg)[0].commit, null);
     assert.equal(out(cfg, '--set', 'L1', 'folded', '--place', join(here, 'machine', 'app.md'))[1].split('\n')[1],
       `~ L1 folded in ${slash(join(here, 'machine', 'app.md'))}, seen 1: One. (2026-11-01.md)`);
+  });
+
+  test('a fold into a tracked file beside the store, in the repository that holds it, needs no commit, and one in another repository does', () => {
+    const cfg = config();
+    const hub = join(base, `hub-${seq}`), other = join(base, `other-${seq}`);
+    write(cfg.dir, 'reimagine-primer/config.json', JSON.stringify({ store: join(hub, 'context') }));
+    write(hub, 'context/shared.md', 'Every mapped repository uses LF line ends.\n');
+    write(hub, 'rules/CLAUDE.md', '# Rules\n');
+    write(other, 'CLAUDE.md', '# Other\n');
+    for (const dir of [hub, other]) {
+      git(dir, 'init', '-q');
+      git(dir, 'add', '-A');
+      git(dir, 'commit', '-q', '-m', 'files');
+    }
+    const ledger = join(hub, 'context', 'ledger.jsonl');
+    out(cfg, '--add', '2026-11-01.md', 'One.');
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(hub, 'rules', 'CLAUDE.md')),
+      [0, `primer: wrote ${ledger}\n~ L1 folded in ${slash(join(hub, 'rules', 'CLAUDE.md'))}, seen 1: One. (2026-11-01.md)\n`]);
+    assert.equal(JSON.parse(readFileSync(ledger, 'utf8').trim()).commit, null);
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(other, 'CLAUDE.md')),
+      [1, `primer: git tracks ${join(other, 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
+    // A repository inside the one that holds the store tracks its own files, and a run may commit there.
+    const nested = join(hub, 'vendor', 'kit');
+    write(nested, 'CLAUDE.md', '# Kit\n');
+    git(nested, 'init', '-q');
+    git(nested, 'add', '-A');
+    git(nested, 'commit', '-q', '-m', 'kit');
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(nested, 'CLAUDE.md')),
+      [1, `primer: git tracks ${join(nested, 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
+    // A linked worktree of the repository that holds the store is that repository.
+    const tree = join(base, `tree-${seq}`);
+    git(hub, 'worktree', 'add', '-q', '-b', 'side', tree);
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(tree, 'rules', 'CLAUDE.md')),
+      [0, `primer: wrote ${ledger}\n~ L1 folded in ${slash(join(tree, 'rules', 'CLAUDE.md'))}, seen 1: One. (2026-11-01.md)\n`]);
+    const inner = join(hub, 'context', 'kit');
+    write(inner, 'CLAUDE.md', '# Kit\n');
+    git(inner, 'init', '-q');
+    git(inner, 'add', '-A');
+    git(inner, 'commit', '-q', '-m', 'kit');
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(inner, 'CLAUDE.md')),
+      [1, `primer: git tracks ${join(inner, 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
+    // A commit named for such a file is still recorded.
+    const sha = git(hub, 'rev-parse', 'HEAD').trim();
+    assert.equal(out(cfg, '--set', 'L1', 'folded', '--place', join(hub, 'rules', 'CLAUDE.md'), '--commit', 'HEAD')[1].split('\n')[1],
+      `~ L1 folded in ${slash(join(hub, 'rules', 'CLAUDE.md'))} at ${sha.slice(0, 12)}, seen 1: One. (2026-11-01.md)`);
+  });
+
+  test('R397: --reviewed writes the day of the review as the stamp\'s .day line', async () => {
+    const cfg = config(), dir = join(base, 'dated'), stamp = join(cfg.dir, 'feedback', '.reviewed'), key = dir.replace(/[^A-Za-z0-9]/g, '-');
+    write(dir, 'README.md', '# x\n');
+    git(dir, 'init', '-q');
+    const { main } = await import(pathToFileURL(SCRIPT).href);
+    const at = (now) => main(['--reviewed', '--for', dir], { env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, home: join(base, 'home'), cwd: dir, now });
+    // Another repository's lines stay, its day among them, and a second review replaces this repository's day.
+    writeFileSync(stamp, 'another-key\t5\t2026-11-01.md\nanother-key\t20261101\t.day\n');
+    at(new Date(2026, 10, 5, 12));
+    assert.equal(readFileSync(stamp, 'utf8'), `another-key\t5\t2026-11-01.md\nanother-key\t20261101\t.day\n${key}\t0\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n${key}\t20261105\t.day\n`);
+    at(new Date(2026, 10, 6, 12));
+    assert.equal(readFileSync(stamp, 'utf8'), `another-key\t5\t2026-11-01.md\nanother-key\t20261101\t.day\n${key}\t0\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n${key}\t20261106\t.day\n`);
   });
 
   test('a fold is recorded by its path inside the store, as <config>/ under the config folder, as ~/ under the home directory, and else in full', () => {
@@ -226,7 +288,7 @@ describe('ledger', () => {
     write(base, 'elsewhere.md', '## kit: no log\n');
     assert.deepEqual(at('--seen', 'L1', join(base, 'elsewhere.md')), [1, `primer: ${join(base, 'elsewhere.md')} is not a feedback log\n`]);
     assert.deepEqual(at('--reviewed', '--for', dir), [0, `primer: wrote ${stamp}\nreviewed: 5 logs through their last entries, for ${slash(dir)}; marked read: 2 for this repository, 0 for another or none\n`]);
-    assert.equal(readFileSync(stamp, 'utf8'), `${key}\t0\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n${key}\t1\t${slash(join(home, '2026-11-21.md'))}\n${key}\t1\t${deep}\n`);
+    assert.equal(counts(stamp), `${key}\t0\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n${key}\t1\t${slash(join(home, '2026-11-21.md'))}\n${key}\t1\t${deep}\n`);
     assert.deepEqual(at('--unread'), [0, `feedback: ${logs}, ${more}, ${home}\nfor: ${slash(dir)}\nunread: 0 for this repository, 0 for another or none\n`]);
     const memory = join(base, 'memory-kit'), note = (type) => `---\nname: x\nmetadata:\n  type: ${type}\n  modified: 2026-11-0${type.length}T00:00:00.000Z\n---\n\nText.\n`;
     write(memory, 'MEMORY.md', '- [A](a.md) - one\n- [B](b.md) - two\n  * [C](c.md) - three\n- [Out](../out.md) - four\n1. **[None](none.md)** - five\n');
@@ -249,7 +311,7 @@ describe('ledger', () => {
     write(cfg.dir, 'reimagine-primer/review.json', JSON.stringify({ logs: [slash(logs), slash(more), slash(more)] }));
     assert.deepEqual(at('--unread'), [0, `feedback: ${logs}, ${more}\nfor: ${slash(dir)}\n${far} entry 1: twice: in the other directory\nthrough: ${far}=1\nunread: 1 for this repository, 0 for another or none\n`]);
     assert.deepEqual(at('--reviewed', '--for', dir).slice(0, 1), [0]);
-    assert.deepEqual(readFileSync(stamp, 'utf8').split('\n').map((l) => l.split('\t').slice(1).join(' ')), ['0 2026-11-01.md', '0 2026-11-02.md', '0 2026-11-03.md', `1 ${far}`, '']);
+    assert.deepEqual(counts(stamp).split('\n').map((l) => l.split('\t').slice(1).join(' ')), ['0 2026-11-01.md', '0 2026-11-02.md', '0 2026-11-03.md', `1 ${far}`, '']);
     // The ledger takes by path only a log the review reads, and a log of the config folder by its name however it is given.
     write(more, 'a/b/c/too-deep.md', '## twice: too deep\n');
     write(more, 'notes.txt', '## twice: no log\n');
@@ -273,7 +335,7 @@ describe('ledger', () => {
     // Another repository's line stays, and a stamp in the earlier form, one line that holds a time, does not.
     write(logs, '.reviewed', '2026-11-01T00:00:00.000Z\nanother-key\t5\t2026-11-01.md\n');
     assert.deepEqual(at('--reviewed', '--for', dir), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through their last entries, for ${slash(dir)}; marked read: 2 for this repository, 1 for another or none\n`]);
-    assert.equal(readFileSync(stamp, 'utf8'), `another-key\t5\t2026-11-01.md\n${key}\t3\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
+    assert.equal(counts(stamp), `another-key\t5\t2026-11-01.md\n${key}\t3\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
     assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\nfor: ${slash(dir)}\nunread: 0 for this repository, 0 for another or none\n`]);
     write(logs, '2026-11-03.md', '# Log\n\n## app: a later entry\n');
     assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\nfor: ${slash(dir)}\n2026-11-03.md entry 1: app: a later entry\nthrough: 2026-11-03.md=1\nunread: 1 for this repository, 0 for another or none\n`]);
@@ -296,16 +358,16 @@ describe('ledger', () => {
     write(logs, '2026-11-02.md', '## late: two\n\n## late: written during the review\n');
     assert.deepEqual(at('--reviewed', '--for', dir, '2026-11-01.md=2', '2026-11-02.md=1'),
       [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 2 for this repository, 1 for another or none; left unread: 1\n`]);
-    assert.equal(readFileSync(stamp, 'utf8'), `${key}\t2\t2026-11-01.md\n${key}\t1\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
+    assert.equal(counts(stamp), `${key}\t2\t2026-11-01.md\n${key}\t1\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
     assert.deepEqual(at('--unread'), [0, `feedback: ${logs}\nfor: ${slash(dir)}\n2026-11-02.md entry 2: late: written during the review\nthrough: 2026-11-02.md=2\nunread: 1 for this repository, 0 for another or none\n`]);
     // A value that is no count of a listed log refuses and writes nothing, and a log the call does not name keeps its count.
     for (const bad of ['2026-11-02.md=3', '2026-11-09.md=1', '2026-11-02.md', '2026-11-02.md=x', '=1']) assert.deepEqual(at('--reviewed', '--for', dir, bad), [1, `primer: ${bad} is no through: value of the present --unread listing\n`], bad);
     assert.deepEqual(at('--reviewed', '--for', dir, '2026-11-02.md=2'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 1 for this repository, 0 for another or none\n`]);
-    assert.equal(readFileSync(stamp, 'utf8'), `${key}\t2\t2026-11-01.md\n${key}\t2\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
+    assert.equal(counts(stamp), `${key}\t2\t2026-11-01.md\n${key}\t2\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
     // The value of an older listing lowers no count, and the entries left unread are counted over every log.
     write(logs, '2026-11-03.md', '# Log\n\n## late: three\n');
     assert.deepEqual(at('--reviewed', '--for', dir, '2026-11-01.md=1'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 0 for this repository, 0 for another or none; left unread: 1\n`]);
-    assert.equal(readFileSync(stamp, 'utf8'), `${key}\t2\t2026-11-01.md\n${key}\t2\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
+    assert.equal(counts(stamp), `${key}\t2\t2026-11-01.md\n${key}\t2\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
   });
   test('R397: --reviewed refuses without the root of the listing, and from a repository other than the one the listing was for', () => {
     const cfg = config(), dir = join(base, 'here'), far = join(base, 'there'), logs = join(cfg.dir, 'feedback'), stamp = join(logs, '.reviewed'), key = dir.replace(/[^A-Za-z0-9]/g, '-');
@@ -320,6 +382,6 @@ describe('ledger', () => {
     // A subdirectory of the listing's repository is that repository, and the root is taken in either slash.
     write(dir, 'sub/x.md', 'x\n');
     assert.deepEqual(from(join(dir, 'sub'), '--reviewed', '--for', dir, '2026-11-01.md=2'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 1 for this repository, 1 for another or none\n`]);
-    assert.equal(readFileSync(stamp, 'utf8'), `${key}\t2\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
+    assert.equal(counts(stamp), `${key}\t2\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
   });
 });

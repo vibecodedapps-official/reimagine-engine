@@ -102,11 +102,11 @@ The notice also counts the feedback entries under `~/.claude/feedback/` (under `
 primer: auto memory has 2 notes and 3 feedback entries since the last review; run /primer
 ```
 
-Right after a review a single new entry makes no notice, since the session that reviews logs one about its own run; the next review reads it. An entry that names another repository or none is counted in no repository, and a review reads it only when you ask.
+Right after a review a single new entry makes no notice where its log is named for the day of the review, or for no day, since the session that reviews logs one about its own run; the next review reads it. A single entry in a log named for another day makes the notice. A stamp that an earlier version wrote allows any single entry until the next review. An entry that names another repository or none is counted in no repository, and a review reads it only when you ask.
 
 The fold-back review in `maintain` reads this repository's entries, classes each item, and checks the evidence, worth and placement of the ones this repository's context can hold; an item for the house rules or another plugin is listed by its kind with its count, unchecked. It asks once about what it would fold, hold or reject.
 
-`scripts/ledger.mjs` keeps one line per item in `ledger.jsonl` in the store, with its status and how often it was seen, so a held item that comes up again returns with its count, and a later item that matches a folded rule counts as that rule's failure where its log is dated after the day of the fold. The review ends by writing `.reviewed` in `feedback/` of the config folder, which holds how far each repository has read each log, those of the directories `review.json` names among them, so two config folders that share one plugins folder each keep their own.
+`scripts/ledger.mjs` keeps one line per item in `ledger.jsonl` in the store, with its status and how often it was seen, so a held item that comes up again returns with its count, and a later item that matches a folded rule counts as that rule's failure where its log is dated after the day of the fold. The review ends by writing `.reviewed` in `feedback/` of the config folder, which holds the day of each repository's last review and how far it has read each log, those of the directories `review.json` names among them, so two config folders that share one plugins folder each keep their own.
 
 `scripts/ledger.mjs --reviewed` takes `--for` with the root its `--unread` listing printed. It refuses a call made from another repository's folder, since the stamp is written for the repository of the working directory.
 

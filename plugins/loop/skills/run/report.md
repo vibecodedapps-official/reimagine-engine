@@ -20,6 +20,7 @@ A headless session does not show text written before a Skill call, so the header
 - Branch: <branch name | none created (a run would use <name>)>
 - Record: <absolute path of the record directory>
 - Terminal state: <done | plan-only | prepared | blocked | stopped>
+- Caller: <the file, or the skill, whose later steps follow this report | none>
 - Host: <github | other (<hostname>)>
 - Run budget: <minutes> (<request | .reimagine.json | default | session instruction | plan confirmation>)
 - Base commit: <sha | none>
@@ -56,6 +57,7 @@ A headless session does not show text written before a Skill call, so the header
 ## Header
 
 - Branch: when no branch was created (preflight failed, `plan-only`, or `stopped` before a branch), write `none created (a run would use <name>)` with the predicted or given name.
+- Caller: the `caller` of this run's entry in `steps.json`, else `none`. Before Step 0.5 it is the skill or file that started the run as one step and has steps of its own after it. A skill that started the run as its last act is no caller. Where the line names one, it says that the caller's later steps follow this report.
 - Run budget: the minutes in force and their source, in the order of precedence: request ("budget <n> minutes"), `.reimagine.json` `timeouts.run`, session instruction, else the default (240); `plan confirmation` where an answer there set it (`steps/4-build.md`, 3.6).
 - Worktree: the path of the detached worktree with its `git worktree remove <path>` line, or `none`. The handoff names the worktree as the repository, so the worktree stays until the audit has run.
 - Repositories: the primary first, then each "also edit" path in request order, each with its base and its pull request.
@@ -82,7 +84,7 @@ State the mode: attended when any action prompted, else unattended. List the pro
 
 ### What changed
 
-Per input: the completion status (`complete`, `partial`, `blocked` or `not started`); a ticket whose comments could not be read, named so; the changes made; each acceptance criterion with its evidence; each test the run added that no run showed failing with the change it guards undone, as not shown, with the reason; the drift corrections.
+Per input: the completion status (`complete`, `partial`, `blocked` or `not started`); a ticket whose comments could not be read, named so; the changes made; each acceptance criterion with its evidence; each test the run added that no run showed failing with the change it guards undone, or showed failing only on another check, as not shown, with the reason; the drift corrections.
 
 ### Decisions
 
@@ -129,6 +131,8 @@ For `prepared`, also give the branch, the commit state, each draft ticket with t
 2. `git commit`
 3. `git push -u <remote> <branch>`
 4. `gh pr create --title "<title>" --body-file <absolute path of the body file> --base <base> --draft`, with `--head <branch>` on a continued branch and without `--draft` where `steps/7-publish.md`, 7.2, leaves it out; for a continued branch with one open pull request, `gh pr comment <pr> --body-file <absolute path>` instead, preceded by `gh pr edit <pr> --body-file <absolute path of the body file>` when this loop opened that pull request; on a non-GitHub host, in place of a `gh` command, the title, the source and the target branch, the absolute path of the body file to paste as the pull request's description, the absolute path of the `comment-<n>.md` file to post as its first comment when there is one (with several repositories, each file with the repository it goes with), and the note that the pull request opens, and its work items are linked, with that host's own tooling.
+
+For `prepared` with several repositories, give the set per repository with `git -C <path>`.
 
 For `prepared`, where the Handoff line reads `not written`, say after the commands that `/audit:handoff`, run in this session once the commit is made, writes the handoff an audit reads as claims, and that the command needs the audit plugin; where the run recorded a local check, say also that a gate run on the branch takes the checks as `checks <command>; <command>` in its request, with the commands filled in.
 

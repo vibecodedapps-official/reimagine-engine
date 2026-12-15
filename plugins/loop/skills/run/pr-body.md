@@ -32,7 +32,7 @@ A line is in the body only when its reader would review or merge the change diff
 
 `## Follow-ups` holds one line per ticket, from the latest `new` or `existing` `- ticket` line of `run.md` for it across every run of the record. Items that share a ticket share its line. An item settled, put to the user or not yet filed is not listed (`tickets.md`).
 
-In a single-repository run Related pull requests reads "none opened with this change", never a bare "none". The run reads no other open pull request, and a bare "none" tells a reviewer that none touches the same files.
+A single-repository run never writes a bare "none" there. The run reads no other open pull request, and a reviewer would take the word for no overlap.
 
 In a multi-repository run on a host other than `github`, Related pull requests says the links between the pull requests are added by hand.
 

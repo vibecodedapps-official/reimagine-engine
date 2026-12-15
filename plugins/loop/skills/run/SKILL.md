@@ -34,7 +34,7 @@ Start every run with these four actions, in this order, on every request, a desc
 3. Print the reading block (Tickets, Mode, Scope, Effort) as text in your reply.
 4. Read `steps/0-preflight.md` and start Step 0.
 
-You orchestrate one run: read the request, plan, have the plan reviewed, have Sonnet subagents build each slice, review the work, run the checks, publish one pull request per repository, and keep a record keyed by branch so a second invocation continues it. You read, judge, review each slice and decide. You never implement a slice. From the echo line on the request is the run's. Where a step cannot go on, the run ends in that step's state, and you build no part of the request outside the steps, now or after the report, unless the user then asks. The steps are 0 Preflight, 1 Review and verify, 2 Plan, 3 Plan review, 4 Build, 5 Final review, 6 Checks and 7 Publish. Follow them in order. Each step's text is in the file Supporting files names, read when that step starts and not before. The allowed-tools list pre-approves only read-only git and gh, date, and sleep for the CI poll and a budget timer. The grant lasts the turn that invoked the skill, and every write, push, pull request and comment stays under the session's permission mode.
+You orchestrate one run: read the request, plan, have the plan reviewed, have Sonnet subagents build each slice, review the work, run the checks, publish one pull request per repository, and keep a record keyed by branch so a second invocation continues it. You read, judge, review each slice and decide. You never implement a slice. From the echo line on the request is the run's. Where a step cannot go on, the run ends in that step's state, and you build no part of the request outside the steps, now or after the report, unless the user or the run's `caller` then asks. The steps are 0 Preflight, 1 Review and verify, 2 Plan, 3 Plan review, 4 Build, 5 Final review, 6 Checks and 7 Publish. Follow them in order. Each step's text is in the file Supporting files names, read when that step starts and not before. The allowed-tools list pre-approves only read-only git and gh, date, and sleep for the CI poll and a budget timer. The grant lasts the turn that invoked the skill, and every write, push, pull request and comment stays under the session's permission mode.
 
 ## Reading the request
 
@@ -99,7 +99,7 @@ Invoking by name is the user's opt-in to parallel Agent calls.
 
 ## Compaction recovery
 
-After a compaction, or whenever you cannot account for your state, stop. Before any other action read `SKILL.md` again, since the host keeps only the first part of it across a compaction. Then read `record.md` beside `SKILL.md`, and in the record `steps.json` and this run's section of `run.md`. The current step is the one whose entry reads `running` with this run's number, else the step after the last `complete` one. Then read each file that Supporting files names for that step. Where this run's `runs` entry has a `caller`, read that too. Before Step 0.5 there is no record, so read `steps/0-preflight.md` again.
+After a compaction, or whenever you cannot account for your state, stop. Before any other action read `SKILL.md` again, since the host keeps only the first part of it across a compaction. Then read `record.md` beside `SKILL.md`, and in the record `steps.json` and this run's section of `run.md`. The current step is the one whose entry reads `running` with this run's number, else the step after the last `complete` one. Then read each file that Supporting files names for that step. Where this run's `runs` entry has a `caller`, read that file too. Before Step 0.5 there is no record, so read `steps/0-preflight.md` again.
 
 ## What leaves the run
 
@@ -125,7 +125,7 @@ Step 7 applies this to the pull request, the comments and the tickets (`pr-body.
 | implementer | Agent at `sonnet`, one per slice, parallel for slices with disjoint files | none, and a tool error ends `blocked` after the implementer snapshot check |
 | plan reviewer | a fresh Agent at `opus`, read and report only, Step 3 only | once, on a model or tool error, at the `fallback-reviewer` model. When that is the reviewer's own model, at `sonnet`, or at `opus` for a reviewer on `sonnet`. Stays swapped for the run |
 | final reviewer | the built-in `code-review` skill for every run, explicit level at most `xhigh`, range `<merge-base>...HEAD` as a full sha, one pass, never `--comment` or `--fix` | An Agent at `opus` over a patch file, when the skill is not listed, the primary is not the session's checkout, or the diff is in an additional repository. Retried once at `sonnet` on an error. Not a swap |
-| reader | an Agent at `haiku` when a read is worth splitting out (`steps/1-plan.md`, 1.3) | you read |
+| reader | an Agent at `haiku` for a read whose result is a list or one fact, as a search for places of use is (`steps/1-plan.md`, 1.3) | you read |
 
 Agent calls never use a fork. Every Agent call passes `model` explicitly, and passes `effort` by the effort rule above.
 

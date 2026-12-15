@@ -13,19 +13,15 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 - The plan step names the reads that can go to a reader: a search for places of use, or a long file read for one answer (decision 502).
 - The pull request body's Related pull requests reads "none opened with this change" in a single-repository run (decision 503).
 - The plan reviewer confirms that each name, file and line the plan cites is there as cited.
-- A test a slice adds takes input that is valid but for what its change checks.
-
-### Fixed
-
-- The record says that `running` shows no live run to a reader outside a run.
+- A test a slice adds takes input that is valid but for what its change checks. The implementer names the assertion that failed with the change undone.
 
 ## primer 0.2.2 - 2026-12-15
 
 ### Changed
 
-- After a review, one new feedback entry stays silent only when its log is named for the day of that review. An entry from a later day makes the notice (decision 504).
+- After a review, one new feedback entry stays silent only when its log is named for the day of that review, or for no day. An entry in a log of a later day makes the notice (decision 504).
 - `ledger.mjs --reviewed` writes the day of the review into the stamp.
-- A fold into any tracked file of the repository that holds the store, or the machine's directory, needs no `--commit` (decision 505).
+- A fold into a file tracked by the repository that holds the store, or the machine's directory, needs no `--commit` (decision 505).
 
 ### Fixed
 

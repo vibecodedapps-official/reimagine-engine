@@ -102,7 +102,7 @@ The notice also counts the feedback entries under `~/.claude/feedback/` (under `
 primer: auto memory has 2 notes and 3 feedback entries since the last review; run /primer
 ```
 
-Right after a review a single new entry makes no notice where its log is named for the day of the review, or for no day, since the session that reviews logs one about its own run; the next review reads it. A single entry in a log named for another day makes the notice. An entry that names another repository or none is counted in no repository, and a review reads it only when you ask.
+Right after a review a single new entry makes no notice where its log is named for the day of the review, or for no day, since the session that reviews logs one about its own run; the next review reads it. A single entry in a log named for another day makes the notice. A stamp that an earlier version wrote allows any single entry until the next review. An entry that names another repository or none is counted in no repository, and a review reads it only when you ask.
 
 The fold-back review in `maintain` reads this repository's entries, classes each item, and checks the evidence, worth and placement of the ones this repository's context can hold; an item for the house rules or another plugin is listed by its kind with its count, unchecked. It asks once about what it would fold, hold or reject.
 

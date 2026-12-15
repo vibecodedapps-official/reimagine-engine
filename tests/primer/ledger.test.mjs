@@ -200,6 +200,22 @@ describe('ledger', () => {
     git(nested, 'commit', '-q', '-m', 'kit');
     assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(nested, 'CLAUDE.md')),
       [1, `primer: git tracks ${join(nested, 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
+    // A linked worktree of the repository that holds the store is that repository.
+    const tree = join(base, `tree-${seq}`);
+    git(hub, 'worktree', 'add', '-q', '-b', 'side', tree);
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(tree, 'rules', 'CLAUDE.md')),
+      [0, `primer: wrote ${ledger}\n~ L1 folded in ${slash(join(tree, 'rules', 'CLAUDE.md'))}, seen 1: One. (2026-11-01.md)\n`]);
+    const inner = join(hub, 'context', 'kit');
+    write(inner, 'CLAUDE.md', '# Kit\n');
+    git(inner, 'init', '-q');
+    git(inner, 'add', '-A');
+    git(inner, 'commit', '-q', '-m', 'kit');
+    assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', join(inner, 'CLAUDE.md')),
+      [1, `primer: git tracks ${join(inner, 'CLAUDE.md')}; --commit names the commit that folded it\n`]);
+    // A commit named for such a file is still recorded.
+    const sha = git(hub, 'rev-parse', 'HEAD').trim();
+    assert.equal(out(cfg, '--set', 'L1', 'folded', '--place', join(hub, 'rules', 'CLAUDE.md'), '--commit', 'HEAD')[1].split('\n')[1],
+      `~ L1 folded in ${slash(join(hub, 'rules', 'CLAUDE.md'))} at ${sha.slice(0, 12)}, seen 1: One. (2026-11-01.md)`);
   });
 
   test('R397: --reviewed writes the day of the review as the stamp\'s .day line', async () => {

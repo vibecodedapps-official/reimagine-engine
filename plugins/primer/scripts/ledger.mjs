@@ -141,9 +141,10 @@ export function main(argv, { env = process.env, platform = process.platform, hom
       if (!statSync(place, { throwIfNoEntry: false })?.isFile()) refuse(`${place} is not a file`);
       const tracked = git(dirname(place), 'ls-files', '--error-unmatch', '--', place).status === 0, k = (f) => keyOf(f, c.platform);
       // A run makes no commit in a repository that holds the store or the machine's directory, so a fold into a file of one may have none.
-      const top = (d) => { const r = isDir(d) ? git(d, 'rev-parse', '--show-toplevel') : null; return r && r.status === 0 ? r.stdout.trim() : null; };
-      const own = top(dirname(place)), ours = [p.store, join(p.local, 'machine')].some((d) => k(place).startsWith(`${k(d)}/`)) || k(place) === k(join(p.local, 'machine.md'))
-        || (!!own && [top(p.store), top(p.local)].some((d) => d && k(d) === k(own)));
+      // Worktrees of one repository share its common directory, and a nested repository or a submodule has its own.
+      const repo = (d) => { const r = isDir(d) ? git(d, 'rev-parse', '--path-format=absolute', '--git-common-dir') : null; return r && r.status === 0 ? k(r.stdout.trim()) : null; };
+      const own = repo(dirname(place)), ours = k(place) === k(join(p.local, 'machine.md'))
+        || [p.store, join(p.local, 'machine')].some((d) => k(place).startsWith(`${k(d)}/`) && repo(d) === own) || (!!own && [repo(p.store), repo(p.local)].includes(own));
       if (tracked && !o['--commit'] && !ours) refuse(`git tracks ${place}; --commit names the commit that folded it`);
       if (!tracked && o['--commit']) refuse(`git does not track ${place}, so the fold has no commit`);
       const sha = tracked && o['--commit'] && git(dirname(place), 'rev-parse', '-q', '--verify', `${o['--commit']}^{commit}`);

@@ -22,7 +22,7 @@ Write the body to the run's body file in the record: `pr-body.md`, or `pr-body-<
 <one line per ticket: what it holds, in one line, and its ticket reference; "none">
 
 ## Related pull requests
-<"none" in a single-repository run; "pending" first in a multi-repository run, then the sibling links>
+<"none opened with this change" in a single-repository run; "pending" first in a multi-repository run, then the sibling links>
 
 ## Closes
 <one line per ticket>
@@ -31,6 +31,8 @@ Write the body to the run's body file in the record: `pr-body.md`, or `pr-body-<
 A line is in the body only when its reader would review or merge the change differently for it. The rest has another home and is not repeated here: a design choice and the option it rejected, in the message of the commit that makes it (`steps/7-publish.md`, 7.1) and in the report's Decisions, or, on a run that ends `prepared` and so writes no commit message, as one clause of that input's What changed line; ticket text the code had made wrong, in `inputs.md`; a check someone must still run, in its ticket, which Follow-ups names (`tickets.md`); every other check, in the report's Checks; a note, in the report alone (`tickets.md`).
 
 `## Follow-ups` holds one line per ticket, from the latest `new` or `existing` `- ticket` line of `run.md` for it across every run of the record. Items that share a ticket share its line. An item settled, put to the user or not yet filed is not listed (`tickets.md`).
+
+In a single-repository run Related pull requests reads "none opened with this change", never a bare "none". The run reads no other open pull request, and a bare "none" tells a reviewer that none touches the same files.
 
 In a multi-repository run on a host other than `github`, Related pull requests says the links between the pull requests are added by hand.
 

@@ -4,6 +4,33 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## loop 0.2.3 - 2026-12-15
+
+### Changed
+
+- A run that a skill or an instruction file started as one step of its own records that caller. The report names it, and the caller's later steps follow the report (decision 501).
+- After a compaction the run reads its caller again.
+- The plan step names the reads that can go to a reader: a search for places of use, or a long file read for one answer (decision 502).
+- The pull request body's Related pull requests reads "none opened with this change" in a single-repository run (decision 503).
+- The plan reviewer confirms that each name, file and line the plan cites is there as cited.
+- A test a slice adds takes input that is valid but for what its change checks.
+
+### Fixed
+
+- The record says that `running` shows no live run to a reader outside a run.
+
+## primer 0.2.2 - 2026-12-15
+
+### Changed
+
+- After a review, one new feedback entry stays silent only when its log is named for the day of that review. An entry from a later day makes the notice (decision 504).
+- `ledger.mjs --reviewed` writes the day of the review into the stamp.
+- A fold into any tracked file of the repository that holds the store, or the machine's directory, needs no `--commit` (decision 505).
+
+### Fixed
+
+- The search before a proposal covers a store that an exclude file hides from a content search (decision 506).
+
 ## loop 0.2.2 - 2026-12-14
 
 ### Changed

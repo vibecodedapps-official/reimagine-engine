@@ -84,7 +84,7 @@ State the mode: attended when any action prompted, else unattended. List the pro
 
 ### What changed
 
-Per input: the completion status (`complete`, `partial`, `blocked` or `not started`); a ticket whose comments could not be read, named so; the changes made; each acceptance criterion with its evidence; each test the run added that no run showed failing with the change it guards undone, as not shown, with the reason; the drift corrections.
+Per input: the completion status (`complete`, `partial`, `blocked` or `not started`); a ticket whose comments could not be read, named so; the changes made; each acceptance criterion with its evidence; each test the run added that no run showed failing with the change it guards undone, or showed failing only on another check, as not shown, with the reason; the drift corrections.
 
 ### Decisions
 

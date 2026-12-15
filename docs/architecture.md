@@ -233,7 +233,7 @@ Invoking by name approves branch, commit, push, one pull request per repository,
 | implementer | Agent `sonnet`, one per slice, parallel for disjoint slices | none; a tool error ends `blocked` after the snapshot restore |
 | plan reviewer | fresh Agent `opus`, read and report only | once, on a model or tool error, at the `fallback-reviewer` model, or, when that is the reviewer's own model, at `sonnet`, or at `opus` for a reviewer on `sonnet`; stays swapped |
 | final reviewer | built-in `code-review` skill, explicit level at most `xhigh`, `<merge-base>...HEAD` as a full sha, one pass | Agent `opus` over a patch file, once, when the skill is not listed, the primary is not the session's checkout, or the diff is in an additional repository |
-| reader | Agent `haiku` for a read a step names, or one whose result is a list or one fact | the orchestrator reads |
+| reader | Agent `haiku` for a read whose result is a list or one fact | the orchestrator reads |
 
 A reply that holds the host's line that an agent switched to a model because its earlier model could not be used is logged in `run.md` with the role, the model asked for and the model named, and is named in the report; it is no error and changes no later call (decision 414).
 

@@ -99,7 +99,7 @@ Invoking by name is the user's opt-in to parallel Agent calls.
 
 ## Compaction recovery
 
-After a compaction, or whenever you cannot account for your state, stop. Before any other action read `SKILL.md` again, since the host keeps only the first part of it across a compaction. Then read `record.md` beside `SKILL.md`, and in the record `steps.json` and this run's section of `run.md`. The current step is the one whose entry reads `running` with this run's number, else the step after the last `complete` one. Then read each file that Supporting files names for that step. A run whose `runs` entry has `ended` set is over: read no step file and start no step. Where the entry names a `caller` file, read it with the file tools, never as a skill, and go on from its step after the loop. For a name, tell the user that skill's later steps are owed. Before Step 0.5 there is no record, so read `steps/0-preflight.md` again.
+After a compaction, or whenever you cannot account for your state, stop. Before any other action read `SKILL.md` again, since the host keeps only the first part of it across a compaction. Then read `record.md` beside `SKILL.md`, and in the record `steps.json` and this run's section of `run.md`. The current step is the one whose entry reads `running` with this run's number, else the step after the last `complete` one. Then read each file that Supporting files names for that step. Where this run's entry names a `caller` file, read it with the file tools, never as a skill. Where the entry has `ended` set, start no step. Finish a report not yet printed, then go on from the caller's step after the loop. For a caller held by name, tell the user that skill's later steps are owed. Until Step 0.5 writes this run's entry there is none, so read `steps/0-preflight.md` again.
 
 ## What leaves the run
 
@@ -125,7 +125,7 @@ Step 7 applies this to the pull request, the comments and the tickets (`pr-body.
 | implementer | Agent at `sonnet`, one per slice, parallel for slices with disjoint files | none, and a tool error ends `blocked` after the implementer snapshot check |
 | plan reviewer | a fresh Agent at `opus`, read and report only, Step 3 only | once, on a model or tool error, at the `fallback-reviewer` model. When that is the reviewer's own model, at `sonnet`, or at `opus` for a reviewer on `sonnet`. Stays swapped for the run |
 | final reviewer | the built-in `code-review` skill for every run, explicit level at most `xhigh`, range `<merge-base>...HEAD` as a full sha, one pass, never `--comment` or `--fix` | An Agent at `opus` over a patch file, when the skill is not listed, the primary is not the session's checkout, or the diff is in an additional repository. Retried once at `sonnet` on an error. Not a swap |
-| reader | an Agent at `haiku` for a read a step names, or one whose result is a list or one fact, as a search for places of use is | you read |
+| reader | an Agent at `haiku` for a read whose result is a list or one fact, as a search for places of use is | you read |
 
 Agent calls never use a fork. Every Agent call passes `model` explicitly, and passes `effort` by the effort rule above.
 
@@ -220,7 +220,7 @@ At every terminal state:
 1. When the run has its own commit (Step 7.1), read the skill's `handoff.md`, then write the record's `handoff.md` and `audit-manifest.json` first.
 2. Read `report.md` and fill the report from `run.md`, never from memory.
 3. From Step 0.5 on, close the run's entry in `steps.json` (`ended`, `state`). Write again the `files` of each slice this run built to `complete` and did not commit (`record.md`, steps.json, item 3).
-4. Before Step 0.5, print the report and write nothing. From Step 0.5 on, write it to the record's `report.md`, rewritten at every terminal state, and print it, as the run's last act. After the report of a run with a `caller` (`record.md`), the caller's later steps follow, and the session's own instructions end the reply. Those steps build nothing the run left unbuilt.
+4. Before Step 0.5, print the report and write nothing. From Step 0.5 on, write it to the record's `report.md`, rewritten at every terminal state, and print it, as the run's last act. After the report of a run with a `caller` (`record.md`), the caller's later steps follow, and the session's own instructions end the reply. Those steps build nothing the run left unbuilt and publish nothing it withheld.
 
 ## Supporting files
 

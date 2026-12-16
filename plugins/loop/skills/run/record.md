@@ -47,7 +47,7 @@ The counters keep `pre-<n>` (which `post-<n>` shares with its call), `comment-<n
 
 `run.md` holds, per run:
 
-- The start time, the base commit, the start commit, the merge-base, the planning snapshot, and each HEAD that preflight switched away from.
+- The start time, the base commit, the start commit, the merge-base, the planning snapshot, and each HEAD that preflight or Step 3.7.2 switched away from.
 - On an existing record: the run that was interrupted, if any, and the step it stopped in. Each step reused, and the step resumed at, with the reason.
 - The ask-first rules found, with their files, and the `instructions` entries of `.reimagine.json`, quoted.
 - Each prompt and its answer, with the times before and after.

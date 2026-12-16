@@ -220,7 +220,7 @@ At every terminal state:
 1. When the run has its own commit (Step 7.1), read the skill's `handoff.md`, then write the record's `handoff.md` and `audit-manifest.json` first.
 2. Read `report.md` and fill the report from `run.md`, never from memory.
 3. From Step 0.5 on, close the run's entry in `steps.json` (`ended`, `state`). Write again the `files` of each slice this run built to `complete` and did not commit (`record.md`, steps.json, item 3).
-4. Before Step 0.5, print the report and write nothing. From Step 0.5 on, write it to the record's `report.md`, rewritten at every terminal state, and print it, as the run's last act. After the report of a run with a `caller` (`record.md`), the caller's later steps follow, and the session's own instructions end the reply. Those steps build nothing the run left unbuilt and publish nothing it withheld.
+4. Before Step 0.5, print the report and write nothing. From Step 0.5 on, write it to the record's `report.md`, rewritten at every terminal state, and print it, as the run's last act. After the report of a run with a `caller` (`record.md`), the caller's later steps follow, and the session's own instructions end the reply. Those steps build nothing the run left unbuilt and publish nothing it withheld, unless the user then asks.
 
 ## Supporting files
 

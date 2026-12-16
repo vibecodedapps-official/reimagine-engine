@@ -10,6 +10,7 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 
 - The plan reviewer confirms from the code each statement a plan makes of how a test behaves without the change it guards (decision 507).
 - Before it creates or switches to its branch, the run notes the branch or commit your checkout held. The report names it under Where the work is, or in the Log on `done` or `plan-only` (decision 507).
+- After the report of a run with a caller, the caller's later steps build or publish what the run left only once you ask (decision 508).
 
 ### Fixed
 

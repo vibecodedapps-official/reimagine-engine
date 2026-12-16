@@ -73,6 +73,8 @@ test('R83, R89: the steps.json example parses, with the keys and statuses the pr
   assert.deepEqual(Object.keys(steps.steps['0']), ['status', 'run', 'started', 'ended', 'inputs', 'outputs']);
   assert.deepEqual(Object.keys(steps.steps['4']), ['status', 'run', 'started', 'ended', 'inputs', 'outputs', 'slices']);
   assert.deepEqual(Object.keys(steps.steps['4'].slices['export-api']), ['status', 'run', 'tickets', 'commit']);
+  assert.deepEqual(steps.steps['4'].slices['export-tests'], { status: 'complete', run: 2, tickets: ['ado:org/project#4567'], files: { 'tests/export.test.js': '<hash>', 'tests/legacy-export.test.js': 'deleted' } });
+  assert.deepEqual(Object.keys(steps.steps['5'].inputs), ['plan.md', 'head']);
   for (const name of ['recover', 'branch', 'tickets', 'runs', 'steps', 'n', 'started', 'ended', 'state', 'prs', 'caller', 'status', 'run', 'inputs', 'outputs', 'slices', 'commit', 'files']) {
     assert.ok(text.includes(`\`${name}\``), `steps.json, in record.md, does not name \`${name}\``);
   }

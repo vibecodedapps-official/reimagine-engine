@@ -208,7 +208,7 @@ The run reads this file and never changes it for its own use. Where a value that
 
 ## Record
 
-The record lives at `.reimagine/loop/<branch-slug>/` in the primary repository's record root (`record.md`, Location), keyed by branch so a second invocation finds it. `steps.json` is the only record of completion. `record.md` holds the layout, the files and the rules. Read it at Step 0.5.
+The record lives at `.reimagine/loop/<branch-slug>/` in the primary repository's record root (`record.md`, Location), keyed by branch so a second invocation finds it. `steps.json` is the only record of completion. `record.md` holds the layout, the files and the rules.
 
 1. `<branch-slug>` is the branch name lowercased, with each run of characters outside `[a-z0-9]` replaced by `-`, cut to at most 60 characters, then trailing `-` removed. For `feat/68-4567-export` it is `feat-68-4567-export`.
 2. The branch is known at preflight. It is the continued branch. Else the "on branch" name. Else the branch of the one existing record that holds one of the request's tickets. Step 0.2 finds that record by ticket id, so adding or reordering tickets keeps the branch. Else the predicted name: `fix/<ids>-<slug>` when any ticket is labeled bug or titled "fix" (any case), else `feat/<ids>-<slug>` when there is a ticket, else `work/<slug>`. With `.reimagine.json` `branch-prefix`, its value stands in place of `fix/`, `feat/` and `work/` alike. It is written as it is, so it ends with the separator the name needs. `feature/` gives `feature/<ids>-<slug>`, or `feature/<slug>` with no ticket. `<ids>` are the ticket numbers joined with `-`. `<slug>` comes from the first ticket's title, else the redacted description, else the file name, made mechanically so every run predicts the same name: lowercase it, replace each run of characters outside `[a-z0-9]` with `-`, drop `-` at both ends, keep the first 40 characters even when that cuts a word, then drop a trailing `-`. For the title "count() should accept an optional predicate" the slug is `count-should-accept-an-optional-predicat`. A predicted name that matches an existing local or remote branch with no record ends preflight `blocked`.
@@ -220,7 +220,7 @@ At every terminal state:
 1. When the run has its own commit (Step 7.1), read the skill's `handoff.md`, then write the record's `handoff.md` and `audit-manifest.json` first.
 2. Read `report.md` and fill the report from `run.md`, never from memory.
 3. From Step 0.5 on, close the run's entry in `steps.json` (`ended`, `state`). Write again the `files` of each slice this run built to `complete` and did not commit (`record.md`, steps.json, item 3).
-4. Before Step 0.5, print the report and write nothing. From Step 0.5 on, write it to the record's `report.md`, rewritten at every terminal state, and print it, as the run's last act. After the report of a run with a `caller` (`record.md`), the caller's later steps follow, and the session's own instructions end the reply. Those steps build nothing the run left unbuilt and publish nothing it withheld.
+4. Before Step 0.5, print the report and write nothing. From Step 0.5 on, write it to the record's `report.md`, rewritten at every terminal state, and print it, as the run's last act. After the report of a run with a `caller` (`record.md`), the caller's later steps follow, and the session's own instructions end the reply. Those steps build nothing the run left unbuilt and publish nothing it withheld, unless the user then asks.
 
 ## Supporting files
 

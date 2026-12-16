@@ -305,7 +305,8 @@ The record is keyed by branch, not by run, so a second invocation finds it:
   "steps": {
     "0": { "status": "complete", "run": 2, "started": "...", "ended": "...", "inputs": { "base": "<sha>", "head": "<sha>" }, "outputs": ["inputs.md", "run.md"] },
     "1": { "status": "complete", "run": 1, "inputs": { "github:owner/app#68": "2026-10-14T17:55:02Z" }, "outputs": ["inputs.md"] },
-    "4": { "status": "running", "run": 2, "slices": { "export-api": { "status": "complete", "run": 1, "tickets": ["github:owner/app#68"], "commit": "<sha>" }, "export-docs": { "status": "running", "run": 2, "tickets": ["ado:org/project#4567"] } } }
+    "4": { "status": "running", "run": 2, "slices": { "export-api": { "status": "complete", "run": 1, "tickets": ["github:owner/app#68"], "commit": "<sha>" }, "export-tests": { "status": "complete", "run": 2, "tickets": ["ado:org/project#4567"], "files": { "tests/export.test.js": "<hash>", "tests/legacy-export.test.js": "deleted" } }, "export-docs": { "status": "running", "run": 2, "tickets": ["ado:org/project#4567"] } } },
+    "5": { "status": "complete", "run": 1, "inputs": { "plan.md": "<hash>", "head": "<sha>" } }
   }
 }
 ```

@@ -117,7 +117,7 @@ A run that rises takes 3.1 to 3.4 before the step it is in goes on. One that ros
 
 At 4.5 the reviewer gets the diff beside the plan, and an objection you accept is fixed as a finding of 4.3. A disagreement that is the user's call ends the run `blocked` there, since the tree holds edits. Once a round ends with no blocking objection, write Step 3 `complete`.
 
-3.1 Send the plan to the plan reviewer with the reviewer request above. On an existing record, send the whole plan and name this run's section as the part to review. The review log goes after that section. Name too each earlier section whose log says it had no review. Before each round's call, write its request to the record as `review-request-<n>.md` (`record.md`, Files), and log its name in `run.md`. On an existing record, first read the request the last such run logged for its first round, and keep the focus it gave.
+3.1 Send the plan to the plan reviewer with the reviewer request above. On an existing record, send the whole plan and name this run's section as the part to review. The review log goes after that section. Name too each earlier section whose log says it had no review. Before each round's call, write its request to the record as `review-request-<n>.md` (`record.md`, Files), and log its name in `run.md`. On an existing record, find the last run whose section of `run.md` logs a request. Read the first request it logged, and keep the focus it gave.
 
 3.2 Verify each objection against the code, the blocking and the non-blocking ones. The reviewer can be wrong. Where the reply names no read of a source the request named, read that source against the plan yourself.
 

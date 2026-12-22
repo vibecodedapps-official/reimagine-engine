@@ -4,6 +4,24 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## loop 0.3.0 - 2026-12-22
+
+### Changed
+
+- With no effort word, each subagent the run starts now gets `medium` effort. A floored run still raises its reviewers to `high`, and the stand-in review keeps the review's level (decision 515).
+
+## gate 0.2.1 - 2026-12-22
+
+### Changed
+
+- The readers and implementers a gate run starts now get `medium` effort, whatever level your session runs at (decision 515).
+
+## audit 0.2.1 - 2026-12-22
+
+### Changed
+
+- Each audit agent now runs at `medium` effort, whatever level your session runs at. Your effort hint still sets the tier (decision 515).
+
 ## rules 0.3.1 - 2026-12-21
 
 ### Changed

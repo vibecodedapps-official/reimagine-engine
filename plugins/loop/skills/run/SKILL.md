@@ -54,7 +54,7 @@ Recognized phrases:
 - "budget <n> minutes": set the run budget.
 - Effort words.
 
-Effort words set these efforts: "quick" or "low" gives `low`. "medium" gives `medium`. "thorough" or "high" gives `high`. "very thorough" or "xhigh" gives `xhigh`. "max" gives `max`. A word counts only as a whole phrase of the request, alone or with "effort" before or after it ("thorough", "effort high", "high effort"). A phrase is the text between commas, semicolons, periods or the ends of the request. Set the trigger phrase and the ticket ids aside first. "reimagine loop #12, thorough" and "reimagine loop #12 thorough" give `high`. "quick fix for #12" and "fix the low disk space warning" give nothing. With no word, no effort argument is passed to Agent calls and the `code-review` level is `high`. The `code-review` level is never above `xhigh`: "max" gives `xhigh` there while Agent calls keep `max` (`risk.md`). A floored run (`risk.md`) passes at least `high` to every reviewer, and no hint lowers that.
+Effort words set these efforts: "quick" or "low" gives `low`. "medium" gives `medium`. "thorough" or "high" gives `high`. "very thorough" or "xhigh" gives `xhigh`. "max" gives `max`. A word counts only as a whole phrase of the request, alone or with "effort" before or after it ("thorough", "effort high", "high effort"). A phrase is the text between commas, semicolons, periods or the ends of the request. Set the trigger phrase and the ticket ids aside first. "reimagine loop #12, thorough" and "reimagine loop #12 thorough" give `high`. "quick fix for #12" and "fix the low disk space warning" give nothing. With no word, an Agent call passes `effort` `medium` and the `code-review` level is `high`. The `code-review` level is never above `xhigh`: "max" gives `xhigh` there while Agent calls keep `max` (`risk.md`).
 
 Ticket forms, resolved per id in this order:
 
@@ -127,7 +127,7 @@ Step 7 applies this to the pull request, the comments and the tickets (`pr-body.
 | final reviewer | the built-in `code-review` skill for every run, explicit level at most `xhigh`, range `<merge-base>...HEAD` as a full sha, one pass, never `--comment` or `--fix` | An Agent at `opus` over a patch file, when the skill is not listed, the primary is not the session's checkout, or the diff is in an additional repository. Retried once at `sonnet` on an error. Not a swap |
 | reader | an Agent at `haiku` for a read whose result is a list or one fact, as a search for places of use is | you read |
 
-Agent calls never use a fork. Every Agent call passes `model` explicitly, and passes `effort` by the effort rule above.
+Agent calls never use a fork. Every Agent call passes `model` and `effort` explicitly.
 
 The host can finish an Agent call on another model without an error. A reply may hold the host's line that the agent switched to a model because its earlier model could not be used. If that line comes ahead of the agent's own text, the call ran on the model that line names. Log the role, the model asked for and the model named, as the line gives it, in `run.md`, and name the call in the report. The reply is judged like any other, the call is not retried for it, and later calls ask for the role's own model.
 

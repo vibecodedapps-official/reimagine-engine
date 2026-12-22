@@ -153,6 +153,8 @@ After a compaction, or whenever you cannot account for your state, stop. Before 
 | second opinion (stage 6) | a fresh `audit:adversary` in second-opinion mode | opus | per batch: relaunch on sonnet, or on opus for a second opinion already on sonnet, a swap; then stage 6 fails |
 | merger (stage 7) | `audit:merger` | sonnet | you merge, a swap; a second failure fails stage 7 |
 
+Each agent file sets its agent's `effort`. That is apart from the run's effort hint, which sets the tier.
+
 An agent fails when it returns an error, when its output file is a failed output (`common.md`, "Output contract"), or when `_test` marks it failed. Before the ladder relaunches an agent, move any output file the failed attempt left into that attempt's scratch folder as `failed-output.md` with `mv -f`. This leaves the relaunch no file at its path. A top-up that appends to a pass-one report is the exception. Its stage restores the report from the saved copy, and the relaunch appends to that. A swap changes who fills a role and never removes a stage. Record each swap in the stage entry's `swaps` list with role, scope, from, to and reason, and name it in the report. A stage fails when any of its scopes failed. A failed stage counts as satisfied for every stage that waits on it. The run goes on, records the coverage loss, and ends `partial`.
 
 ### Agent launch rules

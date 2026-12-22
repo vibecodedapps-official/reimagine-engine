@@ -23,7 +23,7 @@ const rows = (text) => text.split('\n').filter((line) => line.startsWith('| ')).
 
 test('R285: risk.md maps the effort in force to the Agent effort and the code-review level', () => {
   assert.deepEqual(rows(section(RISK, 'Step 5 level')), [
-    ['no effort word', 'none', '`high`'],
+    ['no effort word', '`medium`', '`high`'],
     ['`low`', '`low`', '`low`'],
     ['`medium`', '`medium`', '`medium`'],
     ['`high`', '`high`', '`high`'],

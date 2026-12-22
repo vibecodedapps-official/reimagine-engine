@@ -26,6 +26,12 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 
 - The plan now gives, for each name it cites as existing in the code or in a library, the search that found its definition (decision 523).
 
+## audit 0.2.2 - 2026-12-22
+
+### Changed
+
+- A change that only adds text to a ticket's formatted description or criteria is now drafted as a comment with the added sentence. The field is left as it is (decision 524).
+
 ## loop 0.3.1 - 2026-12-22
 
 ### Added

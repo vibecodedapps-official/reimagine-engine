@@ -23,10 +23,10 @@ export const RECORDED = {
   gate: [52, 17],
   guard: [4, 0],
   loop: [215, 77],
-  primer: [50, 8],
+  primer: [41, 8],
   reimagine: [6, 0],
   review: [51, 13],
-  rules: [42, 12],
+  rules: [33, 12],
 };
 
 const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;

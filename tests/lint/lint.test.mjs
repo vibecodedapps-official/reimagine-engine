@@ -691,10 +691,10 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     edit(dir, 'plugins/rules/output-styles/concise-plain.md', '\nname: Concise Plain\n', '\nname: Plain\n');
     bump(dir, 'rules');
   }, 1, ['plugins/rules/output-styles/concise-plain.md: name is not Concise Plain']);
-  negative('R43: <file>: description does not end in v4.30.', (dir) => {
-    edit(dir, 'plugins/rules/output-styles/concise-plain.md', 'procedures. v4.30.', 'procedures.');
+  negative('R43: <file>: description does not end in v4.31.', (dir) => {
+    edit(dir, 'plugins/rules/output-styles/concise-plain.md', 'procedures. v4.31.', 'procedures.');
     bump(dir, 'rules');
-  }, 1, ['plugins/rules/output-styles/concise-plain.md: description does not end in v4.30.']);
+  }, 1, ['plugins/rules/output-styles/concise-plain.md: description does not end in v4.31.']);
   negative('R43: <file>: keep-coding-instructions is not true', (dir) => {
     edit(dir, 'plugins/rules/output-styles/concise-plain.md', 'keep-coding-instructions: true', 'keep-coding-instructions: false');
     bump(dir, 'rules');
@@ -916,18 +916,18 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     bump(dir, 'rules');
   }, 2, [`${chat}: holds 2 fenced blocks, not one`, `${chat}: names no Concise Plain version`]);
   negative('R44: <file>: names Concise Plain v<x>, not v<y> as the style does', (dir) => {
-    edit(dir, chat, '(Concise Plain v4.30)', '(Concise Plain v4.16)');
+    edit(dir, chat, '(Concise Plain v4.31)', '(Concise Plain v4.16)');
     bump(dir, 'rules');
-  }, 1, [`${chat}: names Concise Plain v4.16, not v4.30 as the style does`]);
+  }, 1, [`${chat}: names Concise Plain v4.16, not v4.31 as the style does`]);
   negative('R44: <file>: names Concise Plain v<x>, not v<y> as the style does (style bumped)', (dir) => {
-    edit(dir, 'plugins/rules/output-styles/concise-plain.md', 'procedures. v4.30.', 'procedures. v4.31.');
+    edit(dir, 'plugins/rules/output-styles/concise-plain.md', 'procedures. v4.31.', 'procedures. v4.32.');
     bump(dir, 'rules');
   }, 2, [
-    'plugins/rules/output-styles/concise-plain.md: description does not end in v4.30.',
-    `${chat}: names Concise Plain v4.30, not v4.31 as the style does`,
+    'plugins/rules/output-styles/concise-plain.md: description does not end in v4.31.',
+    `${chat}: names Concise Plain v4.31, not v4.32 as the style does`,
   ]);
   negative('R44: <file>: names no Concise Plain version', (dir) => {
-    edit(dir, chat, ' (Concise Plain v4.30).', '.');
+    edit(dir, chat, ' (Concise Plain v4.31).', '.');
     bump(dir, 'rules');
   }, 1, [`${chat}: names no Concise Plain version`]);
 
@@ -968,8 +968,8 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     settle(dir, 'audit');
   }, 1, ['plugins/audit/skills/audit/SKILL.md: no ## What leaves the run section']);
   negative('R44: <file>: names no Concise Plain version (Kept line lacks it, another mention holds it)', (dir) => {
-    edit(dir, chat, ' (Concise Plain v4.30).', '.');
-    append(dir, chat, '\nSee (Concise Plain v4.30).\n');
+    edit(dir, chat, ' (Concise Plain v4.31).', '.');
+    append(dir, chat, '\nSee (Concise Plain v4.31).\n');
     bump(dir, 'rules');
   }, 1, [`${chat}: names no Concise Plain version`]);
 
@@ -1033,11 +1033,6 @@ describe('lint', { concurrency: Math.max(1, availableParallelism() - 1) }, () =>
     put(dir, 'plugins/loop/agents/x.md', '---\nname: x\ntools: [Read, NotebookEdit]\n---\nBody.\n');
     bump(dir, 'loop');
   }, 1, ['plugins/loop/agents/x.md: tools entry NotebookEdit is not one of Read, Grep, Glob, Bash, Write']);
-
-  negative('R219: <file>: tools entry <entry> is not one of WebFetch (a primer agent)', (dir) => {
-    put(dir, 'plugins/primer/agents/x.md', '---\nname: x\ntools:\n  - Read\n---\nBody.\n');
-    bump(dir, 'primer');
-  }, 1, ['plugins/primer/agents/x.md: tools entry Read is not one of WebFetch']);
 
   const merger = 'plugins/audit/agents/merger.md';
   const converge = 'plugins/audit/skills/audit/stages/7-converge.md';

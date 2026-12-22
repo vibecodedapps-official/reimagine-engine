@@ -586,7 +586,7 @@ function skillFailures(ctx) {
   const styleFm = frontmatter(style);
   if (style === null || styleFm.get('name') !== 'Concise Plain') out.push(`${STYLE}: name is not Concise Plain`);
   if (style !== null) {
-    if (!String(styleFm.get('description') ?? '').trim().endsWith('v4.30.')) out.push(`${STYLE}: description does not end in v4.30.`);
+    if (!String(styleFm.get('description') ?? '').trim().endsWith('v4.31.')) out.push(`${STYLE}: description does not end in v4.31.`);
     if (styleFm.get('keep-coding-instructions') !== 'true') out.push(`${STYLE}: keep-coding-instructions is not true`);
   }
   return out;
@@ -799,7 +799,7 @@ function lacksHostname(span) {
 function agentFailures(ctx) {
   const out = [];
   for (const file of ctx.shipped.filter((f) => /^plugins\/[^/]+\/agents\/[^/]+\.md$/.test(f))) {
-    const allowed = file.startsWith('plugins/primer/') ? ['WebFetch'] : ['Read', 'Grep', 'Glob', 'Bash', 'Write'];
+    const allowed = ['Read', 'Grep', 'Glob', 'Bash', 'Write'];
     const tools = listEntries(frontmatter(ctx.text(file)).get('tools'));
     if (!tools.length) out.push(`${file}: frontmatter lacks tools`);
     for (const t of tools) if (!allowed.includes(t)) out.push(`${file}: tools entry ${t} is not one of ${allowed.join(', ')}`);

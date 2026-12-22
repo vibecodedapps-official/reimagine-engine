@@ -4,6 +4,17 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## rules 0.3.1 - 2026-12-21
+
+### Changed
+
+- A subagent stops before an ask-first action and returns it to the session that launched it. An approval for such an action does not hold when that session passes it on (decision 512).
+- A session that builds an artifact it will revise now saves what generates it as files, with the input, before the first showing (decision 513).
+- A closed ticket now backs a claim of fixed, delivered or possible only after a read of what is still open on that topic. The session names any part still undone (decision 513).
+- The `document` skill now also loads for a slide deck or a script to be read aloud. For a presented document it settles the setting, whether the presenter can point at the screen, and the register of the script (decision 514).
+- The `document` skill keeps what the document was asked to hold as a list and checks each cut against it. A date says whether it is a commitment or a target. Its separate reader also lists figures, dates or statements that disagree (decision 514).
+- The `draft` skill no longer says it narrows the style's rule on whole drafts, since the style states that rule itself (decision 514).
+
 ## rules 0.3.0 - 2026-12-21
 
 ### Changed

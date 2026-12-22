@@ -29,6 +29,12 @@ Name a mode to force it:
 
 `/primer move` runs only when you name it. It takes a repository's tracked agent files out and leaves the repository on the `local` profile below: it restates what the files hold in the store, lists each setting, hook and MCP server for you to place in your own configuration, and removes the files in one commit, which it never pushes. The commit's message, and the text of a pull request you ask it for afterwards, say what left and nothing of where the text went. It makes no removal commit while your own `attribution` setting would add a trailer to it, unless you say the trailer may stay.
 
+`/primer refactor` also runs only when you name it. Use it when the context of a repository feels off and a plain `/primer` has not fixed it. It reads everything a session there receives: the layers or the instruction files, your own `CLAUDE.md`, the house rules and auto memory. It checks that each part arrives, is true, agrees with the others, sits in the right place and fits its cap. It writes nothing before a yes. The report opens with `primer: verdict` and one of `no action`, `fix`, `refactor` or `elsewhere`, and most runs end in `no action`. Text after the word says what feels off:
+
+```
+/primer refactor the release steps keep getting skipped
+```
+
 Add one item after the command to record it alone, such as a checklist you just ran:
 
 ```

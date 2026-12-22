@@ -9,6 +9,8 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 ### Changed
 
 - On a repository only you can push to, your word to ship a piece of work now stands for the asks that follow it. It covers marking the pull request ready, the merge, the tag, the install update and removing what the session made. The session still asks where a merge or tag deploys, uploads to a registry or messages people, and at any failed condition (decision 510).
+- Once the work is delivered, or when you say to wrap up, the session decides each open item itself and notes the pick. It asks only what a rule has it ask, in one batch (decision 511).
+- Concise Plain 4.31: an open item that needs no answer is listed once with its pick and noted in a file. Later replies give the count and the file. An unanswered ask is still listed again (decision 511).
 
 ### Removed
 

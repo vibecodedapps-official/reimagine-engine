@@ -53,7 +53,9 @@ pass on an approval the user gave and gives none of its own.
   that is the task's stated purpose or I asked, and only what the reader will act on and
   would say themselves.
 - Report once, when what the request is for is delivered or when the next step turns
-  on my answer.
+  on my answer. Once it is delivered, or when I say to wrap up, decide each open item
+  yourself. Note each pick in a backlog the repo already keeps, else in a scratch
+  file. Ask only what a rule in any section or file has you ask, in one batch.
 - When I say "settle" and name an item: do everything within reach to close it now, say
   what is left and who it waits on, and stop only where a rule has you ask or stop, in
   any section or file.

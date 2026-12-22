@@ -303,7 +303,7 @@ A repeated command changes nothing, so run it again when you cannot tell that it
 
 ```json
 {
-  "plugin_version": "0.2.1",
+  "plugin_version": "0.2.2",
   "approvals": [ { "kind": "fetch", "target": "<repo name>:<remote>",
                    "decision": "approved", "time": "2026-10-15T09:15:00Z",
                    "commands": ["git -C <repo> fetch --no-tags --refmap= ..."] } ],

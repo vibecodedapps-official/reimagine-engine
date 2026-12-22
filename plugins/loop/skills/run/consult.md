@@ -6,7 +6,7 @@ A consult is a second view on one decision, from a model other than the session'
 
 Each consult starts from the step that names this file.
 
-1. On the final plan of a floored run, before Step 3.6 or 3.7. The question is whether to build the plan as it stands or revise it first. A revision you make after it gets one Step 3 round inside the cap, as a revision of 3.7.1 does.
+1. On the final plan of a floored run, at the end of 3.7.1, or at 3.6 where a described change raised the floor (`steps/4-build.md`). The question is whether to build the plan as it stands or revise it first. A revision you make after it gets one Step 3 round inside the cap, as a revision of 3.7.1 does.
 2. At Step 4.4, 5.1, 6.5 or 7.3, on a fault that earlier attempts left. The question is the fix you intend against the other fixes you see.
 3. At Step 3.4, on a reply that upholds a blocking objection you rejected. The question is whether the objection holds.
 

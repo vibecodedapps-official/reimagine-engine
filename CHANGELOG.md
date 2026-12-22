@@ -24,6 +24,7 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 - The budget estimate now counts the calls that show a parallel slice's tests failing (decision 520).
 - Briefs now name each file that a hook or a loaded skill gives as the source of its rules (decision 520).
 - A document that a slice commits no longer holds the run's own slice names or numbering (decision 520).
+- A floored run now takes its consult before its branch is made, and where a change you describe raises the risk floor (decision 521).
 
 ## primer 0.4.0 - 2026-12-22
 

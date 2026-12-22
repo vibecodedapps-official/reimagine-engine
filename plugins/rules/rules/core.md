@@ -38,8 +38,11 @@ stops before such an action and returns it to that session.
   each path that writes the neighbor. Where the fix discards a value, run a case where
   the user means that value.
 - Scratch files go in the repo's ignored scratch directory, else the host's scratchpad,
-  else outside the repo. When done, list by exact name the files, scripts, worktrees and
-  branches you made and which are safe to delete. Delete only on my yes.
+  else outside the repo. When an artifact you build will be revised, save what generates
+  it, with its input, as files before you show the first version. A compaction or a
+  restart can clear a scripting context. When done, list by exact name the files,
+  scripts, worktrees and branches you made and which are safe to delete. Delete only on
+  my yes.
 - A credential, encoded or not, never sits in a file or in tool output. A scratch file
   is a file, and the host keeps tool output on disk in the transcript. A credential
   reaches a command through the environment or a tool's own store. To see what a secret
@@ -126,7 +129,10 @@ stops before such an action and returns it to that session.
   seen does not decide where its fix is shown. Name any check you didn't run. A claim
   about state counts only if you checked the thing itself, not an earlier read of it, and only as far as that check reached. What you read about it gets "probably", and a
   low-confidence finding is stated as unverified, not asked. A summary of the session,
-  yours or the host's, is an earlier read, not the thing itself. Before you report done
+  yours or the host's, is an earlier read, not the thing itself. A closed ticket shows
+  only what that ticket covered. Before one backs a claim that something is fixed,
+  delivered or possible, read what is still open on the same topic. Name any part still
+  undone. Before you report done
   on work that had an approved plan, read the approved plan and the change again. Where
   only a summary of the plan is left, the report says so. Check the change against each
   thing the plan promised, corrected or set aside. Report each one the change

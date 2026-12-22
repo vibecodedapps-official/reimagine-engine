@@ -9,6 +9,8 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 ### Changed
 
 - A subagent stops before an ask-first action and returns it to the session that launched it. An approval for such an action does not hold when that session passes it on (decision 512).
+- A session that builds an artifact it will revise now saves what generates it as files, with the input, before the first showing (decision 513).
+- A closed ticket now backs a claim of fixed, delivered or possible only after a read of what is still open on that topic. The session names any part still undone (decision 513).
 
 ## rules 0.3.0 - 2026-12-21
 

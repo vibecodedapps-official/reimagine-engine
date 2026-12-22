@@ -4,7 +4,7 @@
 
 A suite of eight Claude Code plugins, built on three ideas: achieve more with less; say how, not what; take work from development to production in bulk.
 
-- `rules`: one block of working rules in your `CLAUDE.md` that every session loads, covering when to ask, how to test and what done means; plus the Concise Plain output style, a refactor review, a handoff prompt skill, a check on drafts and a skill for documents other people read.
+- `rules`: one block of working rules in your `CLAUDE.md` that every session loads, covering when to ask, how to test and what done means; plus the Concise Plain output style, a handoff prompt skill, a check on drafts and a skill for documents other people read.
 - `loop`: plan, build, review and publish a bundle of tickets as one reviewed pull request per repository, resuming on the same branch when run again.
 - `audit`: a read-only, adversarial audit of finished pull requests that stops at a report, with an act step for approved items.
 - `gate`: code-review passes over a pull request, several, or a loop manifest, fixing what each pass finds until a pass finds nothing left to fix.
@@ -44,7 +44,6 @@ Each plugin works alone. After installing `rules`, run `/rules` (also reachable 
 
 ## Use
 
-- Rules refactor: run `/rules:refactor` in a repository for a read-only review of the whole tree against the house rules, grouped into bundles; on your yes it writes one ticket file per bundle and prints the `reimagine loop` line for each.
 - Handoff prompt: ask for a handoff prompt, or run `/rules:handoff-prompt`, to get a prompt that carries this session's work to a later one, from a summary or a single idea, for you to paste.
 - Draft check: a session that writes a message for someone else runs `/rules:draft`. It settles the reader before the first draft. Before it shows or publishes a version, it strikes detail that reader will not use, puts a reported result first and verifies what the draft states.
 - Document check: a session that writes or reworks a document other people will read runs `/rules:document`. It settles the reader and a length budget first, and checks each version before it shows it, with a separate reader for a new document or a cut.
@@ -53,12 +52,9 @@ Each plugin works alone. After installing `rules`, run `/rules` (also reachable 
 - Audit: say `reimagine audit PR 123 and 124 in app, tickets AB#4567 and AB#4580`, or pass the manifest a loop run wrote.
 - Gate: say `reimagine gate PR 73`, `gate this branch` or `gate the manifest <path>`, or type `/gate` followed by the same words. There are no flags.
 - primer: put `<!-- primer -->` on the first line of a repository's `CLAUDE.md`, and the drift hook checks every commit Claude Code makes there against the instruction files. Run `/primer` in a repository to set up, adopt or check its instruction files; it says which mode it runs in before it writes. When a session edits a file in another repository, primer's reach hook tells it once which instruction files it has not loaded there.
-- primer fold: run `/primer:fold` in a repository for a read-only report of where the current Claude Code documentation describes a practice or mechanism it could fold in; it writes nothing.
-- primer research: run `/primer:research` with an area or topic for a read-only review of the repository against documentation its tools' maintainers or standards bodies publish, each item with the page, the file and the change; alone it lists the areas with the publishers it would look to, as leads that are not checked and not yet sources, and fetches nothing. It writes nothing and leaves Claude Code's own documentation to fold.
 - primer park: run `/primer:park` with what a session waits for when you park it; it adds one short entry to a list on your machine, with the command that resumes the session at its model and effort level. `/primer:park list` prints the list and `/primer:park done` removes an entry.
 - Guard: `/guard add <path>` adds a repository to the list, `/guard add <path> merge` also allows merging a pull request you name there, and `/guard` alone refreshes the entries, for example after a Claude Code update (a new default line is added only if guard itself expanded the defaults); `drop`, `clear`, `list` and `status` do the rest. Nothing is written to your settings file until you reply with the exact sentence the skill asks for; any other reply, a plain yes included, writes nothing. The write then meets the session's permission mode. See `plugins/guard/README.md` for the rest.
 - Review: say `reimagine review PR 12` for a pull request someone else wrote, or type `/review:run` followed by the same words; the bare `/review` is Claude Code's own review. The run ends in drafts and posts nothing; `reimagine review PR 12, post` posts them, each comment and the vote approved by name. See `plugins/review/README.md` for the rest.
-- repo-docs is retired and left the catalog with the primer release: uninstall it with `/plugin uninstall repo-docs@reimagine-engine`, then run `/primer` in each repository it kept, and adopt converts the hub and its spokes in one run.
 
 ## Update
 
@@ -101,11 +97,11 @@ Guard leaves the copies that each change to an existing settings file made, name
 
 Terms the READMEs use, in the order of the alphabet. Each plugin's README has the detail.
 
-- Bundle: for the loop, the tickets one run ships as one reviewed pull request per repository; in a manifest, one pull request or branch of one repository with its tickets; for `/rules:refactor`, one group of findings sized for one loop run.
+- Bundle: for the loop, the tickets one run ships as one reviewed pull request per repository; in a manifest, one pull request or branch of one repository with its tickets.
 - Catalog: the file `.claude-plugin/marketplace.json`, which lists the suite's plugins and their versions.
 - Final review: the step of a loop run that reviews the whole change once more with Claude Code's `code-review`, after every slice is built and reviewed.
 - House rules: the block of working rules that `rules` writes into your `CLAUDE.md`.
-- Hub: a repository's root `CLAUDE.md`, or its root `AGENTS.md` where it keeps one, kept short by primer: what the repository is, its commands and its constraints. A spoke was a document the retired `repo-docs` had the hub point to.
+- Hub: a repository's root `CLAUDE.md`, or its root `AGENTS.md` where it keeps one, kept short by primer: what the repository is, its commands and its constraints.
 - Layer: one file of context that primer's `local` profile gives each session at its start, kept outside the repository.
 - Manifest: `audit-manifest.json`, the file a loop run writes that lists its bundles, tickets, checks and review results. The gate and the audit take it as input. Under Development the word means a plugin's `plugin.json`.
 - Reading block: the few lines a loop, gate, audit or review run prints before it does anything, saying how it read your request.

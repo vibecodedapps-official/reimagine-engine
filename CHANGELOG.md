@@ -4,6 +4,18 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## rules 0.3.0 - 2026-12-21
+
+### Removed
+
+- The `refactor` skill is retired, so `/rules:refactor` is gone (decision 509).
+
+## primer 0.3.0 - 2026-12-21
+
+### Removed
+
+- The `fold` and `research` skills and the `reader` agent are retired, so `/primer:fold` and `/primer:research` are gone (decision 509).
+
 ## loop 0.2.4 - 2026-12-16
 
 ### Changed

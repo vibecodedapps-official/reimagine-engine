@@ -6,7 +6,7 @@
 //            on SubagentStart, the layers alone; a load that stops gives its reason as one line of context
 //   reach <data dir>  the PreToolUse hook on file edits: another repository's instructions, on the session's first edit there
 //   status   the working directory's entry, profile, layers and delivery checks, and each declared copy; writes nothing
-//   measure  every mapped repository's context string as emitted; --with <file> <layer> measures a proposed layer; writes nothing
+//   measure  every mapped repository's context string as emitted; --with <file> <layer> measures a proposed layer, once each; writes nothing
 //   map      prints the map; --add, --set and --drop change it for the working directory's repository
 //   copies   each declared copy against its source's snapshot; --add <copy> <source> records one source of a copy, and
 //            --ported <copy> every source of it;
@@ -142,7 +142,7 @@ const shown = (e) => `group ${e.group}, profile ${e.profile}, ${e.remotes.length
 
 // Each layer of an entry as it is emitted: a line naming the layer and its file, the text, and a canary line holding the first
 // eight hex characters of the SHA-256 of the file's bytes, a CRLF line end read as LF so that a store git checks out either way
-// gives one string. An empty or missing layer has no text, and one whose file is no file has bad, the reason. swap gives one file other bytes.
+// gives one string. An empty or missing layer has no text, and one whose file is no file has bad, the reason. swaps gives files other bytes.
 const fileOf = (p, name, group) => (name === 'machine' ? join(p.local, 'machine.md') : name === 'machine-group' ? join(p.local, 'machine', `${group}.md`)
   : name === 'shared' ? join(p.store, 'shared.md') : join(p.store, 'groups', `${group}.md`));
 // A machine layer left in primer's own directory after config.json named another for the machine.
@@ -155,10 +155,10 @@ function apart(c, p) {
   const there = (() => { try { return places(c, other); } catch { return null; } })(), dir = there?.cfg.local ? there.local : other;
   return there && (holds(dir) || existsSync(join(dir, 'machine'))) ? `${p.cfgPath} names no machine's directory, so the machine layers that ${other} reads from ${dir} are not loaded here; name it with map --set --local` : null;
 }
-function layersOf(p, entry, swap) {
+function layersOf(p, entry, swaps = []) {
   const files = Object.fromEntries(LAYERS.map((name) => [name, fileOf(p, name, entry.group)]));
   return LAYERS.map((name) => {
-    const bad = swap?.file !== files[name] && existsSync(files[name]) && !isFile(files[name]), raw = bad ? null : swap?.file === files[name] ? swap.buf : existsSync(files[name]) ? readFileSync(files[name]) : null;
+    const swap = swaps.find((s) => s.file === files[name]), bad = !swap && existsSync(files[name]) && !isFile(files[name]), raw = bad ? null : swap ? swap.buf : existsSync(files[name]) ? readFileSync(files[name]) : null;
     const buf = raw && Buffer.from(raw.toString('utf8').replace(/\r\n/g, '\n')), body = buf ? buf.toString('utf8').replace(/\s+$/, '') : '';
     if (!body) return { name, file: files[name], ...(bad && { bad: `${files[name]} is not a file` }) };
     const canary = createHash('sha256').update(buf).digest('hex').slice(0, 8);
@@ -404,30 +404,34 @@ function delivery(c, p) {
   return [...lines, `check map: ${entry ? 'mapped' : at ? `unmapped, at the path of the entry of group ${at.group}, with none of its remotes` : root ? `unmapped, under the root ${root}` : 'unmapped, under no root'}`, `check git: answered within ${c.limit / 1000} s`];
 }
 
-const MEASURE = 'measure takes nothing, or --with <file> <layer>, the layer being shared.md, groups/<group>.md, machine.md or machine/<group>.md';
+const MEASURE = 'measure takes nothing, or --with <file> <layer> once for each layer, the layer being shared.md, groups/<group>.md, machine.md or machine/<group>.md';
 
-// Each mapped repository's context string as the loader emits it; with --with, before and after the file takes the layer's place,
+// Each mapped repository's context string as the loader emits it; with --with, before and after each file takes its layer's place,
 // and for a group's layer that no local entry holds, as a move writes one before its entry, a repository of that group's.
 function measure(c, args) {
-  const p = places(c, ownOf(c)), map = loadMap(p.map, c.home);
-  let swap;
-  if (args.length) {
-    const [flag, file, layer] = args, g = layer?.match(/^(groups|machine)\/(.+)\.md$/);
-    if (flag !== '--with' || args.length !== 3 || !(layer === 'shared.md' || layer === 'machine.md' || (g && GROUP.test(g[2])))) refuse(MEASURE);
+  const p = places(c, ownOf(c)), map = loadMap(p.map, c.home), swaps = [];
+  const asks = [];
+  for (let i = 0; i < args.length; i += 3) {
+    const [flag, file, layer] = args.slice(i, i + 3), g = layer?.match(/^(groups|machine)\/(.+)\.md$/);
+    if (flag !== '--with' || asks.some((a) => a[1] === layer) || !(layer === 'shared.md' || layer === 'machine.md' || (g && GROUP.test(g[2])))) refuse(MEASURE);
+    asks.push([file, layer, g]);
+  }
+  for (const [file, layer, g] of asks) {
     const buf = (() => { try { return readFileSync(resolve(c.cwd, file)); } catch { return refuse(`${file} cannot be read`); } })();
     const name = g ? (g[1] === 'groups' ? 'group' : 'machine-group') : layer.slice(0, -3);
-    swap = { name, file: fileOf(p, name, g?.[2]), buf, group: g?.[2] };
+    swaps.push({ layer, name, file: fileOf(p, name, g?.[2]), buf, group: g?.[2] });
   }
   const out = [`primer: the host's cap is ${CAP} characters per context string, counted as emitted`], size = (x) => x.text?.length ?? 0;
-  const hits = swap && keyOf(swap.file, c.platform).startsWith(`${keyOf(p.store, c.platform)}/`) ? ofMachine(c, p)(swap.buf.toString('utf8')).map((hit) => `check tracked: ${args[2]}:${hit}`) : [];
+  const hits = swaps.filter((s) => keyOf(s.file, c.platform).startsWith(`${keyOf(p.store, c.platform)}/`)).flatMap((s) => ofMachine(c, p)(s.buf.toString('utf8')).map((hit) => `check tracked: ${s.layer}:${hit}`));
   const line = (who, e) => {
-    const now = layersOf(p, e).map((x) => (x.bad ? refuse(x.bad) : x)), next = swap ? layersOf(p, e, swap) : now, n = joined(next).length;
-    const parts = now.map((x, i) => `${x.name} ${size(x)}${x.file === swap?.file ? ` -> ${size(next[i])}` : ''}`);
-    return `${who}: ${swap ? `${joined(now).length} -> ` : ''}${n} characters (${parts.join(', ')}), ${n > CAP ? 'over' : 'within'} the cap`;
+    const now = layersOf(p, e).map((x) => (x.bad ? refuse(x.bad) : x)), next = swaps.length ? layersOf(p, e, swaps) : now, n = joined(next).length;
+    const parts = now.map((x, i) => `${x.name} ${size(x)}${swaps.some((s) => s.file === x.file) ? ` -> ${size(next[i])}` : ''}`);
+    return `${who}: ${swaps.length ? `${joined(now).length} -> ` : ''}${n} characters (${parts.join(', ')}), ${n > CAP ? 'over' : 'within'} the cap`;
   };
   for (const e of map.repos) out.push(e.profile === 'local' ? line(`repo ${shown(e)}`, e) : `repo ${shown(e)}: no context string`);
   const at = (f) => keyOf(f, c.platform);
-  if (swap?.group && !map.repos.some((e) => e.profile === 'local' && at(fileOf(p, swap.name, e.group)) === at(swap.file))) out.push(line(`group ${swap.group}, in no local entry of the map`, { group: swap.group }));
+  const unheld = swaps.filter((s) => s.group && !map.repos.some((e) => e.profile === 'local' && at(fileOf(p, s.name, e.group)) === at(s.file)));
+  for (const group of new Set(unheld.map((s) => s.group))) out.push(line(`group ${group}, in no local entry of the map`, { group }));
   return [...out, ...hits];
 }
 

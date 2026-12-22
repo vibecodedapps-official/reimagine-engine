@@ -571,7 +571,9 @@ A repository has one of two profiles, picked once by the user on primer's first 
   docs/                documents a layer points to, read on demand
   skills/<name>/       a skill, linked by name into <config>/skills/ by primer.mjs skills --link
   ledger.jsonl         one line per feedback item
+  ledger.jsonl.lock    there only while a ledger write runs, from its read to its write
 <config>/feedback/     the dated logs the house rules have every session write, unless loaded context names a log for these entries (requirement 362)
+  .reviewed.lock       there only while the stamp is written
   .reviewed            how many entries of each log each repository's last fold-back review had before it, and that review's day (requirement 397)
 ```
 

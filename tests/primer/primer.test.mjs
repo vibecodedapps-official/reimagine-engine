@@ -869,6 +869,22 @@ describe('measure', () => {
     assert.equal(here[2], `${webLine}: ${s} -> ${s} characters (shared ${s}, group 0, machine 0, machine-group 0), within the cap`);
   });
 
+  test('--with taken once for each layer measures the layers together', () => {
+    const cfg = config(local({ repos: [...local().repos, web, site] }), { shared: SHARED, group: GROUP });
+    const s = join(cfg.store, 'shared.md').length + 98, g = join(cfg.store, 'groups', 'app.md').length + 94;
+    write(base, 'proposal.md', `${GROUP}The app group deploys from main.\n`);
+    write(base, 'less.md', 'Short.\n');
+    const r = run(['measure', '--with', 'proposal.md', 'groups/app.md', '--with', 'less.md', 'shared.md'], { extraEnv: { CLAUDE_CONFIG_DIR: cfg.dir } });
+    assert.equal(r.status, 0, r.stdout);
+    const t = join(cfg.store, 'shared.md').length + 'primer layer shared from \nShort.\nprimer canary shared 01234567'.length;
+    assert.equal(r.stdout, [head, `${app}: ${s + 2 + g} -> ${t + 2 + g + 33} characters (shared ${s} -> ${t}, group ${g} -> ${g + 33}, machine 0, machine-group 0), within the cap`,
+      `${webLine}: ${s} -> ${t} characters (shared ${s} -> ${t}, group 0, machine 0, machine-group 0), within the cap`, siteLine, ''].join('\n'));
+    const none = config(local({ repos: [] }), { shared: SHARED });
+    write(base, 'site.md', 'The site group deploys from main.\n');
+    const both = run(['measure', '--with', 'site.md', 'groups/site.md', '--with', 'site.md', 'machine/site.md'], { extraEnv: { CLAUDE_CONFIG_DIR: none.dir } }).stdout.split('\n');
+    assert.equal(both.filter((l) => l.startsWith('group site, in no local entry of the map: ')).length, 1);
+  });
+
   test('--with gives a group that no local entry of the map holds the size a repository of it would be given', () => {
     const none = config(local({ repos: [] }), { shared: SHARED });
     const s = join(none.store, 'shared.md').length + 98, g = join(none.store, 'groups', 'site.md').length + 87;
@@ -883,8 +899,8 @@ describe('measure', () => {
   });
 
   test('each form measure does not take is refused with one line', () => {
-    const forms = 'primer: measure takes nothing, or --with <file> <layer>, the layer being shared.md, groups/<group>.md, machine.md or machine/<group>.md\n';
-    for (const args of [['--with', 'x.md'], ['--with', 'x.md', 'groups/../x.md'], ['--with', 'x.md', 'machine/../x.md'], ['--with', 'x.md', 'other.md'], ['x']]) {
+    const forms = 'primer: measure takes nothing, or --with <file> <layer> once for each layer, the layer being shared.md, groups/<group>.md, machine.md or machine/<group>.md\n';
+    for (const args of [['--with', 'x.md'], ['--with', 'x.md', 'groups/../x.md'], ['--with', 'x.md', 'machine/../x.md'], ['--with', 'x.md', 'other.md'], ['x'], ['--with', 'x.md', 'shared.md', '--with', 'x.md', 'shared.md'], ['--with', 'x.md', 'shared.md', '--with']]) {
       assert.deepEqual([run(['measure', ...args]).status, run(['measure', ...args]).stdout], [1, forms], args.join(' '));
     }
     assert.equal(run(['measure', '--with', 'missing.md', 'machine.md']).stdout, 'primer: missing.md cannot be read\n');

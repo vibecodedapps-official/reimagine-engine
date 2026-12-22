@@ -91,7 +91,9 @@ Right after a review a single new entry makes no notice where its log is named f
 
 The fold-back review in `maintain` reads this repository's entries, classes each item, and checks the evidence, worth and placement of the ones this repository's context can hold; an item for the house rules or another plugin is listed by its kind with its count, unchecked. It asks once about what it would fold, hold or reject.
 
-`scripts/ledger.mjs` keeps one line per item in `ledger.jsonl` in the store, with its status and how often it was seen, so a held item that comes up again returns with its count, and a later item that matches a folded rule counts as that rule's failure where its log is dated after the day of the fold. The review ends by writing `.reviewed` in `feedback/` of the config folder, which holds the day of each repository's last review and how far it has read each log, those of the directories `review.json` names among them, so two config folders that share one plugins folder each keep their own.
+`scripts/ledger.mjs` keeps one line per item in `ledger.jsonl` in the store, with its status and how often it was seen, so a held item that comes up again returns with its count, and a later item that matches a folded rule counts as that rule's failure where its log is dated after the day of the fold. A new fold of the rule counts its failures from none and keeps the older ones as `failed earlier`.
+
+A write holds `ledger.jsonl.lock` beside the ledger, and the stamp's write holds `.reviewed.lock`, so writes made at the same time each leave their line. The review ends by writing `.reviewed` in `feedback/` of the config folder, which holds the day of each repository's last review and how far it has read each log, those of the directories `review.json` names among them, so two config folders that share one plugins folder each keep their own.
 
 `scripts/ledger.mjs --reviewed` takes `--for` with the root its `--unread` listing printed. It refuses a call made from another repository's folder, since the stamp is written for the repository of the working directory.
 
@@ -182,7 +184,7 @@ That directory belongs to one config folder:
 
 `/primer` runs `scripts/primer.mjs status`, which shows a repository's entry, each layer's file, size and canary, and the delivery checks: a context string over the host's 10,000-character cap, a repository that is unmapped under a directory the map lists, and git calls that ran past their 30-second limit each show a warning at session start. In a `local` repository the loader also gives the notice above.
 
-`scripts/primer.mjs measure` prints each mapped repository's context string as emitted against the cap, and `measure --with <file> <layer>` the size before and after a proposed layer, which `/primer` shows before it proposes an addition.
+`scripts/primer.mjs measure` prints each mapped repository's context string as emitted against the cap, and `measure --with <file> <layer>`, repeated for each layer that changes, the size before and after the proposed layers, which `/primer` shows before it proposes an addition.
 
 ### The staging check
 

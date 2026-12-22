@@ -26,6 +26,13 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 
 - The plan now gives, for each name it cites as existing in the code or in a library, the search that found its definition (decision 523).
 
+## rules 0.3.2 - 2026-12-22
+
+### Changed
+
+- The outbound check no longer reads a call that only reads. One kind is a plain `git` call of `status`, `log`, `show`, `diff`, `grep`, `blame`, `ls-files`, `rev-parse`, `rev-list` or `cat-file`, through the Bash tool. The other is a plain search with `rg`, `grep`, `egrep`, `fgrep`, `findstr` or `Select-String`. Before, such a call was denied where it held a listed string beside a word the check reads for (decision 525).
+- With `check: diff`, a plain search that quotes the push words is no longer denied (decision 525).
+
 ## audit 0.2.2 - 2026-12-22
 
 ### Changed

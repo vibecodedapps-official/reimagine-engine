@@ -4,6 +4,12 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## rules 0.3.1 - 2026-12-21
+
+### Changed
+
+- A subagent stops before an ask-first action and returns it to the session that launched it. An approval for such an action does not hold when that session passes it on (decision 512).
+
 ## rules 0.3.0 - 2026-12-21
 
 ### Changed

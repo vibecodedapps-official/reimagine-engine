@@ -2,6 +2,7 @@
 name: auditor
 description: "Stage 4 of an audit run, and the top-ups of stages 4 and 5: audits one scope and reports findings with evidence. Launched only by the audit skill."
 model: opus
+effort: medium
 tools:
   - Read
   - Grep

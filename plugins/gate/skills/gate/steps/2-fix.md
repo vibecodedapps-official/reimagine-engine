@@ -9,7 +9,7 @@ With checks, run them as Checks says before the first implementer call, recordin
 ## Groups and implementers
 
 1. Sort the fix bucket into groups so that no file is in two groups: findings on one file share a group, and a finding whose failure scenario spans several files merges the groups it touches.
-2. Each group gets one implementer: an Agent at `models.implementer`, with `model` passed explicitly, never a fork. Run groups with independent files as parallel calls in one message. When one group's files import from another's, run them one at a time. An implementer runs no checks.
+2. Each group gets one implementer: an Agent at `models.implementer`, passing `model` and `effort` `medium`, never a fork. Run groups with independent files as parallel calls in one message. When one group's files import from another's, run them one at a time. An implementer runs no checks.
 3. A call run in the background has returned when its report arrives, not at its launch line. A call that ends in a tool error, or returns past the subagent budget, is a failed call. Judge the time by the `duration_ms` of its completion notice, and by `date` when the notice carries none or has not come by the return, taken at a background call's launch line, else before the call, and at the return.
 
 ## The brief

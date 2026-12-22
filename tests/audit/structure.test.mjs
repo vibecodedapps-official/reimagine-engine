@@ -73,6 +73,13 @@ test('every place an audit file cites in another audit file exists there', () =>
   assert.ok(cited >= 70, `only ${cited} citations found`);
 });
 
+test('every agent definition names a model and an effort', () => {
+  for (const file of list('agents/')) {
+    const front = TEXT[file].match(/^---\n([^]*?)\n---\n/)[1];
+    for (const key of ['model', 'effort']) assert.match(front, new RegExp(`^${key}: \\S+$`, 'm'), `${file} names no ${key}`);
+  }
+});
+
 test('each agent that has a shell names the command list of common.md hard rule 2 before its steps', () => {
   const shells = [];
   for (const file of list('agents/')) {

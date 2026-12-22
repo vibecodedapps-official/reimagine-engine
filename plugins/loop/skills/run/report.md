@@ -75,6 +75,7 @@ State the mode: attended when any action prompted, else unattended. List the pro
 
 ### Risk
 
+- The run's size with its reason, and for a `small` run that the plan had no review.
 - The floor trigger that applied, or `none`. When an edit touched a sensitive area and did not trigger the floor, say why (an incidental edit).
 - The effort hint, the effort in force for reviewers, and the Step 5 level typed to `code-review` or passed to the stand-in as `effort`.
 - The stand-in, when Step 5 or a CI repair pass used one, with the reason (the skill not listed, a primary that is not the session's checkout, an additional repository). A stand-in pass is not a swap.
@@ -88,7 +89,7 @@ Per input: the completion status (`complete`, `partial`, `blocked` or `not start
 
 ### Decisions
 
-Each decision: the choice, the reason, and who decided: `user`, `plan confirmation`, `review` or `run`. Then the Step 5 pass and each CI repair pass, `code-review` or the stand-in, with its level, its range or patch file, and its result. A subagent's report is never cited as approval.
+Each decision: the choice, the reason, and who decided: `user`, `plan confirmation`, `review` or `run`. Then the Step 5 pass and each CI repair pass, `code-review` or the stand-in, with its level, its range or patch file, and its result. A subagent's report is never cited as approval. Then each consult with its verdict, and each skip with its reason. Give too the count of consult lines across this repository's loop records. From twenty on, one line says the user can keep, widen or drop the step.
 
 ### Findings rejected and why
 

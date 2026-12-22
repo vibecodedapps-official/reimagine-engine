@@ -97,7 +97,7 @@ A red result is a required check, a required workflow, a deferred check or an ap
 4. Commit the repair under the rules of 7.1. Judge the deploy as 7.2 says, since a repair can change what the push deploys. Read the remote head as 7.2 says (it must equal the last pushed sha). Push, and take `date` and the new sha.
 5. Return to `ci-watch.md` item 1 for the new head.
 
-At most three cycles run. A result still red after the third, or a repair the pass cannot fix, ends the run `blocked` with the pull request linked in the report and nothing further pushed. A pull request that is not OPEN, a changed base and a merge conflict end it `blocked` at once, as `ci-watch.md` says. An expired run budget ends it `blocked` with the pull request left as it is.
+At most three cycles run. When the same result is red after two cycles, read `consult.md` before the third. A result still red after the third, or a repair the pass cannot fix, ends the run `blocked` with the pull request linked in the report and nothing further pushed. A pull request that is not OPEN, a changed base and a merge conflict end it `blocked` at once, as `ci-watch.md` says. An expired run budget ends it `blocked` with the pull request left as it is.
 
 ## 7.4 Ticket comments
 

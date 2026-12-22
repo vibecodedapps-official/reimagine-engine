@@ -33,7 +33,7 @@ The `code-review` skill takes an explicit level at Step 5. The effort in force s
 
 | Effort in force | `effort` for Agent calls | `code-review` level |
 |---|---|---|
-| no effort word | none | `high` |
+| no effort word | `medium` | `high` |
 | `low` | `low` | `low` |
 | `medium` | `medium` | `medium` |
 | `high` | `high` | `high` |

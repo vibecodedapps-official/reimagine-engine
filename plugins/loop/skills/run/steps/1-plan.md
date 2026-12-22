@@ -1,6 +1,6 @@
 # Steps 1 to 3: review, plan, plan review
 
-Read this file at the start of Step 1. It holds the reviewer request (used by Step 3, and by Step 5's `opus` stand-in), Step 1, Step 2 and Steps 3.1 to 3.5. A plan-only run reads no step file after it.
+Read this file at the start of Step 1. It holds the reviewer request (used by Step 3, and by Step 5's `opus` stand-in), Step 1, Step 2 and Steps 3.1 to 3.5. Run size stands above 3.1. A plan-only run reads no step file after it.
 
 At the start of each of Steps 1, 2 and 3, run `date -u +%Y-%m-%dT%H:%M:%SZ` and copy the output. Then apply `record.md`, Reuse and resume. A reused step is not run, and its entry stays as it is. Otherwise write that step's `steps.json` entry with status `running`, the start time and its inputs, as `record.md`, steps.json, item 5, lists them. The inputs of Steps 1 and 2 are the version of each input the step takes up. The input of Step 3 is the hash of `plan.md` (`git hash-object --no-filters <file>`).
 
@@ -31,7 +31,7 @@ Each round is a fresh Agent call. From the second round on, also give the review
 
 After a `drop` answer to the credential question, the request and any patch you send carry only the redacted values.
 
-Pass the effort argument by the effort rule in SKILL.md. Pass none when the request has no effort word, and the word's level otherwise. Pass at least `high` when `risk.md` floors the run. The `opus` stand-in takes the `code-review` level of `risk.md` as its `effort` instead: `high` with no effort word and `xhigh` for "max". Take `date` before the call and again after it. Log the call before it starts (`record.md`, Files). The review budget is 30 minutes (`timeouts.review`).
+Pass the effort argument by the effort rule in SKILL.md. Pass `medium` when the request has no effort word, and the word's level otherwise. A large run with no effort word passes `high` (Run size). Pass at least `high` when `risk.md` floors the run. The `opus` stand-in takes the `code-review` level of `risk.md` as its `effort` instead: `high` with no effort word and `xhigh` for "max". Take `date` before the call and again after it. Log the call before it starts (`record.md`, Files). The review budget is 30 minutes (`timeouts.review`).
 
 On a model error (an API error such as model not found) or a tool error, retry the plan reviewer once. Retry at the `fallback-reviewer` model (`sonnet` unless `.reimagine.json` says otherwise). When that model is the reviewer's own, retry at `sonnet` instead, or at `opus` for a reviewer on `sonnet`. A retry on the same model meets the same limit. From then on the reviewer for the whole run is that model. Record the swap in `run.md` and name it in the report. A permission denial is final and is not retried. A timeout is not an error: do not swap. Nor is a reply the host finished on another model (SKILL.md, Roles and models). A call past the review budget ends the run `blocked` naming the budget, as SKILL.md Budgets and rounds says.
 
@@ -87,13 +87,39 @@ No slice owns a path that Step 0.3 found flagged in the checkout the slice edits
 
 ## Step 3: plan review
 
-3.1 Send the plan to the plan reviewer with the reviewer request above. On an existing record, send the whole plan and name this run's section as the part to review. The review log goes after that section.
+### Run size
+
+Judge the run's size first, in every run, on this run's part of the plan. Log it with its reason in `inputs.md` and in `run.md`.
+
+A run is `small` only when all of these hold:
+
+- It is the record's first run, has one repository and is not plan-only.
+- Its plan has one slice, which owns at most three files.
+- The floor found no trigger.
+- Every input is `buildable`, with no point of 1.4 and no choice of 1.5.
+- Each bug among the inputs was reproduced, or its explanation confirmed by a check, at 1.3.
+- The plan holds no contract change and no data change, as the reviewer request names them.
+- The slice's Callers list names no place of use outside the slice's files.
+
+A run is `large` when it has more than one repository, more than five open slices, or more than twenty-five files that they own. Every other run is `standard`.
+
+A small run takes no plan review. It skips 3.1 to 3.4 and writes in `plan.md`, where the review log goes, that the plan had no review and why. It asks every question a standard run asks. While the run is small, its Step 3 entry is written `skipped` wherever a step would write it `complete`. A later run then reviews the plan, since no step is reused from a `skipped` entry.
+
+In a large run with no effort word, the plan reviewer's effort is `high`. Size changes no other effort.
+
+Judge a small run again whenever its plan is revised, and at 4.5. It rises to `standard` when a guard above no longer holds, or when its slice has changed more than three files. Where a step gives a revision a Step 3 round, a run still small takes none. It goes on as after a round with no blocking objection.
+
+A run that rises takes 3.1 to 3.4 before the step it is in goes on. One that rose before 3.7 ended writes Step 3 `complete` where 3.7 does.
+
+At 4.5 the reviewer gets the diff beside the plan, and an objection you accept is fixed as a finding of 4.3. A disagreement that is the user's call ends the run `blocked` there, since the tree holds edits. Once a round ends with no blocking objection, write Step 3 `complete`.
+
+3.1 Send the plan to the plan reviewer with the reviewer request above. On an existing record, send the whole plan and name this run's section as the part to review. The review log goes after that section. Name too each earlier section whose log says it had no review.
 
 3.2 Verify each objection against the code, the blocking and the non-blocking ones. The reviewer can be wrong. Where the reply names no read of a source the request named, read that source against the plan yourself.
 
 3.3 Revise the plan for every objection you accept.
 
-3.4 Append a review log for the round to `plan.md`: each objection, whether blocking or not, accepted or rejected, and why. The round is done when the reply ends with `NO BLOCKING OBJECTIONS` and you find no blocking objection yourself. Otherwise start another round, whatever became of the objection: one you accepted and applied, or rejected, leaves a plan that no reviewer has passed. Step 3 is never written `complete`, and no build starts, after a last reply that held a blocking objection. Cap the step at three rounds.
+3.4 Append a review log for the round to `plan.md`: each objection, whether blocking or not, accepted or rejected, and why. The round is done when the reply ends with `NO BLOCKING OBJECTIONS` and you find no blocking objection yourself. Otherwise start another round, whatever became of the objection: one you accepted and applied, or rejected, leaves a plan that no reviewer has passed. Step 3 is never written `complete`, and no build starts, after a last reply that held a blocking objection. Cap the step at three rounds. When a reply upholds a blocking objection you rejected, read `consult.md` before you go on.
 
 - A disagreement that is the user's call ends the run `stopped`. The report carries the question and both positions.
 - When the cap is reached and the last reply held a blocking objection, end the run `blocked`. This holds for a blocking objection you rejected, unless it is such a disagreement. The report carries the objection and what the run did with it.

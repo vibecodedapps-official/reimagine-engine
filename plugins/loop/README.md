@@ -1,6 +1,6 @@
 # loop
 
-Plan, build, review and publish a bundle of tickets as one reviewed pull request per repository. The loop reads your tickets, writes a plan and has it reviewed, has subagents build each slice, reviews the work, runs the checks, and opens the pull request. It keeps a record keyed by branch, so running it again on the same tickets or the same branch continues where it stopped instead of starting over.
+Plan, build, review and publish a bundle of tickets as one reviewed pull request per repository. The loop reads your tickets, writes a plan and has it reviewed (a small run skips that review: one slice of at most three files and no risk, on a first run), has subagents build each slice, reviews the work, runs the checks, and opens the pull request. It keeps a record keyed by branch, so running it again on the same tickets or the same branch continues where it stopped instead of starting over.
 
 ## Install
 
@@ -24,7 +24,7 @@ Phrases the loop recognizes:
 - `plan only`: write and review the plan, change nothing in your checkout, stop.
 - `do not publish`: build and check, then print the commands that push and open the pull request.
 - `not a draft`: open the pull request ready for review. Without it the pull request opens as a draft, and the report gives `gh pr ready <n>`, the command that marks it ready; the loop never runs it.
-- `confirm the plan`: pause after the plan review and wait for a clear yes. A change you describe gets another review round and the question again while a round is left, three in all. After that the run ends `stopped` with your change as the question. Any other reply ends the run `plan-only`.
+- `confirm the plan`: pause after the plan review, or once the plan of a small run is written, and wait for a clear yes. A change you describe gets another review round and the question again while a round is left, three in all. After that the run ends `stopped` with your change as the question. Any other reply ends the run `plan-only`.
 
   The question also asks, each as a numbered question of its own, about every point your request states as settled that a ticket's own text leaves open, and about the budget where the work left does not fit it. A yes to the plan answers none of them. A blank budget field keeps the budget in force. A field you leave blank is asked again once, and a point still blank ends the run `plan-only`.
 - `continue <branch>`: resume that branch and its record. Without a ticket, a file or a description, the run takes up the record's own.
@@ -33,7 +33,7 @@ Phrases the loop recognizes:
 - `primary <path>`: work in that checkout instead of the one the session opened. It must be the root of a git checkout or a linked worktree.
 - `also edit <path>` and `also edit <path> on <branch>`: add a checkout the run may change, with its own pull request.
 - `budget <n> minutes`: set the run budget. Time spent waiting for your answer to the loop's own questions does not count; time a permission prompt waits does. A run never raises its own budget: where the reviewed plan does not fit what is left, a run with `confirm the plan` asks, and any other run ends `stopped` with the request to run again, which reuses the plan.
-- Effort words: `quick` or `low`, `medium`, `thorough` or `high`, `very thorough` or `xhigh`, `max`. They set the effort of every subagent the run starts. With no word, each subagent starts at `medium`. A word counts when it stands as its own phrase, for example after a comma (`reimagine loop #12, thorough`). Work that touches auth, permissions, schemas, row-level security, data access or a public API is always reviewed at `high` or above. The final review runs Claude Code's `code-review` at the word's level, `high` without a word, and never above `xhigh`, so `max` reviews at `xhigh`.
+- Effort words: `quick` or `low`, `medium`, `thorough` or `high`, `very thorough` or `xhigh`, `max`. They set the effort of every subagent the run starts. With no word, each subagent starts at `medium`, and the plan reviewer of a large run at `high`. A word counts when it stands as its own phrase, for example after a comma (`reimagine loop #12, thorough`). Work that touches auth, permissions, schemas, row-level security, data access or a public API is always reviewed at `high` or above. The final review runs Claude Code's `code-review` at the word's level, `high` without a word, and never above `xhigh`, so `max` reviews at `xhigh`.
 
 Ticket forms:
 

@@ -9,6 +9,8 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 ### Changed
 
 - With no effort word, each subagent the run starts now gets `medium` effort. A floored run still raises its reviewers to `high`, and the stand-in review keeps the review's level (decision 515).
+- A small run now has no plan review, and the report says so. It is a first run with one slice of at most three files, among other limits (decision 516).
+- With no effort word, the plan reviewer of a large run now gets `high` effort (decision 516).
 
 ## gate 0.2.1 - 2026-12-22
 

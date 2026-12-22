@@ -226,7 +226,7 @@ Invoking by name approves branch, commit, push, one pull request per repository,
 |---|---|---|
 | orchestrator, judge, slice reviewer | the session model | none; the run stops |
 | implementer | Agent `sonnet`, one per slice, parallel for disjoint slices | none; a tool error ends `blocked` after the snapshot restore |
-| plan reviewer | fresh Agent `opus`, read and report only | once, on a model or tool error, at the `fallback-reviewer` model, or, when that is the reviewer's own model, at `sonnet`, or at `opus` for a reviewer on `sonnet`; stays swapped |
+| plan reviewer | fresh Agent `opus`, read and report only; none in a small run | once, on a model or tool error, at the `fallback-reviewer` model, or, when that is the reviewer's own model, at `sonnet`, or at `opus` for a reviewer on `sonnet`; stays swapped |
 | final reviewer | built-in `code-review` skill, explicit level at most `xhigh`, `<merge-base>...HEAD` as a full sha, one pass | Agent `opus` over a patch file, once, when the skill is not listed, the primary is not the session's checkout, or the diff is in an additional repository |
 | reader | Agent `haiku` for a read whose result is a list or one fact | the orchestrator reads |
 
@@ -251,14 +251,14 @@ Every key is optional; the values shown are the defaults, except `checks`, `base
 
 ### Budgets, rounds, risk
 
-Per-call budgets in minutes: subagent 20, review 30, check 15, CI 45. One default run budget of 240 minutes, overridden by "budget <n> minutes", then `timeouts.run`, then a session instruction; a run never raises it, and a final plan whose estimate does not fit it is asked about at the plan confirmation, where the user's answer can set it, or ends the run `stopped`. `date -u +%Y-%m-%dT%H:%M:%SZ` runs at enumerated points only and its output is copied, never computed. Question waits are excluded; a wait on the host's permission prompt for a tool call counts. Every step is capped at three rounds except step 5, which is one pass. The risk floor (auth, permission, schema or migration, row-level security, data access path, public API) raises reviewer effort to at least `high` and never falls. With no effort word an Agent call of the loop or the gate passes `effort` `medium`, the stand-in reviews excepted (decision 515). The effort hint maps to the `effort` argument of Agent calls and to the level typed to `code-review`, which is never above `xhigh` ("max" gives `xhigh` there, decision 122), and cannot lower a floored run.
+Per-call budgets in minutes: subagent 20, review 30, check 15, CI 45. One default run budget of 240 minutes, overridden by "budget <n> minutes", then `timeouts.run`, then a session instruction; a run never raises it, and a final plan whose estimate does not fit it is asked about at the plan confirmation, where the user's answer can set it, or ends the run `stopped`. `date -u +%Y-%m-%dT%H:%M:%SZ` runs at enumerated points only and its output is copied, never computed. Question waits are excluded; a wait on the host's permission prompt for a tool call counts. Every step is capped at three rounds except step 5, which is one pass. The risk floor (auth, permission, schema or migration, row-level security, data access path, public API) raises reviewer effort to at least `high` and never falls. With no effort word an Agent call of the loop or the gate passes `effort` `medium`, the stand-in reviews and the plan reviewer of a large run excepted (decisions 515 and 516). The effort hint maps to the `effort` argument of Agent calls and to the level typed to `code-review`, which is never above `xhigh` ("max" gives `xhigh` there, decision 122), and cannot lower a floored run.
 
 ### Steps
 
 0. Preflight: echo, primary checkout, host, input guard, instruction files and ask-first rules, `.reimagine.json`, credential scan, a first discovery of the checks where no `checks` key names them, permission statement, base branch, base commit and start commit, continue checks, open pull requests, clean tree, flagged files, record directory, prompts seen.
 1. Review and verify the inputs, each ticket's comments included; repository gate; claims; drift; buildable status; risk floor.
 2. Plan: `plan.md` with slices, and for a change it copies, what was fixed in that change since.
-3. Plan review by the fresh reviewer, up to three rounds; plan-only stop; optional confirmation; then branch, baseline, dependencies.
+3. Run size; plan review by the fresh reviewer, up to three rounds, which a small run skips (decision 516); plan-only stop; optional confirmation; then branch, baseline, dependencies.
 4. Build: implementers per slice, slice checks, orchestrator slice review, one more implementer call for each parallel slice that added a test, to show it failing, re-evaluation.
 5. Final review: integrate, one `code-review` pass over the whole diff from the merge-base, triage into fix, defer and reject, the fix bucket applied once through the implementers, no second pass.
 6. Checks: discovery, baseline matching, reuse of 5.1; on a non-GitHub host, the body file and the `prepared` end.

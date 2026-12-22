@@ -89,7 +89,7 @@ Per input: the completion status (`complete`, `partial`, `blocked` or `not start
 
 ### Decisions
 
-Each decision: the choice, the reason, and who decided: `user`, `plan confirmation`, `review` or `run`. Then the Step 5 pass and each CI repair pass, `code-review` or the stand-in, with its level, its range or patch file, and its result. A subagent's report is never cited as approval.
+Each decision: the choice, the reason, and who decided: `user`, `plan confirmation`, `review` or `run`. Then the Step 5 pass and each CI repair pass, `code-review` or the stand-in, with its level, its range or patch file, and its result. A subagent's report is never cited as approval. Then each consult with its verdict, and each skip with its reason. Give too the count of consult lines across this repository's loop records. From twenty on, one line says the user can keep, widen or drop the step.
 
 ### Findings rejected and why
 

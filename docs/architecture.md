@@ -185,6 +185,7 @@ The style holds what shapes every reply; `skills/draft/SKILL.md` holds what appl
 plugins/loop/
   .claude-plugin/plugin.json
   LICENSE  README.md
+  agents/consult.md                a second view on one decision
   skills/run/SKILL.md              /loop:run; core: reading, approval scope, roles, budgets, states, record
   skills/run/steps/0-preflight.md
   skills/run/steps/1-plan.md       steps 1 to 3
@@ -199,6 +200,7 @@ plugins/loop/
   skills/run/tickets.md            open items, ticket text and records, one backend per tracker
   skills/run/report.md
   skills/run/handoff.md
+  skills/run/consult.md            when to consult, the cap and the skips
 ```
 
 The skill is named `run`, so it answers as `/loop:run`; the bare `/loop` is the host's bundled interval skill. Its description: "Plan, build, review and publish a bundle of tickets as one reviewed pull request per repository, resuming on the same branch when run again. Use when the user says "reimagine loop", or "run the loop" with ticket ids, issue or pull request references, a file, or a description of the work to ship." There is no separate command.
@@ -229,6 +231,7 @@ Invoking by name approves branch, commit, push, one pull request per repository,
 | plan reviewer | fresh Agent `opus`, read and report only; none in a small run | once, on a model or tool error, at the `fallback-reviewer` model, or, when that is the reviewer's own model, at `sonnet`, or at `opus` for a reviewer on `sonnet`; stays swapped |
 | final reviewer | built-in `code-review` skill, explicit level at most `xhigh`, `<merge-base>...HEAD` as a full sha, one pass | Agent `opus` over a patch file, once, when the skill is not listed, the primary is not the session's checkout, or the diff is in an additional repository |
 | reader | Agent `haiku` for a read whose result is a list or one fact | the orchestrator reads |
+| consult | `loop:consult` at `fable`, effort `high`, on a floored plan, a fault earlier fixes left or an upheld objection; two a run (decision 517) | none, and it is skipped |
 
 A reply that holds the host's line that an agent switched to a model because its earlier model could not be used is logged in `run.md` with the role, the model asked for and the model named, and is named in the report; it is no error and changes no later call (decision 414).
 
@@ -251,7 +254,7 @@ Every key is optional; the values shown are the defaults, except `checks`, `base
 
 ### Budgets, rounds, risk
 
-Per-call budgets in minutes: subagent 20, review 30, check 15, CI 45. One default run budget of 240 minutes, overridden by "budget <n> minutes", then `timeouts.run`, then a session instruction; a run never raises it, and a final plan whose estimate does not fit it is asked about at the plan confirmation, where the user's answer can set it, or ends the run `stopped`. `date -u +%Y-%m-%dT%H:%M:%SZ` runs at enumerated points only and its output is copied, never computed. Question waits are excluded; a wait on the host's permission prompt for a tool call counts. Every step is capped at three rounds except step 5, which is one pass. The risk floor (auth, permission, schema or migration, row-level security, data access path, public API) raises reviewer effort to at least `high` and never falls. With no effort word an Agent call of the loop or the gate passes `effort` `medium`, the stand-in reviews and the plan reviewer of a large run excepted (decisions 515 and 516). The effort hint maps to the `effort` argument of Agent calls and to the level typed to `code-review`, which is never above `xhigh` ("max" gives `xhigh` there, decision 122), and cannot lower a floored run.
+Per-call budgets in minutes: subagent 20, review 30, check 15, CI 45. One default run budget of 240 minutes, overridden by "budget <n> minutes", then `timeouts.run`, then a session instruction; a run never raises it, and a final plan whose estimate does not fit it is asked about at the plan confirmation, where the user's answer can set it, or ends the run `stopped`. `date -u +%Y-%m-%dT%H:%M:%SZ` runs at enumerated points only and its output is copied, never computed. Question waits are excluded; a wait on the host's permission prompt for a tool call counts. Every step is capped at three rounds except step 5, which is one pass. The risk floor (auth, permission, schema or migration, row-level security, data access path, public API) raises reviewer effort to at least `high` and never falls. With no effort word an Agent call of the loop or the gate passes `effort` `medium`, the stand-in reviews, the consult and the plan reviewer of a large run excepted (decisions 515 to 517). The effort hint maps to the `effort` argument of Agent calls and to the level typed to `code-review`, which is never above `xhigh` ("max" gives `xhigh` there, decision 122), and cannot lower a floored run.
 
 ### Steps
 

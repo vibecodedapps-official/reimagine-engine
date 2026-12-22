@@ -119,7 +119,7 @@ At 4.5 the reviewer gets the diff beside the plan, and an objection you accept i
 
 3.3 Revise the plan for every objection you accept.
 
-3.4 Append a review log for the round to `plan.md`: each objection, whether blocking or not, accepted or rejected, and why. The round is done when the reply ends with `NO BLOCKING OBJECTIONS` and you find no blocking objection yourself. Otherwise start another round, whatever became of the objection: one you accepted and applied, or rejected, leaves a plan that no reviewer has passed. Step 3 is never written `complete`, and no build starts, after a last reply that held a blocking objection. Cap the step at three rounds.
+3.4 Append a review log for the round to `plan.md`: each objection, whether blocking or not, accepted or rejected, and why. The round is done when the reply ends with `NO BLOCKING OBJECTIONS` and you find no blocking objection yourself. Otherwise start another round, whatever became of the objection: one you accepted and applied, or rejected, leaves a plan that no reviewer has passed. Step 3 is never written `complete`, and no build starts, after a last reply that held a blocking objection. Cap the step at three rounds. When a reply upholds a blocking objection you rejected, read `consult.md` before you go on.
 
 - A disagreement that is the user's call ends the run `stopped`. The report carries the question and both positions.
 - When the cap is reached and the last reply held a blocking objection, end the run `blocked`. This holds for a blocking objection you rejected, unless it is such a disagreement. The report carries the objection and what the run did with it.

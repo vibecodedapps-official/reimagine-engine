@@ -26,6 +26,7 @@ All names are relative to the record directory. Copy the times in every file fro
 | `pre-<n>.status`, `pre-<n>.patch`, `pre-<n>.hashes` | Before every implementer or fix call, and before a question from Step 3.7 on | `git status`, a patch and file hashes of the checkout, for comparing the checkout after each call and after a reply, and for restoring it. `<n>` is one more than the highest number among the record's `pre-*.status` files, or 1 when there is none. That makes it unique across checkouts and runs |
 | `post-<n>.status`, `post-<n>.hashes` | When an implementer or fix call returns | `git status` and file hashes of the checkout as the call left it, for comparing the checkout after a late notification for that call. `<n>` is the call's own `pre-<n>` number |
 | `diff.patch`, `diff-<slug>.patch` | Before a review that reads a patch | The review patch of the primary checkout, and of an additional repository named by `<slug>` |
+| `consult-<k>.patch`, `consult-<k>.txt` | Before a consult | The diff and the failing output a consult reads (`consult.md`), with `<k>` numbered as that file says |
 | `pr-body.md`, `pr-body-<slug>.md` | Step 7.2, or the end of Step 6 on `other` | The pull request body, and the body for an additional repository |
 | `comment-<n>.md` | Step 7, or the end of Step 6 on an Azure DevOps remote | The text of the pull request comment, one per comment. On an Azure DevOps remote, the full body to post as the first comment. `<n>` is one more than the highest number among the record's `comment-*.md` files, or 1 when there is none |
 | `ticket-<id-slug>.md` | Step 7.4 | The comment text for one source ticket |
@@ -43,7 +44,7 @@ One refused shell call ends no run `blocked` (SKILL.md, Approval scope, rule 3).
 
 No run rewrites a file a prior run wrote, except `steps.json`, `plan.md`, `inputs.md` and `run.md` (the last three appended). Also excepted and rewritten are `report.md`, `handoff.md`, `audit-manifest.json`, the exports and the files under `scratch/`.
 
-The counters keep `pre-<n>` (which `post-<n>` shares with its call), `comment-<n>` and `text-<k>` apart. The other per-run files (`diff*.patch`, `pr-body*.md`, `ticket-*.md`, `record-*.md`, `item-*.md`) take a run suffix from run 2 on. The suffix is `-run<n>` before the extension, with `<n>` the run's number, as in `diff-run2.patch`, `pr-body-run2.md`, `pr-body-app-infra-run2.md`, `ticket-68-run2.md` and `item-2-record-run2.md`. Within one run, a later write of the same file replaces it.
+The counters keep `pre-<n>` (which `post-<n>` shares with its call), `consult-<k>`, `comment-<n>` and `text-<k>` apart. The other per-run files (`diff*.patch`, `pr-body*.md`, `ticket-*.md`, `record-*.md`, `item-*.md`) take a run suffix from run 2 on. The suffix is `-run<n>` before the extension, with `<n>` the run's number, as in `diff-run2.patch`, `pr-body-run2.md`, `pr-body-app-infra-run2.md`, `ticket-68-run2.md` and `item-2-record-run2.md`. Within one run, a later write of the same file replaces it.
 
 `run.md` holds, per run:
 

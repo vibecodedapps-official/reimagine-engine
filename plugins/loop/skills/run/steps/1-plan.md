@@ -18,11 +18,12 @@ Give the reviewer:
 - The absolute paths of the files to read: `inputs.md` and `plan.md`. For a diff review add the acceptance criteria from `plan.md`, and either the absolute path of a patch file (used when the primary is not the session's checkout, or the diff is in an additional repository) or the instruction to run `git diff <merge-base>` after new files are marked with `git add -N` (when Step 0, Primary checkout, item 2 uses the `git -C` and `cd` forms, the instruction is to run `git -C "<checkout>" diff <merge-base>` and to read each path it prints against `<checkout>`). Never send an empty diff to review.
 - The absolute paths of the instruction files and the conventions quoted, as SKILL.md, Roles and models, says. The reviewer can then hold the change to them.
 - The meaning of blocking, as SKILL.md defines it under Blocking. A change is blocking when it would ship wrong behavior, break an acceptance criterion, or violate a repository rule.
-- For every contract change in the plan (an API, schema, file format or spec that other code reads), the ask to name the code that reads it and confirm the shapes match.
+- For every contract change in the plan (an API, schema, file format or spec that other code reads), the ask to name the code that reads it and confirm the shapes match. The ask covers each test repository that an instruction source gives for that code. The request gives the path of its checkout, or says that none is on disk.
 - For each name a slice changes, under Callers (Step 2) or not, the ask to find a place of use the plan lacks. For each place left as it is, the ask to say whether it still holds.
 - For a plan review, the ask to confirm that each name, file and line an open slice of the plan cites is there as cited.
 - For a plan review, the ask to confirm from the code each statement of how a test behaves without the change it guards.
 - For every data change in the plan, the ask to confirm that each read-only companion of it, such as a listing kept as its rollback record, reads the same rows the write touches.
+- For a plan review, the ask to name every writer of each column or key the change reads, and the form each writes. This holds for a data change, a changed query and a changed comparison.
 - For a plan review, for each bug the plan fixes, the ask to name the path from the cause the plan gives to the failure, and to mark the fix blocking where the plan shows none or calls the cause assumed or unverified, unless the plan holds the user's decision at the plan confirmation to build on the stated cause (1.5).
 - For a plan review, for each input's stated effect, the ask to name any effect of the planned change that the statement leaves out and any stated effect the plan would not produce. A diff review does not get this ask.
 - The reply shape: a numbered list of objections ranked by impact. Each is marked `blocking` or `non-blocking` with a confidence of `high`, `medium` or `low` and a one-line reason. The reply names each instruction source it read. When there are no blocking objections, the reply ends with the line `NO BLOCKING OBJECTIONS`.
@@ -73,6 +74,8 @@ Write `plan.md`. For each input: scope, acceptance criteria, buildable status an
 
 The plan's checks are those of Step 6.1 (`steps/4-build.md`). With a `checks` key, use its commands alone and name a CI job that no configured check covers as deferred to CI, not added as a check.
 
+A defect that stands in code a slice rewrites belongs to that slice, where its fix stays in the plan's files and fits the budget. Code a slice rewrites is each function or statement whose lines it changes, and a file it replaces whole. The plan names the defect, the fix and its test. Where the right behavior is the user's call, the slice keeps the behavior. The choice is then an open item, a decision for the user (`tickets.md`).
+
 The effect of an input's change is what changes for the people who use the product, and for whatever already exists and depends on the changed behavior, such as stored data and work that runs with no person asking for it. Where no one would notice the change, say so, and name the input the work serves or say that it stands alone. An effect the change must not have, such as stored records left as they are, is part of the statement and adds no acceptance criterion. One the ticket itself states stays a criterion. No input is refused, ranked or labeled for its statement, no list is ordered by it, and the statement changes no buildable status. The order of work follows the work's dependencies.
 
 On an existing record, leave the sections of `plan.md` as they are. Append a section `## Run <n> slices`. It holds the open inputs' scope, criteria, buildable status and effect, their slices, and what the parts across inputs gain from them. A prior run's open slice stays in its own section and is built in this run. A slice name is never used twice in one record.
@@ -99,6 +102,7 @@ A run is `small` only when all of these hold:
 - Every input is `buildable`, with no point of 1.4 and no choice of 1.5.
 - Each bug among the inputs was reproduced, or its explanation confirmed by a check, at 1.3.
 - The plan holds no contract change and no data change, as the reviewer request names them.
+- Neither the plan nor its slice fixes a defect that no input names.
 - The slice's Callers list names no place of use outside the slice's files.
 
 A run is `large` when it has more than one repository, more than five open slices, or more than twenty-five files that they own. Every other run is `standard`.
@@ -113,7 +117,7 @@ A run that rises takes 3.1 to 3.4 before the step it is in goes on. One that ros
 
 At 4.5 the reviewer gets the diff beside the plan, and an objection you accept is fixed as a finding of 4.3. A disagreement that is the user's call ends the run `blocked` there, since the tree holds edits. Once a round ends with no blocking objection, write Step 3 `complete`.
 
-3.1 Send the plan to the plan reviewer with the reviewer request above. On an existing record, send the whole plan and name this run's section as the part to review. The review log goes after that section. Name too each earlier section whose log says it had no review.
+3.1 Send the plan to the plan reviewer with the reviewer request above. On an existing record, send the whole plan and name this run's section as the part to review. The review log goes after that section. Name too each earlier section whose log says it had no review. Before each round's call, write its request to the record as `review-request-<n>.md` (`record.md`, Files), and log its name in `run.md`. On an existing record, find the last run whose section of `run.md` logs a request. Read the first request it logged, and keep the focus it gave.
 
 3.2 Verify each objection against the code, the blocking and the non-blocking ones. The reviewer can be wrong. Where the reply names no read of a source the request named, read that source against the plan yourself.
 
@@ -123,6 +127,7 @@ At 4.5 the reviewer gets the diff beside the plan, and an objection you accept i
 
 - A disagreement that is the user's call ends the run `stopped`. The report carries the question and both positions.
 - When the cap is reached and the last reply held a blocking objection, end the run `blocked`. This holds for a blocking objection you rejected, unless it is such a disagreement. The report carries the objection and what the run did with it.
+- One exception: where you accepted and applied every blocking objection of that last reply, one confirming round runs past the cap, once in a run. Its request adds the ask to confirm that each applied objection is met and that applying it broke nothing the plan states. A blocking objection in its reply, or one you find yourself, ends the run `blocked`.
 - Open non-blocking objections are listed in `plan.md`.
 
 3.5 A plan-only run stops here. Write Step 3 `complete`, print the absolute path of `plan.md` and a summary of the plan, and end `plan-only`. Run nothing else: no branch, no checks, no comments, nothing published, and nothing in the working tree changes.

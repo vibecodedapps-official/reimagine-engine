@@ -6,6 +6,10 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 
 ## rules 0.3.0 - 2026-12-21
 
+### Changed
+
+- On a repository only you can push to, your word to ship a piece of work now stands for the asks that follow it. It covers marking the pull request ready, the merge, the tag, the install update and removing what the session made. The session still asks where a merge or tag deploys, uploads to a registry or messages people, and at any failed condition (decision 510).
+
 ### Removed
 
 - The `refactor` skill is retired, so `/rules:refactor` is gone (decision 509).

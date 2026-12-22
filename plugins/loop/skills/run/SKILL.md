@@ -52,6 +52,7 @@ Recognized phrases:
 - "primary <path>": name the primary checkout, a git toplevel or a linked worktree, in place of the session's repository.
 - "also edit <path>" and "also edit <path> on <branch>": add a writable checkout.
 - "budget <n> minutes": set the run budget.
+- "check timeout <n> minutes": set the check budget, over `timeouts.check`.
 - Effort words.
 
 Effort words set these efforts: "quick" or "low" gives `low`. "medium" gives `medium`. "thorough" or "high" gives `high`. "very thorough" or "xhigh" gives `xhigh`. "max" gives `max`. A word counts only as a whole phrase of the request, alone or with "effort" before or after it ("thorough", "effort high", "high effort"). A phrase is the text between commas, semicolons, periods or the ends of the request. Set the trigger phrase and the ticket ids aside first. "reimagine loop #12, thorough" and "reimagine loop #12 thorough" give `high`. "quick fix for #12" and "fix the low disk space warning" give nothing. With no word, an Agent call passes `effort` `medium` unless its step names another, and the `code-review` level is `high`.
@@ -134,7 +135,7 @@ The host can finish an Agent call on another model without an error. A reply may
 
 `.reimagine.json` `models` never changes the risk floor or the Step 5 role.
 
-The rules of each role, and the briefs and reply shapes each Agent call carries, are in the step files. Every brief or request the run sends to an agent names by path each instruction source the session loaded that bears on its question. These are the user's and the repository's instruction files and the context files of Step 1.1. They are also `.reimagine.json` for its `instructions` entries where it holds any, and each file a context loader names as its source. It quotes a convention the session holds from no file, such as a table the user gave in the request. An agent knows only its brief and what the host loads for it. Each also has the agent name in its reply every call that was refused to it, and not send such a call again or work around it (Approval scope, rule 3). Each names the output it allows: for an implementer the files of its slice and its reply, and for an agent that reads and reports its reply alone, which gives its findings and offers no edit. An agent writes no other file with its own tools, what a check it runs writes not being its write. A log entry that a rule loaded for it asks of it goes in its reply. Each also says that a command which needs an account or a profile of the user's uses the one in force, switches to no other and reads no other's identity. The `code-review` skill takes no request text, so such a convention, and each `instructions` entry, is applied to its findings at triage.
+The rules of each role, and the briefs and reply shapes each Agent call carries, are in the step files. Every brief or request the run sends to an agent names by path each instruction source the session loaded that bears on its question. These are the user's and the repository's instruction files and the context files of Step 1.1. They are also `.reimagine.json` for its `instructions` entries where it holds any. So is each file that a hook or a loaded skill names as its rules' source. It quotes a convention the session holds from no file, such as a table the user gave in the request. An agent knows only its brief and what the host loads for it. Each also has the agent name in its reply every call that was refused to it, and not send such a call again or work around it (Approval scope, rule 3). Each names the output it allows: for an implementer the files of its slice and its reply, and for an agent that reads and reports its reply alone, which gives its findings and offers no edit. An agent writes no other file with its own tools, what a check it runs writes not being its write. A log entry that a rule loaded for it asks of it goes in its reply. Each also says that a command which needs an account or a profile of the user's uses the one in force, switches to no other and reads no other's identity. The `code-review` skill takes no request text, so such a convention, and each `instructions` entry, is applied to its findings at triage.
 
 ## Budgets and rounds
 
@@ -144,7 +145,7 @@ Where a tool takes a timeout, pass the budget. The Bash foreground cap is 10 min
 
 Time comes only from `date -u +%Y-%m-%dT%H:%M:%SZ`, run at the start of Step 0 and of each step, before and after each timed call or batch, after each push returns, at the terminal state, and just before and after each question. Copy the output. Never write a time from memory or arithmetic. Before Step 0.5 nothing is written, so hold the times in memory and copy them into `run.md` when Step 0.5 creates it. Elapsed time is the difference of recorded times minus question waits, which are outside the run budget. A wait on the host's permission prompt for a tool call is part of that call and counts against the budget.
 
-Round cap: no step repeats more than three times. A round is one pass by the stage's reviewer plus the fixes it leads to. The orchestrator's single fix after the Step 4 cap is not a round. Step 5 has one pass per run and no round (`steps/4-build.md`, Step 5). Each CI repair cycle gets one Step 5 pass and one full Step 6 run, and cycles are capped at three.
+Round cap: no step repeats more than three times. A round is one pass by the stage's reviewer plus the fixes it leads to. The orchestrator's single fix after the Step 4 cap is not a round. Step 3's confirming round stands outside the cap (`steps/1-plan.md`, 3.4). Step 5 has one pass per run and no round (`steps/4-build.md`, Step 5). Each CI repair cycle gets one Step 5 pass and one full Step 6 run, and cycles are capped at three.
 
 ## Terminal states
 
@@ -195,7 +196,7 @@ One mechanic serves every question the run asks: credentials, repository adoptio
 ```
 
 - `commit`: with `true`, the run commits a snapshot of the plan and report as `record.md`, Commit snapshot, says.
-- `checks`: the commands Step 6 runs. With a `checks` key those commands are the ones run. Step 6.1 still reads the manifests and the CI jobs. It names each CI job no configured check covers as deferred to CI in `run.md` and the report.
+- `checks`: the commands Step 6 runs, in place of the ones it would find (`steps/4-build.md`, 6.1).
 - `timeouts`: per-call budgets in minutes (`subagent`, `review`, `check`, `ci`) and the run budget (`run`).
 - `models`: the subagent model for each role, one of `sonnet`, `opus`, `haiku`, `fable`.
 - `base`: the base branch Step 0.2 fetches, which the review's merge-base and the pull request use. Without it, the remote's default branch. "base <branch>" in the request wins over the key.

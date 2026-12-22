@@ -4,6 +4,27 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## loop 0.3.1 - 2026-12-22
+
+### Added
+
+- `check timeout <n> minutes` in the request sets how long each check may run. A run that ends `blocked` on that time gives the request to run again (decision 520).
+- The plan reviewer now names who writes each column or key that a change reads, and in what form (decision 520).
+- The search for tests of a behavior the change removes now covers a test repository your instruction files name, where it is on disk. A stale test there is listed before merging (decision 520).
+- Each plan review request is kept in the record, so a later run keeps its focus (decision 520).
+
+### Changed
+
+- A numbered question at the plan confirmation may now show the run's pick, marked as a recommendation. `<k>: as recommended` takes it, and an answer that is a question is asked again once (decision 519).
+- When the third plan review round finds a gap and the run applies it, one confirming round now runs. Before, the run ended `blocked` there (decision 519).
+- A defect already in code that a slice rewrites is now fixed by the run, with a test, and named in the pull request. Where the right behavior is your call, the code keeps it and the report puts it to you (decision 519).
+
+### Fixed
+
+- The budget estimate now counts the calls that show a parallel slice's tests failing (decision 520).
+- Briefs now name each file that a hook or a loaded skill gives as the source of its rules (decision 520).
+- A document that a slice commits no longer holds the run's own slice names or numbering (decision 520).
+
 ## primer 0.4.0 - 2026-12-22
 
 ### Added

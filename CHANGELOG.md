@@ -20,6 +20,12 @@ One changelog for the suite. Each plugin releases on its own line, newest first.
 - The ledger's `--place` takes a place as its own listing prints it. It refuses a path that names two different files (decision 522).
 - `/primer refactor` sends each of its script calls as a command of its own (decision 522).
 
+## loop 0.3.2 - 2026-12-22
+
+### Changed
+
+- The plan now gives, for each name it cites as existing in the code or in a library, the search that found its definition (decision 523).
+
 ## loop 0.3.1 - 2026-12-22
 
 ### Added

@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const DIR = new URL('../../plugins/primer/skills/primer/', import.meta.url);
 const read = (url) => readFileSync(url, 'utf8').replace(/\r\n/g, '\n');
-const FILES = Object.fromEntries(['SKILL.md', 'adopt.md', 'init.md', 'local.md', 'move.md', 'placement.md', 'shapes.md'].map((name) => [name, read(new URL(name, DIR))]));
+const FILES = Object.fromEntries(['SKILL.md', 'adopt.md', 'init.md', 'local.md', 'move.md', 'placement.md', 'refactor.md', 'shapes.md'].map((name) => [name, read(new URL(name, DIR))]));
 const SKILL = FILES['SKILL.md'];
 const SHAPES = FILES['shapes.md'];
 const PLACEMENT = FILES['placement.md'];
@@ -21,8 +21,8 @@ function lineCount(text) {
   return newlines + (text.endsWith('\n') ? 0 : 1);
 }
 
-test('R237: the skill directory holds SKILL.md, adopt.md, init.md, local.md, move.md, placement.md and shapes.md only', () => {
-  assert.deepEqual(readdirSync(DIR).sort(), ['SKILL.md', 'adopt.md', 'init.md', 'local.md', 'move.md', 'placement.md', 'shapes.md']);
+test('R237: the skill directory holds SKILL.md, adopt.md, init.md, local.md, move.md, placement.md, refactor.md and shapes.md only', () => {
+  assert.deepEqual(readdirSync(DIR).sort(), ['SKILL.md', 'adopt.md', 'init.md', 'local.md', 'move.md', 'placement.md', 'refactor.md', 'shapes.md']);
 });
 
 test('R245: the frontmatter names the skill, leaves its start to the command, and grants read-only tools', () => {
@@ -61,10 +61,10 @@ test('R245: the frontmatter names the skill, leaves its start to the command, an
   ]);
 });
 
-test('R245: the mode line the skill gives is the one the eval grader matches, for each of the four modes', () => {
+test('R245: the mode line the skill gives is the one the eval grader matches, for each of the five modes', () => {
   const form = /`primer: mode <([^>`]+)> \(<[^>`]+>\)`/.exec(SKILL);
   assert.ok(form, 'SKILL.md gives no mode line form');
-  assert.deepEqual(form[1].split('|'), ['init', 'adopt', 'maintain', 'move']);
+  assert.deepEqual(form[1].split('|'), ['init', 'adopt', 'maintain', 'move', 'refactor']);
   const grader = read(new URL('../evals/primer/mode-line/graders/mode-line.md', import.meta.url));
   const pattern = /^pattern: '(.*)'$/m.exec(grader)?.[1];
   assert.ok(pattern, 'the grader holds no pattern');
@@ -77,7 +77,7 @@ test('R247: the skill names --no-verify only to bar it', () => {
   for (const l of lines) assert.match(l, /[Nn]ever [^.]*--no-verify/, l);
 });
 
-test('R246, R390: the bans whose loss lets a run write where it must not stand in the skill files', () => {
+test('R246, R390, R447: the bans whose loss lets a run write where it must not stand in the skill files', () => {
   const skillLines = SKILL.split('\n');
   assert.ok(skillLines.some((l) => l.includes('forced `init`') && /never writes over [^.]*`CLAUDE\.md`[^.]*`AGENTS\.md`/.test(l)), 'SKILL.md does not bar a forced init over an existing CLAUDE.md or AGENTS.md');
   const never = skillLines.find((l) => l.startsWith('- Never edit '));
@@ -89,6 +89,12 @@ test('R246, R390: the bans whose loss lets a run write where it must not stand i
   assert.ok(FILES['move.md'].split('\n').some((l) => l.includes('`attribution`') && l.includes('make no removal commit until')), 'move.md does not bar the removal commit while a trailer would be added');
   assert.ok(FILES['move.md'].split('\n').some((l) => l.includes('removal commit') && l.includes('Never push it')), 'move.md does not bar a push of the removal commit');
   assert.ok(FILES['move.md'].split('\n').some((l) => l.includes('removal commit') && l.includes('or says where the text went, who keeps it or that it is still used') && l.includes("a pull request's title and body hold to the same")), 'move.md does not hold the removal\'s message and a later pull request to what left');
+  const refactorLines = FILES['refactor.md'].split('\n');
+  assert.ok(refactorLines.some((l) => /Before a yes [^.]*writes no file, no stamp and no ledger line[^.]*marks no feedback entry read[^.]*changes no map/.test(l)), 'refactor.md does not bar a write before the yes');
+  assert.ok(refactorLines.some((l) => /never writes auto memory or the review stamp, before a yes or after it/.test(l)), 'refactor.md does not bar a write to auto memory or of the review stamp');
+  assert.ok(refactorLines.some((l) => l.includes('A yes to a `refactor` verdict allows the plan alone') && l.includes('write only on the yes to the plan')), 'refactor.md does not hold the writes of a reorganization to the yes on its plan');
+  assert.ok(refactorLines.some((l) => l.includes('the ledger script') && /Never run [^.]*`--reviewed`/.test(l)), 'refactor.md does not bar marking feedback entries read');
+  assert.ok(SKILL.split('\n').some((l) => l.startsWith('- `refactor` runs only when the command names it') && l.includes('writes nothing before a yes')), 'SKILL.md does not hold refactor to a named run that writes nothing before a yes');
 });
 
 test('every script command the skill files show names a script that exists, a verb it takes and options it reads', () => {
@@ -166,7 +172,7 @@ test('R237: every skill file SKILL.md names exists', () => {
   for (const m of SKILL.matchAll(/`([^`\n]+)`/g)) {
     if (/^[A-Za-z0-9_.-]+\.md$/.test(m[1]) && !host.has(m[1])) named.add(m[1]);
   }
-  assert.deepEqual([...named].sort(), ['adopt.md', 'init.md', 'local.md', 'move.md', 'placement.md', 'shapes.md']);
+  assert.deepEqual([...named].sort(), ['adopt.md', 'init.md', 'local.md', 'move.md', 'placement.md', 'refactor.md', 'shapes.md']);
   for (const name of named) assert.ok(existsSync(new URL(name, DIR)), `${name} exists`);
 });
 

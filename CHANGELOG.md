@@ -4,6 +4,14 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## primer 0.4.0 - 2026-12-22
+
+### Added
+
+- `/primer refactor` reads everything a session in a repository receives and says whether it is off. It runs only when you name it, and it writes nothing before your yes (decision 518).
+- Its report gives each finding with its file, line and confidence, then one verdict: `no action`, `fix`, `refactor` or `elsewhere`. Most runs end in `no action`.
+- The notes listing of a review now gives the lines and bytes of `MEMORY.md`.
+
 ## loop 0.3.0 - 2026-12-22
 
 ### Changed

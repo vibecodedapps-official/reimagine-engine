@@ -6,7 +6,8 @@
 //                                        marks the entries read for this repository, in <config>/feedback/.reviewed: every entry of every log, or with
 //                                        the through: values of an --unread listing each named log up to its count, the others staying as they were;
 //                                        <root> is the for: line of that listing, and a working directory in another repository is refused
-//   --notes <memory directory>           lists the notes MEMORY.md names there but those review.json has this repository skip
+//   --notes <memory directory>           gives the lines and bytes of MEMORY.md there, then lists the notes it names but those
+//                                        review.json has this repository skip
 //   --add <log> <gap>                    a new open item, seen once in <log>: a file of <config>/feedback/ by its name, or a
 //                                        file under a directory review.json names by its path
 //   --seen <id> <log>                    another log states the item's gap: a held item opens again, a folded one counts a failure where the
@@ -24,6 +25,8 @@ import { pathToFileURL } from 'node:url';
 import { Refusal, feedbackOf, held, homed, isDir, keyOf, logsIn, notesOf, ownOf, places, refuse, repoOf, reviewOf, tilde, writeAtomic } from './primer.mjs';
 
 const STATUSES = ['open', 'folded', 'rejected', 'held', 'superseded'];
+// A file's size as the host counts a memory index: its lines, a last one with no newline counted, and its bytes.
+const sized = (path) => { try { const bytes = readFileSync(path), text = bytes.toString('utf8'); return `${text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0)} lines, ${bytes.length} bytes`; } catch { return 'not found'; } };
 const FORMS = 'ledger takes nothing, --unread, --reviewed --for <root> [<log>=<count> ...], --notes <memory directory>, --add <log> <gap>, --seen <id> <log>, --worked <id> <log>, or --set <id> <status> '
   + 'with --place <file> [--commit <sha>] for folded and --by <id> for superseded';
 
@@ -77,7 +80,7 @@ export function main(argv, { env = process.env, platform = process.platform, hom
   if (op === '--notes' && args.length === 1) {
     const repo = repoOf(c, cwd) ?? refuse(`${cwd} is in no git work tree`), rv = reviewOf(c, p, repo.root), dir = resolve(cwd, tilde(args[0], home));
     const all = isDir(dir) ? notesOf(dir, rv.skip) : refuse(`${dir} is no directory`), read = all.filter((x) => !rv.skip.includes(x.name.toLowerCase())), gone = rv.skip.filter((s) => !all.some((x) => x.name.toLowerCase() === s));
-    return [`notes: ${dir}`, ...read.map((x) => `${x.name} ${x.type ?? '?'} ${x.modified ?? '?'}`), `read: ${read.length} notes, ${all.length - read.length} left out${all.length > read.length ? ` by ${rv.path}` : ''}`,
+    return [`notes: ${dir}`, `index: MEMORY.md, ${sized(join(dir, 'MEMORY.md'))}`, ...read.map((x) => `${x.name} ${x.type ?? '?'} ${x.modified ?? '?'}`), `read: ${read.length} notes, ${all.length - read.length} left out${all.length > read.length ? ` by ${rv.path}` : ''}`,
       ...(gone.length ? [`left out and not listed in MEMORY.md: ${gone.length}`] : [])];
   }
   const item = (id) => items.find((x) => x.id === id) ?? refuse(`the ledger holds no item ${id}`);

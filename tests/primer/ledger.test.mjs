@@ -291,9 +291,10 @@ describe('ledger', () => {
     assert.equal(counts(stamp), `${key}\t0\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n${key}\t1\t${slash(join(home, '2026-11-21.md'))}\n${key}\t1\t${deep}\n`);
     assert.deepEqual(at('--unread'), [0, `feedback: ${logs}, ${more}, ${home}\nfor: ${slash(dir)}\nunread: 0 for this repository, 0 for another or none\n`]);
     const memory = join(base, 'memory-kit'), note = (type) => `---\nname: x\nmetadata:\n  type: ${type}\n  modified: 2026-11-0${type.length}T00:00:00.000Z\n---\n\nText.\n`;
-    write(memory, 'MEMORY.md', '- [A](a.md) - one\n- [B](b.md) - two\n  * [C](c.md) - three\n- [Out](../out.md) - four\n1. **[None](none.md)** - five\n');
+    const index = '- [A](a.md) - one\n- [B](b.md) - two\n  * [C](c.md) - three\n- [Out](../out.md) - four\n1. **[None](none.md)** - five\n';
+    write(memory, 'MEMORY.md', index);
     for (const [name, type] of [['a', 'feedback'], ['b', 'project'], ['c', 'user']]) write(memory, `${name}.md`, note(type));
-    assert.deepEqual(at('--notes', memory), [0, `notes: ${memory}\na.md feedback 2026-11-08T00:00:00.000Z\nc.md user 2026-11-04T00:00:00.000Z\nnone.md ? ?\nread: 3 notes, 1 left out by ${review}\nleft out and not listed in MEMORY.md: 1\n`]);
+    assert.deepEqual(at('--notes', memory), [0, `notes: ${memory}\nindex: MEMORY.md, 5 lines, ${Buffer.byteLength(index)} bytes\na.md feedback 2026-11-08T00:00:00.000Z\nc.md user 2026-11-04T00:00:00.000Z\nnone.md ? ?\nread: 3 notes, 1 left out by ${review}\nleft out and not listed in MEMORY.md: 1\n`]);
     rmSync(review);
     assert.deepEqual(at('--notes', memory).slice(0, 1).concat(at('--notes', memory)[1].split('\n').slice(-2)), [0, 'read: 4 notes, 0 left out', '']);
     assert.deepEqual(at('--notes', join(base, 'no-memory')), [1, `primer: ${join(base, 'no-memory')} is no directory\n`]);

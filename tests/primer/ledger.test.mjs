@@ -433,13 +433,14 @@ describe('ledger', () => {
 
   test('a lock another write holds refuses the write by its name, and an old one is taken over', () => {
     const cfg = config(), lock = `${cfg.ledger}.lock`;
-    const add = () => main(['--add', '2026-11-01.md', 'One.'], { env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, home: env.HOME, cwd: base, wait: 200 });
+    const add = (wait = 200) => main(['--add', '2026-11-01.md', 'One.'], { env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, home: env.HOME, cwd: base, wait });
     writeFileSync(lock, 'another\n');
     assert.throws(add, { message: `${lock} is still held by another ledger write, so nothing was written; delete it if no ledger script is running` });
     assert.deepEqual([existsSync(cfg.ledger), readFileSync(lock, 'utf8')], [false, 'another\n']);
     const old = new Date(Date.now() - 3600_000);
     utimesSync(lock, old, old);
-    assert.equal(add()[0], `primer: wrote ${cfg.ledger}`);
+    // The takeover gets the script's own wait: on a loaded machine the delete of the old lock can outlast 200 ms.
+    assert.equal(add(10000)[0], `primer: wrote ${cfg.ledger}`);
     assert.deepEqual([lines(cfg).length, existsSync(lock)], [1, false]);
   });
 

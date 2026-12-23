@@ -2,6 +2,8 @@
 
 <!-- Reader: a person deciding whether to install the suite, and a user of it. They come to see what each plugin does, how to install, update and remove it, and what its terms mean. Cap: at most 2,600 words, and no paragraph, list item or table row over 120. -->
 
+**This repository is frozen.** It receives no further changes. Its plugins still install from here, at their last versions.
+
 A suite of eight Claude Code plugins, built on three ideas: achieve more with less; say how, not what; take work from development to production in bulk.
 
 - `rules`: one block of working rules in your `CLAUDE.md` that every session loads, covering when to ask, how to test and what done means; plus the Concise Plain output style, a handoff prompt skill, a check on drafts and a skill for documents other people read.

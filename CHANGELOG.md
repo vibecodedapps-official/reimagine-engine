@@ -4,6 +4,41 @@
 
 One changelog for the suite. Each plugin releases on its own line, newest first. An entry says what the release changes for you. A release before 2026-12-11 also says why, at more length.
 
+## primer 0.4.1 - 2026-12-22
+
+### Added
+
+- `measure` takes `--with <file> <layer>` once for each layer that changes, and prints each size with all of them in place (decision 522).
+
+### Changed
+
+- A new fold of a rule counts its failures from none. The listing gives the older ones as `failed earlier` (decision 522).
+
+### Fixed
+
+- Two ledger writes at the same time no longer lose a line, and two review stamps no longer lose one. A write waits for the other, and where it cannot it writes nothing and says so (decision 522).
+- The ledger's `--place` takes a place as its own listing prints it. It refuses a path that names two different files (decision 522).
+- `/primer refactor` sends each of its script calls as a command of its own (decision 522).
+
+## loop 0.3.2 - 2026-12-22
+
+### Changed
+
+- The plan now gives, for each name it cites as existing in the code or in a library, the search that found its definition (decision 523).
+
+## rules 0.3.2 - 2026-12-22
+
+### Changed
+
+- The outbound check no longer reads a call that only reads. One kind is a plain `git` call of `status`, `log`, `show`, `diff`, `grep`, `blame`, `ls-files`, `rev-parse`, `rev-list` or `cat-file`, through the Bash tool. The other is a plain search with `rg`, `grep`, `egrep`, `fgrep`, `findstr` or `Select-String`. Before, such a call was denied where it held a listed string beside a word the check reads for (decision 525).
+- With `check: diff`, a plain search that quotes the push words is no longer denied (decision 525).
+
+## audit 0.2.2 - 2026-12-22
+
+### Changed
+
+- A change that only adds text to a ticket's formatted description or criteria is now drafted as a comment with the added sentence. The field is left as it is (decision 524).
+
 ## loop 0.3.1 - 2026-12-22
 
 ### Added

@@ -16,15 +16,24 @@
 //   --set <id> <status> [--place <file> [--commit <sha>]] [--by <id>]
 //                                        open, held or rejected; folded at a place, with its commit when git tracks a place
 //                                        outside the repository that holds the store or the machine's directory;
-//                                        superseded by another item
+//                                        superseded by another item. A place is also taken as the listing prints it, and one
+//                                        that names a file both from the working directory and in the store is refused. A fold
+//                                        moves the failures counted so far to the item's earlier ones
+// --add, --seen, --worked and --set hold <store>/ledger.jsonl.lock from the read of the ledger to its write, and --reviewed
+// holds <config>/feedback/.reviewed.lock from the read of the stamp to its write.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Refusal, feedbackOf, held, homed, isDir, keyOf, logsIn, notesOf, ownOf, places, refuse, repoOf, reviewOf, tilde, writeAtomic } from './primer.mjs';
 
 const STATUSES = ['open', 'folded', 'rejected', 'held', 'superseded'];
+const WRITES = ['--add', '--seen', '--worked', '--set'];
+// A write waits this long for the lock, and takes over a lock older than STALE, whose writer is taken to have died.
+const WAIT = 10000, STALE = 30000;
+// How long a read or a delete of the lock is tried again, as where another process has the file open on Windows.
+const RETRY = 2000;
 // A file's size as the host counts a memory index: its lines, a last one with no newline counted, and its bytes.
 const sized = (path) => { try { const bytes = readFileSync(path), text = bytes.toString('utf8'); return `${text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0)} lines, ${bytes.length} bytes`; } catch { return 'not found'; } };
 const FORMS = 'ledger takes nothing, --unread, --reviewed --for <root> [<log>=<count> ...], --notes <memory directory>, --add <log> <gap>, --seen <id> <log>, --worked <id> <log>, or --set <id> <status> '
@@ -34,25 +43,85 @@ function load(path) {
   if (!existsSync(path)) return [];
   const items = readFileSync(path, 'utf8').split('\n').filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } });
   const ok = items.every((x) => x && /^L\d+$/.test(x.id) && typeof x.gap === 'string' && STATUSES.includes(x.status) && Number.isInteger(x.seen)
-    && ['logs', 'failed', 'worked'].every((k) => Array.isArray(x[k]) && x[k].every((v) => typeof v === 'string')));
+    && ['logs', 'failed', 'worked', ...(x.past === undefined ? [] : ['past'])].every((k) => Array.isArray(x[k]) && x[k].every((v) => typeof v === 'string')));
   return ok ? items : refuse(`${path} is not a primer ledger`);
 }
 
+// Makes the lock file with an exclusive create. Returns two calls: held, whether the file is still this run's, and release.
+function lock(path, { wait, retry, files, platform }) {
+  const file = `${path}.lock`, mine = `${process.pid} ${Math.random()}\n`, end = Date.now() + wait;
+  const age = (f) => { try { return Date.now() - statSync(f).mtimeMs; } catch { return 0; } };
+  // Removes a file left by a writer that died. A call that fails, as on a file another run is removing, is tried again in the loop.
+  const drop = (f) => { try { rmSync(f, { force: true }); } catch {} };
+  const pause = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 + Math.random() * 30);
+  // The directories this call makes, the deepest first. release removes them, and rmdir takes only an empty one.
+  const made = []; for (let d = dirname(file); !existsSync(d) && d !== dirname(d); d = dirname(d)) made.push(d);
+  let code;
+  for (;;) {
+    mkdirSync(dirname(file), { recursive: true });
+    try { files.writeFileSync(file, mine, { flag: 'wx' }); break; } catch (e) {
+      code = e.code;
+      // Windows answers EPERM or EACCES for a file another run has just removed. ENOENT: a refused run removed the directory.
+      if (!['EEXIST', 'ENOENT'].includes(code) && !(platform === 'win32' && ['EPERM', 'EACCES'].includes(code))) refuse(`could not make ${file} (${code}), so nothing was written`);
+    }
+    if (age(file) > STALE) {
+      // One run at a time takes a lock over, and looks at its age again, so none removes a lock another has just made.
+      const take = `${file}.take`;
+      try {
+        writeFileSync(take, mine, { flag: 'wx' });
+        try { if (age(file) > STALE) drop(file); } finally { drop(take); }
+      } catch { if (age(take) > STALE) drop(take); }
+    }
+    // With no lock file at the deadline, the last error is the reason: the folder cannot be written.
+    if (Date.now() >= end) {
+      refuse(code !== 'EEXIST' && !existsSync(file) ? `could not make ${file} (${code}), so nothing was written`
+        : `${file} is still held by another ledger write, so nothing was written; delete it if no ledger script is running`);
+    }
+    pause();
+  }
+  const owned = () => files.readFileSync(file, 'utf8') === mine;
+  const held = () => {
+    for (const until = Date.now() + retry; ; pause()) {
+      try { return owned(); } catch (e) {
+        if (e.code === 'ENOENT') return false;
+        if (Date.now() >= until) refuse(`could not read ${file} (${e.code}), so nothing was written`);
+      }
+    }
+  };
+  // Never throws, since it runs after a good write too. Each try looks again at whose the file is.
+  const release = () => {
+    for (const until = Date.now() + retry; ; pause()) {
+      try { if (owned()) files.rmSync(file, { force: true }); break; } catch (e) { if (e.code === 'ENOENT' || Date.now() >= until) break; }
+    }
+    try { made.forEach((d) => rmdirSync(d)); } catch {}
+  };
+  return { file, held, release };
+}
+
 const shown = (x, day) => `${x.id} ${x.status}${x.status === 'folded' ? `${day && x.at ? ` ${x.at}` : ''} in ${x.place}${x.commit ? ` at ${x.commit.slice(0, 12)}` : ''}` : ''}`
-  + `${x.status === 'superseded' ? ` by ${x.by}` : ''}, seen ${x.seen}${x.failed.length ? `, failed ${x.failed.length}` : ''}`
+  + `${x.status === 'superseded' ? ` by ${x.by}` : ''}, seen ${x.seen}${x.failed.length ? `, failed ${x.failed.length}` : ''}${x.past?.length ? `, failed earlier ${x.past.length}` : ''}`
   + `${x.worked.length ? `, worked ${x.worked.length}` : ''}: ${x.gap} (${x.logs.join(', ')})`;
 
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 
 // Returns the output lines; a refusal throws.
-export function main(argv, { env = process.env, platform = process.platform, home = homedir(), cwd = process.cwd(), now = new Date() } = {}) {
-  const today = (sep) => [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join(sep);
-  const c = { env, platform, home }, p = places(c, ownOf(c)), path = join(p.store, 'ledger.jsonl'), items = load(path);
-  const [op, ...args] = argv, logs = join(dirname(ownOf(c)), 'feedback');
+export function main(argv, { env = process.env, platform = process.platform, home = homedir(), cwd = process.cwd(), now = new Date(), wait = WAIT, retry = RETRY, files = { readFileSync, writeFileSync, rmSync } } = {}) {
+  const c = { env, platform, home }, p = places(c, ownOf(c)), path = join(p.store, 'ledger.jsonl'), locks = [];
+  const hold = (f) => { const l = lock(f, { wait, retry, files, platform }); locks.push(l); return l; };
+  try { return act(argv, { c, p, path, cwd, now, hold, writing: WRITES.includes(argv[0]) ? hold(path) : null }); } finally { for (const l of locks) l.release(); }
+}
+
+// A write goes ahead only while its lock is still this run's.
+const sure = (l) => { if (!l.held()) refuse(`${l.file} was taken over by another ledger write, so nothing was written`); };
+
+function act(argv, { c, p, path, cwd, now, hold, writing }) {
+  const { home, platform } = c, today = (sep) => [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join(sep);
+  const items = load(path), [op, ...args] = argv, logs = join(dirname(ownOf(c)), 'feedback');
   // The listing gives a fold's day, which a later log is judged against.
   if (op === undefined) return [`ledger: ${path}`, ...(items.length ? items.map((x) => shown(x, true)) : ['no items'])];
   if ((op === '--unread' && !args.length) || op === '--reviewed') {
-    const repo = repoOf(c, cwd) ?? refuse(`${cwd} is in no git work tree`), more = reviewOf(c, p, repo.root).logs, fb = feedbackOf(dirname(ownOf(c)), repo, more);
+    const repo = repoOf(c, cwd) ?? refuse(`${cwd} is in no git work tree`), more = reviewOf(c, p, repo.root).logs, read = () => feedbackOf(dirname(ownOf(c)), repo, more);
+    let fb = read();
     if (op === '--unread') {
       const own = fb.logs.flatMap((l) => l.unread.filter((e) => e.own).map((e) => `${l.name} entry ${e.n}: ${e.heading}`));
       // A through: line is the count a later --reviewed takes for its log, so an entry written after this listing stays unread.
@@ -65,6 +134,9 @@ export function main(argv, { env = process.env, platform = process.platform, hom
     if (keyOf(resolve(cwd, tilde(root, home)), platform) !== keyOf(repo.root, platform)) refuse(`the working directory is in ${repo.root}, and the listing was for ${root}; run --reviewed from there`);
     if (!fb.logs.length) return [`primer: ${logs} holds no log; nothing was written`];
     if (isDir(fb.stamp)) refuse(`${fb.stamp} is a directory, so the stamp cannot be written`);
+    // Another repository's review writes the same file, so the stamp is read again under its lock.
+    const stamping = hold(fb.stamp);
+    fb = read();
     const given = new Map(counts.map((a) => {
       const i = a.lastIndexOf('='), l = fb.logs.find((x) => x.name === a.slice(0, i)), n = a.slice(i + 1);
       return l && /^[0-9]+$/.test(n) && Number(n) <= l.total ? [l.name, Number(n)] : refuse(`${a} is no through: value of the present --unread listing`);
@@ -73,6 +145,7 @@ export function main(argv, { env = process.env, platform = process.platform, hom
     const upTo = (l) => (counts.length ? Math.max(given.get(l.name) ?? 0, l.total - l.unread.length) : l.total), marked = fb.logs.flatMap((l) => l.unread.filter((e) => e.n <= upTo(l)));
     const mine = marked.filter((e) => e.own).length, later = fb.logs.reduce((n, l) => n + l.total - upTo(l), 0);
     // The .day line holds the day of this review, which the notice's allowance for the reviewing session's own entry reads.
+    sure(stamping);
     writeAtomic(fb.stamp, [...fb.others, ...fb.logs.map((l) => [fb.key, upTo(l), l.name]), [fb.key, today(''), '.day']].map((f) => `${f.join('\t')}\n`).join(''));
     return [`primer: wrote ${fb.stamp}`, `reviewed: ${fb.logs.length} logs through ${counts.length ? 'the entries listed' : 'their last entries'}, for ${repo.root}; marked read: ${mine} for this repository, ${marked.length - mine} for another or none`
       + `${later ? `; left unread: ${later}` : ''}`];
@@ -128,6 +201,8 @@ export function main(argv, { env = process.env, platform = process.platform, hom
     }
     const allowed = status === 'folded' ? ['--place', '--commit'] : status === 'superseded' ? ['--by'] : [];
     if (Object.keys(o).some((k) => !allowed.includes(k)) || (status === 'folded' && !o['--place']) || (status === 'superseded' && !o['--by'])) refuse(FORMS);
+    // A new fold is a new rule: the failures of the one before it stay, apart from its count, for a rule that failed again after a fix.
+    if (status === 'folded' && x.failed.length) Object.assign(x, { past: [...(x.past ?? []), ...x.failed], failed: [] });
     Object.assign(x, { status, place: null, commit: null, by: null });
     delete x.at;
     if (status === 'superseded') {
@@ -140,8 +215,14 @@ export function main(argv, { env = process.env, platform = process.platform, hom
       x.by = to.id;
     }
     if (status === 'folded') {
-      const place = resolve(cwd, o['--place']);
-      if (!statSync(place, { throwIfNoEntry: false })?.isFile()) refuse(`${place} is not a file`);
+      // The path from the working directory, or a path the listing prints: under <config>/, or relative to the store. Where the
+      // two readings name two files, neither is taken.
+      const given = o['--place'], file = (f) => !!statSync(f, { throwIfNoEntry: false })?.isFile();
+      const near = given.startsWith('<config>/') ? join(dirname(p.own), given.slice(9)) : resolve(cwd, tilde(given, home));
+      const stored = resolve(p.store, given), one = (f) => keyOf(realpathSync.native(f), c.platform);
+      if (file(near) && file(stored) && one(near) !== one(stored)) refuse(`${given} names two files, ${near} and ${stored}; give the full path of the one you mean`);
+      const place = !file(near) && file(stored) ? stored : near;
+      if (!file(place)) refuse(`${place} is not a file`);
       const tracked = git(dirname(place), 'ls-files', '--error-unmatch', '--', place).status === 0, k = (f) => keyOf(f, c.platform);
       // A run makes no commit in a repository that holds the store or the machine's directory, so a fold into a file of one may have none.
       // Worktrees of one repository share its common directory, and a nested repository or a submodule has its own.
@@ -155,6 +236,7 @@ export function main(argv, { env = process.env, platform = process.platform, hom
       Object.assign(x, { place: held(c, p, place), commit: sha ? sha.stdout.trim() : null, at: today('-') });
     }
   } else refuse(FORMS);
+  sure(writing);
   writeAtomic(path, items.map((y) => JSON.stringify(y)).join('\n') + '\n');
   return [`primer: wrote ${path}`, `${sign} ${shown(x)}`];
 }

@@ -12,14 +12,14 @@ In a `shared` repository the context is the hub, the nested files, the rules and
 
 ## The pass
 
-Run the six checks in this order. Report a check that could not run as not checked, with its reason.
+Run the six checks in this order. Report a check that could not run as not checked, with its reason. Run each pre-approved script call as a command of its own. The host can refuse calls chained in one command.
 
 1. Delivered. Compare the canary of each layer `status` lists with the canary lines this session received at its start. Give each delivery check `status` prints. A layer `status` gives as missing or empty has no file, and that is no finding. A canary that differs can mean the layer changed after the session started, so say that a new session settles it. A `shared` repository has no canary, and delivery there is not checked.
 2. True. Run the checks of Maintain step 2, as `local.md` applies them to the layers and the store's skills. Run no other step of Maintain and no fold-back review.
 3. Consistent. Find each fact with two homes that disagree. The homes are the layers and the documents they point to. They are also the user's own `CLAUDE.md` and `rules/`, the house rules where a file holds them, and auto memory. Open a note of auto memory only as `SKILL.md` allows. This check takes the contradictions that Maintain step 2 only reports. The finding sits in the home the files show to be wrong. Where no file shows it, the choice is a proposal that quotes both homes, with its own yes.
 4. Placed. Read `placement.md` for where each piece belongs. Find a line every session loads that few tasks need, and a procedure in a layer. Find a fact the code already shows, and a dated fact past its day.
 5. Measured. Take each size from a run, never from an estimate. `measure` gives each repository's string against the hook's cap of 10,000 characters. `shapes.md` gives the caps of a hub, a nested file, a rule and a skill. The `index:` line of the notes listing of Maintain step 3 gives the lines and bytes of `MEMORY.md`. The host loads its first 200 lines or 25KB.
-6. Missed. The ledger script, run with nothing after it, lists each item with its status, its counts and its logs. A folded item is a failure only where its line counts one. That line must also name a log dated after its fold's day. Where only a log with no day could be the failure, give it as a note. Count the open, held and rejected items, and make none a finding. The unread listing of the Fold-back review gives the feedback entries no review has read. Count those, name `/primer` and open no log, since they are the review's to fold.
+6. Missed. The ledger script, run with nothing after it, lists each item with its status, its counts and its logs. A folded item is a failure only where its line counts one as `failed`. That line must also name a log dated after its fold's day. A `failed earlier` count is from before its last fold and is none here. Where only a log with no day could be the failure, give it as a note. Count the open, held and rejected items, and make none a finding. The unread listing of the Fold-back review gives the feedback entries no review has read. Count those, name `/primer` and open no log, since they are the review's to fold.
 
 ## Findings
 
@@ -39,7 +39,7 @@ The report opens with one line, exactly `primer: verdict <no action|fix|refactor
 
 - `no action` is the default. It stands whenever no finding is high or medium.
 - `fix` covers the named items and nothing else.
-- `refactor` is a reorganization, and it needs one of three causes, each in files primer writes. A cap is passed, and the cuts Proposals lists do not bring the file under it. One fact has three or more homes that disagree. A rule failed again after a fix: its line counts two or more failures, one of them by the test of check 6.
+- `refactor` is a reorganization, and it needs one of three causes, each in files primer writes. A cap is passed, and the cuts Proposals lists do not bring the file under it. One fact has three or more homes that disagree. A rule failed again after a fix: its line counts two or more failures, `failed earlier` ones included. One of them passes the test of check 6.
 - `elsewhere` means the cause is not the context. It names the place: the loader, a hook to propose, the house rules, or another owner. A finding on auto memory ends here, since primer never writes it.
 
 The line names `refactor` where a cause for it exists. Else it names `fix` where a high or medium finding sits in a file primer writes. Else it names `elsewhere` where every such finding is another owner's. Under any verdict the report lists another owner's findings with their place.
@@ -61,6 +61,6 @@ A yes to a `fix` plan allows its writes. A yes to a `refactor` verdict allows th
 1. A plan takes the form of Plans, with the first line `primer: refactor plan`. It names each file it writes and each ledger record it makes. A move is a whole file. A sentence that changes file is a rewrite, cut from one file and added to the other in one commit.
 2. In a `local` repository a plan has no moves and no commits, as `local.md` says. It writes files and deletes none.
 3. A false statement of fact is corrected, as Maintain corrects it. Every other sentence of the user's is cut or moved whole, never written again in new words. A change to what a rule asks is a proposal with its own yes. A procedure that becomes a skill takes the skill shape of `shapes.md`, and the plan shows its full text.
-4. A plan gives each size as measured now. It counts an addition to a hub, a nested file, a rule or a skill against its cap, as Proposals says. Only a layer's measure waits for the yes, since `measure --with` reads a file. After the yes and before the first write, run it for each layer the plan changes, as `local.md` says. Add up the changes for each repository's string. Where a string would end over the cap and larger than it is now, write nothing and say so.
+4. A plan gives each size as measured now. It counts an addition to a hub, a nested file, a rule or a skill against its cap, as Proposals says. Only a layer's measure waits for the yes, since `measure --with` reads a file. After the yes and before the first write, run it as `local.md` says, with every layer the plan changes. Where a string would end over the cap and larger than it is now, write nothing and say so.
 5. After the writes, run `status` and `measure` again. The report gives each size before and after, and each canary `status` now prints.
 6. Record a fix that answers a ledger item as step 6 of the Fold-back review records a fold. Never run the ledger script with `--reviewed`: this run marks no entry read.

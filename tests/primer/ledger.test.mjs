@@ -2,11 +2,13 @@
 // and a store, and holds each form's output and the ledger file to literals. A store under git shows a fold's commit.
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { main } from '../../plugins/primer/scripts/ledger.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../../plugins/primer/scripts/ledger.mjs', import.meta.url));
 const slash = (p) => p.replaceAll('\\', '/');
@@ -30,6 +32,12 @@ const config = () => {
   return { dir, ledger: join(dir, 'reimagine-primer', 'store', 'ledger.jsonl') };
 };
 const run = (cfg, ...args) => spawnSync(process.execPath, [SCRIPT, ...args], { cwd: base, env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, encoding: 'utf8' });
+const runs = (cfg, ...args) => new Promise((done) => {
+  const child = spawn(process.execPath, [SCRIPT, ...args], { cwd: base, env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir } });
+  let text = '';
+  child.stdout.on('data', (d) => { text += d; });
+  child.on('close', (status) => done([status, text]));
+});
 const out = (cfg, ...args) => { const r = run(cfg, ...args); return [r.status, r.stdout]; };
 // A stamp's count lines: the line that holds the day of the review follows the clock, and one test holds it.
 const counts = (stamp) => readFileSync(stamp, 'utf8').split('\n').filter((l) => !l.endsWith('\t.day')).join('\n');
@@ -384,5 +392,147 @@ describe('ledger', () => {
     write(dir, 'sub/x.md', 'x\n');
     assert.deepEqual(from(join(dir, 'sub'), '--reviewed', '--for', dir, '2026-11-01.md=2'), [0, `primer: wrote ${stamp}\nreviewed: 3 logs through the entries listed, for ${slash(dir)}; marked read: 1 for this repository, 1 for another or none\n`]);
     assert.equal(counts(stamp), `${key}\t2\t2026-11-01.md\n${key}\t0\t2026-11-02.md\n${key}\t0\t2026-11-03.md\n`);
+  });
+
+  test('--place takes a place as the listing prints it: relative to the store, under <config>/ and under ~/', () => {
+    const cfg = config();
+    write(cfg.dir, 'reimagine-primer/store/groups/g.md', 'One.\n');
+    write(cfg.dir, 'CLAUDE.md', 'Two.\n');
+    write(env.HOME, `x-${seq}.md`, 'Three.\n');
+    write(base, `near-${seq}.md`, 'Four.\n');
+    out(cfg, '--add', '2026-11-01.md', 'One.');
+    for (const [given, printed] of [['groups/g.md', 'groups/g.md'], ['<config>/CLAUDE.md', '<config>/CLAUDE.md'], [`~/x-${seq}.md`, `~/x-${seq}.md`],
+      [`near-${seq}.md`, slash(join(base, `near-${seq}.md`))]]) {
+      assert.deepEqual(out(cfg, '--set', 'L1', 'folded', '--place', given), [0, `primer: wrote ${cfg.ledger}\n~ L1 folded in ${printed}, seen 1: One. (2026-11-01.md)\n`], given);
+    }
+  });
+
+  test('a new fold keeps the failures of the rule before it apart, and counts from none', () => {
+    const cfg = config();
+    write(cfg.dir, 'reimagine-primer/store/shared.md', 'One.\n');
+    for (const day of ['2098-01-01', '2099-01-01']) write(cfg.dir, `feedback/${day}.md`, '# Log\n');
+    out(cfg, '--add', '2026-11-01.md', 'One.');
+    out(cfg, '--set', 'L1', 'folded', '--place', join(cfg.dir, 'reimagine-primer', 'store', 'shared.md'));
+    out(cfg, '--seen', 'L1', '2098-01-01.md');
+    assert.equal(out(cfg, '--set', 'L1', 'folded', '--place', join(cfg.dir, 'reimagine-primer', 'store', 'shared.md'))[1].split('\n')[1],
+      '~ L1 folded in shared.md, seen 2, failed earlier 1: One. (2026-11-01.md, 2098-01-01.md)');
+    assert.equal(out(cfg, '--seen', 'L1', '2099-01-01.md')[1].split('\n')[1],
+      '~ L1 folded in shared.md, seen 3, failed 1, failed earlier 1: One. (2026-11-01.md, 2098-01-01.md, 2099-01-01.md)');
+    assert.deepEqual([lines(cfg)[0].failed, lines(cfg)[0].past], [['2099-01-01.md'], ['2098-01-01.md']]);
+  });
+
+  test('writes made at the same time each leave their line', async () => {
+    for (let round = 0; round < 8; round++) {
+      const cfg = config();
+      const results = await Promise.all(Array.from({ length: 12 }, (_, i) => runs(cfg, '--add', '2026-11-01.md', `Gap ${i}.`)));
+      assert.deepEqual(results.filter(([status]) => status !== 0), [], `round ${round}`);
+      assert.deepEqual([lines(cfg).length, new Set(lines(cfg).map((x) => x.id)).size], [12, 12], `round ${round}`);
+      assert.equal(existsSync(`${cfg.ledger}.lock`), false);
+    }
+  });
+
+  test('a lock another write holds refuses the write by its name, and an old one is taken over', () => {
+    const cfg = config(), lock = `${cfg.ledger}.lock`;
+    const add = () => main(['--add', '2026-11-01.md', 'One.'], { env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, home: env.HOME, cwd: base, wait: 200 });
+    writeFileSync(lock, 'another\n');
+    assert.throws(add, { message: `${lock} is still held by another ledger write, so nothing was written; delete it if no ledger script is running` });
+    assert.deepEqual([existsSync(cfg.ledger), readFileSync(lock, 'utf8')], [false, 'another\n']);
+    const old = new Date(Date.now() - 3600_000);
+    utimesSync(lock, old, old);
+    assert.equal(add()[0], `primer: wrote ${cfg.ledger}`);
+    assert.deepEqual([lines(cfg).length, existsSync(lock)], [1, false]);
+  });
+
+  // A call of main in this process, for what a child process cannot be handed: the wait, the clock and the lock's file calls.
+  const call = (cfg, argv, opts = {}) => main(argv, { env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir }, home: env.HOME, cwd: base, wait: 200, ...opts });
+  const failing = (code) => () => { throw Object.assign(new Error(code), { code }); };
+  const files = (over) => ({ readFileSync, writeFileSync, rmSync, ...over });
+  const repoIn = (name) => { const dir = join(base, name); write(dir, 'README.md', '# x\n'); git(dir, 'init', '-q'); return dir; };
+
+  test('--reviewed waits for the stamp\'s lock, and writes nothing while another run holds it', () => {
+    const cfg = config(), dir = repoIn('locked'), stamp = join(cfg.dir, 'feedback', '.reviewed'), lock = `${stamp}.lock`;
+    writeFileSync(stamp, 'another-key\t5\t2026-11-01.md\n');
+    writeFileSync(lock, 'another\n');
+    assert.throws(() => call(cfg, ['--reviewed', '--for', dir], { cwd: dir }), /\.reviewed\.lock/);
+    assert.deepEqual([readFileSync(stamp, 'utf8'), readFileSync(lock, 'utf8')], ['another-key\t5\t2026-11-01.md\n', 'another\n']);
+    rmSync(lock);
+    call(cfg, ['--reviewed', '--for', dir], { cwd: dir });
+    assert.equal(existsSync(lock), false);
+  });
+
+  test('--reviewed calls made at the same time from several repositories each leave their stamp', async () => {
+    const dirs = Array.from({ length: 6 }, (_, i) => repoIn(`review-${i}`));
+    for (let round = 0; round < 4; round++) {
+      const cfg = config();
+      const results = await Promise.all(dirs.map((dir) => new Promise((done) => {
+        const child = spawn(process.execPath, [SCRIPT, '--reviewed', '--for', dir], { cwd: dir, env: { ...env, CLAUDE_CONFIG_DIR: cfg.dir } });
+        child.on('close', done);
+      })));
+      assert.deepEqual(results, dirs.map(() => 0), `round ${round}`);
+      const stamped = readFileSync(join(cfg.dir, 'feedback', '.reviewed'), 'utf8').split('\n').filter((l) => l.endsWith('\t.day'));
+      assert.equal(stamped.length, dirs.length, `round ${round}`);
+    }
+  });
+
+  test('the delete of the lock after a write is tried again, and its failure does not undo the write', () => {
+    const cfg = config(), lock = `${cfg.ledger}.lock`;
+    let left = 3;
+    const rm = (...args) => (left-- > 0 ? failing('EPERM')() : rmSync(...args));
+    call(cfg, ['--add', '2026-11-01.md', 'One.'], { files: files({ rmSync: rm }) });
+    assert.equal(existsSync(lock), false);
+    assert.equal(call(cfg, ['--add', '2026-11-01.md', 'Two.'], { retry: 50, files: files({ rmSync: failing('EPERM') }) })[0], `primer: wrote ${cfg.ledger}`);
+    assert.deepEqual([lines(cfg).length, existsSync(lock)], [2, true]);
+  });
+
+  test('a lock that cannot be read is read again, and then refused as unreadable with nothing written', () => {
+    const cfg = config(), lock = `${cfg.ledger}.lock`;
+    let left = 3;
+    const read = (...args) => (left-- > 0 ? failing('EBUSY')() : readFileSync(...args));
+    call(cfg, ['--add', '2026-11-01.md', 'One.'], { files: files({ readFileSync: read }) });
+    const before = readFileSync(cfg.ledger, 'utf8');
+    assert.throws(() => call(cfg, ['--add', '2026-11-01.md', 'Two.'], { retry: 50, files: files({ readFileSync: failing('EBUSY') }) }),
+      (e) => e.message.includes(lock) && e.message.includes('EBUSY') && !e.message.includes('taken over'));
+    assert.equal(readFileSync(cfg.ledger, 'utf8'), before);
+  });
+
+  test('a lock that cannot be made and does not exist is refused by its error code, not as held', () => {
+    const cfg = config(), lock = `${cfg.ledger}.lock`;
+    assert.throws(() => call(cfg, ['--add', '2026-11-01.md', 'One.'], { platform: 'win32', files: files({ writeFileSync: failing('EPERM') }) }),
+      (e) => e.message.includes(lock) && e.message.includes('EPERM') && !e.message.includes('still held'));
+    assert.equal(existsSync(cfg.ledger), false);
+  });
+
+  test('a writer whose lock was replaced during its run writes nothing and leaves the other lock', () => {
+    const cfg = config(), lock = `${cfg.ledger}.lock`;
+    write(cfg.dir, 'reimagine-primer/store/shared.md', 'One.\n');
+    call(cfg, ['--add', '2026-11-01.md', 'One.']);
+    const before = readFileSync(cfg.ledger, 'utf8');
+    // The clock is read for a fold's day, after the ledger was read and before it is written.
+    const now = { getFullYear: () => { writeFileSync(lock, 'another\n'); return 2026; }, getMonth: () => 10, getDate: () => 5 };
+    assert.throws(() => call(cfg, ['--set', 'L1', 'folded', '--place', 'shared.md'], { now }), /ledger\.jsonl\.lock/);
+    assert.deepEqual([readFileSync(cfg.ledger, 'utf8'), readFileSync(lock, 'utf8')], [before, 'another\n']);
+  });
+
+  test('--place that names one file from the working directory and another in the store is refused with both paths', () => {
+    const cfg = config(), store = join(cfg.dir, 'reimagine-primer', 'store'), here = join(base, `work-${++seq}`);
+    write(store, 'groups/two.md', 'One.\n');
+    write(here, 'groups/two.md', 'Two.\n');
+    call(cfg, ['--add', '2026-11-01.md', 'One.']);
+    const before = readFileSync(cfg.ledger, 'utf8'), fold = (place, cwd) => call(cfg, ['--set', 'L1', 'folded', '--place', place], { cwd })[1];
+    assert.throws(() => fold('groups/two.md', here), (e) => e.message.includes(join(here, 'groups', 'two.md')) && e.message.includes(join(store, 'groups', 'two.md')));
+    assert.equal(readFileSync(cfg.ledger, 'utf8'), before);
+    // A full path says which is meant, and from the store the two readings are one file.
+    assert.match(fold(join(here, 'groups', 'two.md'), here), /folded in .*work-\d+\/groups\/two\.md,/);
+    assert.match(fold(join(store, 'groups', 'two.md'), here), /folded in groups\/two\.md,/);
+    assert.match(fold('groups/two.md', store), /folded in groups\/two\.md,/);
+  });
+
+  test('a refused write leaves no directory it made', () => {
+    const cfg = config(), own = join(cfg.dir, 'reimagine-primer');
+    rmSync(own, { recursive: true });
+    assert.throws(() => call(cfg, ['--seen', 'L1', '2026-11-01.md']), /L1/);
+    assert.equal(existsSync(own), false);
+    call(cfg, ['--add', '2026-11-01.md', 'One.']);
+    assert.equal(lines(cfg).length, 1);
   });
 });

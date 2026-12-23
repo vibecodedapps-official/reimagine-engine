@@ -71,6 +71,10 @@ A hook runs before each Bash, PowerShell and MCP tool call and denies a commit, 
 
 A denial names the string, where it was found and the list file, and for a command the words that made it a post; a text that trips it and posts nothing can be written with a file tool, which the hook does not read.
 
+Not read at all are two kinds of call that only read. One is a plain `git` call through the Bash tool, such as `git log`, `git grep` or `git show`. The other is a plain search with `rg`, `grep`, `egrep`, `fgrep` or `findstr`, or under PowerShell with `Select-String` or `findstr`.
+
+Such a call is read as before where it holds a second command, a pipe, a backtick, `%`, a brace or a line break. The same holds for a `$` outside single quotes, a word that starts with `*`, `?` or `[`, two slashes in a row, and a `post:` phrase. It is also read where `rg` or `grep` gets an option outside a list of common ones, or `git` gets one that names a program or an output file.
+
 ### What is read
 
 - At a `git commit`, `git merge` or `git tag`, and at any `gh`, `az` or `glab` call or command that holds a `post:` phrase: the whole command, with each file it names as a message or a body, `$(cat <file>)` and a `<` redirect included.

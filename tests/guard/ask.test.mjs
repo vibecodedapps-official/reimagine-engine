@@ -1,5 +1,6 @@
 // The ask hook. Rows run through decide() with real git repositories and real configuration folders in a temporary
-// directory, set through CLAUDE_CONFIG_DIR; git is injected only for a timeout. A few run the script as a child process.
+// directory, set through CLAUDE_CONFIG_DIR. git is real git under a wide time budget and a clock that stands still, and a
+// row about the hook's own budget injects its git or its clock. A few run the script as a child process.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -80,7 +81,17 @@ const UNRES = `guard: this call's directory could not be resolved and github.com
 const BAD = (cfg) => `guard: ${join(cfg, 'reimagine-guard.json')} cannot be read, so guard asks before every push and every gh and az repos write; correct it or run /guard`;
 const GONE = (cfg) => `guard: ${join(cfg, 'settings.json')} holds guard's entries but ${join(cfg, 'reimagine-guard.json')} is missing, so guard asks before every push and every gh and az repos write; run /guard, or /guard use with the path of another folder's list file`;
 
-const deps = (cfg = MAIN, extra = {}) => ({ home: root, platform: process.platform, ...extra, env: { ...env, CLAUDE_CONFIG_DIR: cfg, ...extra.env } });
+// The hook gives git 5 seconds a call and 8 a decision, by the wall clock. Under a whole-suite run one git call can take
+// longer, so a row runs real git as the hook's runGit does, with 60 seconds in place of the time the hook passes.
+const realGit = (e) => (dir, args) => {
+  const r = spawnSync('git', ['-C', dir, ...args], { env: e, encoding: 'utf8', timeout: 60000, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  if (r.error || r.signal) throw r.error ?? new Error(`git ended by ${r.signal}`);
+  return r.status === 0 ? r.stdout : '';
+};
+const deps = (cfg = MAIN, extra = {}) => {
+  const e = { ...env, CLAUDE_CONFIG_DIR: cfg, ...extra.env };
+  return { home: root, platform: process.platform, now: () => 0, git: realGit(e), ...extra, env: e };
+};
 const shell = (cwd, command, tool = 'Bash') => ({ cwd, tool_name: tool, tool_input: { command } });
 const ps = (cwd, command) => shell(cwd, command, 'PowerShell');
 const mcp = (tool_name, tool_input) => ({ cwd: D, tool_name, tool_input });
